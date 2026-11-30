@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F2F5F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0D1318" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Đồ Để Đâu">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="description" content="Ghi nhanh chỗ vừa để ví, chìa khóa và đồ hay quên. Dữ liệu chỉ lưu trên máy bạn.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>Đồ Để Đâu</title>
+<style>
+/* Layout: one calm column on phones, two-column card grid on wide screens; sticky header with search, bottom sheets for every action. */
+:root {
+  --bg: #F2F5F7;
+  --surface: #FFFFFF;
+  --surface-2: #E9EEF2;
+  --ink: #13202B;
+  --ink-2: #566571;
+  --line: #D8E0E6;
+  --primary: #1C3A52;
+  --primary-ink: #FFFFFF;
+  --tag: #F2A41C;
+  --tag-ink: #2E1E00;
+  --tag-soft: #FDF1D8;
+  --ok: #1E8656;
+  --ok-soft: #DDF3E8;
+  --carry: #2D5FD3;
+  --carry-soft: #E2EAFC;
+  --warn: #C23E0C;
+  --warn-soft: #FCE6DA;
+  --shadow: 0 1px 2px rgba(19,32,43,.06), 0 4px 14px rgba(19,32,43,.06);
+  --font: "Be Vietnam Pro", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0D1318; --surface: #161F27; --surface-2: #1F2A34; --ink: #E7EDF1; --ink-2: #98A7B3; --line: #2A3743;
+    --primary: #9DCBEE; --primary-ink: #0C1B27; --tag: #F5B23E; --tag-ink: #2A1B00; --tag-soft: #3A2C12;
+    --ok: #52C48E; --ok-soft: #173426; --carry: #8BAEF7; --carry-soft: #1C2A4A; --warn: #FF915A; --warn-soft: #3B2216;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0D1318; --surface: #161F27; --surface-2: #1F2A34; --ink: #E7EDF1; --ink-2: #98A7B3; --line: #2A3743;
+  --primary: #9DCBEE; --primary-ink: #0C1B27; --tag: #F5B23E; --tag-ink: #2A1B00; --tag-soft: #3A2C12;
+  --ok: #52C48E; --ok-soft: #173426; --carry: #8BAEF7; --carry-soft: #1C2A4A; --warn: #FF915A; --warn-soft: #3B2216;
+  --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+body.lock { overflow: hidden; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2.5px solid var(--tag); outline-offset: 2px; }
+.wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+svg.i.sm { width: 16px; height: 16px; }
+
+/* header */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--bg); padding-block: 14px 10px; }
+.bar { display: flex; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; margin-right: auto; min-width: 0; }
+.brand .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--tag); color: var(--tag-ink); display: grid; place-items: center; }
+.brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -.02em; margin: 0; white-space: nowrap; }
+.sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 500; color: var(--ink-2); background: var(--surface); border: 1px solid var(--line); padding: 5px 10px; border-radius: 99px; white-space: nowrap; }
+.sync .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ink-2); }
+.sync[data-s="synced"] .dot { background: var(--ok); }
+.sync[data-s="slow"] .dot, .sync[data-s="error"] .dot { background: var(--warn); }
+.icon-btn { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; color: var(--ink); }
+.search { position: relative; margin-top: 12px; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--ink-2); }
+.search input { width: 100%; height: 50px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--surface); padding: 0 44px 0 44px; font-size: 16px; box-shadow: var(--shadow); }
+.search input:focus { border-color: var(--primary); outline: none; }
+.search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border: 0; background: none; color: var(--ink-2); border-radius: 10px; }
+
+main { padding-block: 6px 120px; }
+.sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 20px 2px 10px; }
+.sec-h h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); font-weight: 700; margin: 0; }
+.sec-h span { font-size: 12px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+
+/* card */
+.card { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 10px 10px 10px 10px; box-shadow: var(--shadow); min-width: 0; }
+.card.missing { border-color: color-mix(in srgb, var(--warn) 45%, var(--line)); background: color-mix(in srgb, var(--warn-soft) 55%, var(--surface)); }
+.card-main { flex: 1; display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 2px; text-align: left; min-width: 0; border-radius: 10px; }
+.thumb { width: 52px; height: 52px; border-radius: 13px; background: var(--surface-2); color: var(--primary); display: grid; place-items: center; flex: none; overflow: hidden; position: relative; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb svg.i { width: 26px; height: 26px; }
+.card-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.name { font-weight: 700; font-size: 16px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+.name .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.star { color: var(--tag); flex: none; }
+.star svg { fill: currentColor; stroke: none; }
+.loc { display: flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 500; color: var(--ink); min-width: 0; }
+.loc .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.loc.carrying { color: var(--carry); }
+.loc.missing { color: var(--warn); }
+.loc.none { color: var(--ink-2); font-weight: 400; }
+.meta { font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hit { font-size: 12.5px; color: var(--ink-2); }
+.hit mark { background: var(--tag-soft); color: inherit; border-radius: 3px; padding: 0 2px; }
+.btn-place { flex: none; border: 0; background: var(--tag); color: var(--tag-ink); font-weight: 700; font-size: 14px; padding: 0 14px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; gap: 6px; }
+.btn-place:active { transform: scale(.97); }
+
+/* empty / welcome */
+.welcome { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 22px 18px; margin-top: 14px; box-shadow: var(--shadow); }
+.welcome h2 { font-size: 22px; letter-spacing: -.02em; margin: 0 0 6px; text-wrap: balance; }
+.welcome p { margin: 0 0 16px; color: var(--ink-2); max-width: 60ch; }
+.steps { display: grid; gap: 8px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; }
+.steps li::before { counter-increment: s; content: counter(s); width: 22px; height: 22px; border-radius: 50%; background: var(--tag-soft); color: var(--ink); font-size: 12px; font-weight: 700; display: grid; place-items: center; flex: none; }
+.empty-search { text-align: center; color: var(--ink-2); padding: 40px 10px; }
+
+/* chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 99px; padding: 8px 13px; font-size: 14px; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; min-height: 38px; }
+.chip:hover { border-color: var(--primary); }
+.chip .n { font-size: 11.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.chip.preset svg.i { width: 18px; height: 18px; color: var(--primary); }
+
+/* buttons */
+.btn { border: 0; border-radius: 12px; height: 48px; padding: 0 18px; font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.btn.primary { background: var(--primary); color: var(--primary-ink); }
+.btn.tag { background: var(--tag); color: var(--tag-ink); }
+.btn.ghost { background: var(--surface-2); color: var(--ink); }
+.btn.danger { background: var(--warn-soft); color: var(--warn); }
+.btn.block { width: 100%; }
+.btn:disabled { opacity: .5; cursor: default; }
+.fab { position: fixed; right: max(18px, calc(env(safe-area-inset-right, 0px) + 12px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); z-index: 25; height: 56px; padding: 0 20px 0 16px; border-radius: 18px; border: 0; background: var(--primary); color: var(--primary-ink); font-weight: 700; font-size: 15px; display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 8px 24px rgba(19,32,43,.28); }
+
+/* sheet */
+.sheet { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet-backdrop { position: absolute; inset: 0; background: rgba(8,14,20,.45); animation: fade .18s ease-out; }
+.sheet-panel { position: relative; width: 100%; max-width: 560px; max-height: calc(100% - env(safe-area-inset-top, 0px) - 24px); overflow-y: auto; overscroll-behavior: contain; background: var(--surface); border-radius: 22px 22px 0 0; padding: 8px max(18px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 20px) max(18px, env(safe-area-inset-left, 0px)); animation: up .22s cubic-bezier(.2,.8,.2,1); }
+@media (min-width: 640px) { .sheet { align-items: center; } .sheet-panel { border-radius: 22px; max-height: 88%; padding-bottom: 22px; } }
+.sheet-handle { width: 40px; height: 4px; border-radius: 4px; background: var(--line); margin: 4px auto 12px; }
+.sheet-head { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+.sheet-head h2 { font-size: 19px; letter-spacing: -.01em; margin: 0; flex: 1; text-wrap: balance; }
+.sheet-head .icon-btn { width: 36px; height: 36px; border-radius: 10px; }
+@keyframes up { from { transform: translateY(24px); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .sheet-panel, .sheet-backdrop, .toast { animation: none !important; } }
+
+.field { display: grid; gap: 6px; margin-bottom: 16px; }
+.field > label, .lbl { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.input { width: 100%; height: 50px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--bg); padding: 0 14px; font-size: 16px; }
+textarea.input { height: auto; min-height: 110px; padding: 12px 14px; font-size: 13px; font-family: ui-monospace, Menlo, monospace; }
+.input:focus { border-color: var(--primary); outline: none; }
+.err { color: var(--warn); font-size: 13px; font-weight: 500; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--surface-2); padding: 4px; border-radius: 13px; margin-bottom: 16px; }
+.seg input { position: absolute; opacity: 0; pointer-events: none; }
+.seg label { text-align: center; padding: 9px 4px; border-radius: 10px; font-size: 14px; font-weight: 600; color: var(--ink-2); cursor: pointer; }
+.seg input:checked + label { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.seg input:focus-visible + label { outline: 2.5px solid var(--tag); }
+.icons { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.icons input { position: absolute; opacity: 0; pointer-events: none; }
+.icons label { height: 52px; border-radius: 12px; border: 1.5px solid var(--line); display: grid; place-items: center; color: var(--ink-2); cursor: pointer; }
+.icons input:checked + label { border-color: var(--primary); color: var(--primary); background: var(--surface-2); }
+.icons input:focus-visible + label { outline: 2.5px solid var(--tag); }
+.photo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.photo-prev { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; border: 1px solid var(--line); }
+.file-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 12px; background: var(--surface-2); font-weight: 600; font-size: 14px; cursor: pointer; }
+.file-btn input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.linkish { background: none; border: 0; color: var(--ink-2); font-size: 13.5px; font-weight: 600; text-decoration: underline; padding: 6px 0; }
+.check { display: flex; align-items: center; gap: 10px; font-weight: 500; margin-bottom: 18px; cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--primary); }
+.note-box { border-radius: 12px; background: var(--warn-soft); color: var(--ink); padding: 12px 14px; font-size: 14px; margin-bottom: 16px; }
+.note-box b { color: var(--warn); }
+.info-box { border-radius: 12px; background: var(--surface-2); padding: 12px 14px; font-size: 13.5px; color: var(--ink-2); margin-bottom: 16px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions .btn { flex: 1 1 auto; }
+
+/* detail */
+.d-head { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
+.d-head .thumb { width: 68px; height: 68px; border-radius: 16px; }
+.d-head h2 { margin: 0; font-size: 21px; letter-spacing: -.02em; }
+.d-now { background: var(--bg); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.d-now .k { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); font-weight: 700; }
+.d-now .v { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin-top: 2px; overflow-wrap: anywhere; }
+.d-now .v.carrying { color: var(--carry); } .d-now .v.missing { color: var(--warn); } .d-now .v.none { color: var(--ink-2); font-weight: 500; font-size: 17px; }
+.d-now .meta { margin-top: 2px; }
+.d-now .memo { margin-top: 8px; font-size: 14px; }
+.spot { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-top: 12px; display: block; }
+.d-sec { margin-top: 20px; }
+.d-sec h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 0 0 10px; }
+.tl { list-style: none; margin: 0; padding: 0; }
+.tl li { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: start; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.tl li:first-child { border-top: 0; }
+.tl .b { width: 10px; height: 10px; border-radius: 50%; margin-top: 6px; background: var(--ok); }
+.tl .b.carrying { background: var(--carry); } .tl .b.missing { background: var(--warn); } .tl .b.none { background: var(--ink-2); }
+.tl .w { color: var(--ink-2); font-size: 12.5px; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: 1px; }
+.tl .x { min-width: 0; overflow-wrap: anywhere; }
+
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom, 0px) + 88px); z-index: 60; background: var(--ink); color: var(--bg); border-radius: 14px; padding: 10px 10px 10px 16px; display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 500; box-shadow: 0 10px 30px rgba(0,0,0,.25); width: max-content; max-width: calc(100% - 32px); animation: up .2s ease-out; }
+.toast button { background: none; border: 0; color: var(--tag); font-weight: 700; padding: 6px 8px; border-radius: 8px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12.6 11.4 4.7a2 2 0 0 1 1.4-.6H19a1 1 0 0 1 1 1v6.2a2 2 0 0 1-.6 1.4l-7.9 7.9a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8Z"/><circle cx="15.5" cy="8.5" r="1.4"/></svg></span>
+        <h1>Đồ Để Đâu</h1>
+      </div>
+      <span class="sync" id="sync" data-s="local" title="Trạng thái lưu dữ liệu"><span class="dot"></span><span id="syncText">Lưu trên máy này</span></span>
+      <button class="icon-btn" id="menuBtn" aria-label="Sao lưu và đồng bộ" title="Sao lưu và đồng bộ"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></button>
+    </div>
+    <div class="search">
+      <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <label for="q" class="sr">Tìm đồ hoặc chỗ để</label>
+      <input id="q" type="search" placeholder="Tìm đồ hoặc chỗ để…" autocomplete="off" enterkeyhint="search">
+      <button class="clear" id="qClear" aria-label="Xóa tìm kiếm" hidden><svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap" id="list" aria-live="polite"></main>
+
+<button class="fab" id="addBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Thêm đồ</button>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-backdrop" data-close></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+<div id="toastHost"></div>
+
+<script>
+(() => {
+"use strict";
+const LS_ITEMS = "dodedau.items.v1", LS_SYNCED = "dodedau.synced.v1";
+const MAX_HISTORY = 40;
+
+const ICONS = {
+  wallet: '<path d="M4 7.5V6a2 2 0 0 1 2-2h11v3.5"/><rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M21 11.5h-4a2 2 0 0 0 0 4h4"/>',
+  key: '<circle cx="7.5" cy="15.5" r="4"/><path d="m10.5 12.5 9-9M16.5 6.5l2.5 2.5M14 9l2 2"/>',
+  phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/>',
+  glasses: '<circle cx="6.5" cy="15" r="3.5"/><circle cx="17.5" cy="15" r="3.5"/><path d="M10 15h4M3 15l1.8-7.5L7 6.5M21 15l-1.8-7.5L17 6.5"/>',
+  helmet: '<path d="M3.5 16a8.5 8.5 0 0 1 17 0v1.5h-17Z"/><path d="M12 7.5c2 1.3 3 3.5 3 6M3.5 17.5h17"/>',
+  headphones: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.5"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.5"/>',
+  card: '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.8 16c.5-1.3 1.5-2 2.7-2s2.2.7 2.7 2M14 10h4M14 13.5h3"/>',
+  charger: '<path d="M9 2.5v4.5M15 2.5v4.5"/><path d="M7 7h10v3.5a5 5 0 0 1-10 0Z"/><path d="M12 15.5v6"/>',
+  bag: '<path d="M6 9h12a1 1 0 0 1 1 1v9.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5V10a1 1 0 0 1 1-1Z"/><path d="M9 9V6.5a3 3 0 0 1 6 0V9M9 14h6"/>',
+  watch: '<circle cx="12" cy="12" r="5"/><path d="m9 7.5.8-4.5h4.4l.8 4.5M9 16.5l.8 4.5h4.4l.8-4.5M12 10v2.2l1.3 1"/>',
+  remote: '<rect x="8" y="2.5" width="8" height="19" rx="3"/><circle cx="12" cy="7" r="1.4"/><path d="M11 12h2M11 15h2M11 18h2"/>',
+  box: '<path d="m3 7.5 9-4 9 4-9 4Z"/><path d="M3 7.5v9l9 4 9-4v-9M12 11.5v9"/>'
+};
+const ICON_NAMES = { wallet:"Ví", key:"Chìa khóa", phone:"Điện thoại", glasses:"Kính", helmet:"Mũ bảo hiểm", headphones:"Tai nghe", card:"Thẻ, giấy tờ", charger:"Sạc", bag:"Túi, balo", watch:"Đồng hồ", remote:"Điều khiển", box:"Đồ khác" };
+const PRESETS = [
+  ["Ví","wallet"],["Chìa khóa nhà","key"],["Chìa khóa xe","key"],["Điện thoại","phone"],["Kính","glasses"],
+  ["Mũ bảo hiểm","helmet"],["Tai nghe","headphones"],["CCCD, bằng lái","card"],["Sạc điện thoại","charger"],["Điều khiển TV","remote"]
+];
+const DEFAULT_LOCS = ["Bàn làm việc","Đầu giường","Kệ cạnh cửa ra vào","Túi áo khoác","Balo","Cốp xe máy","Bàn phòng khách","Ngăn kéo"];
+const STATUS = { placed:"Đã cất", carrying:"Mang theo", missing:"Không thấy", none:"Chưa ghi" };
+
+const svg = (n, cls="i") => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ICONS.box}</svg>`;
+const PIN = '<svg class="i sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+const STAR = '<span class="star" title="Đồ quan trọng"><svg class="i sm" viewBox="0 0 24 24" aria-label="Quan trọng"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z"/></svg></span>';
+const X = '<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đĐ]/g, "d").toLowerCase().trim();
+const clone = o => JSON.parse(JSON.stringify(o));
+const uid = () => "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); return true; } catch { return false; } };
+
+let items = [];
+try { const raw = JSON.parse(lsGet(LS_ITEMS) || "[]"); if (Array.isArray(raw)) items = raw.filter(x => x && x.id); } catch {}
+function saveLocal() {
+  if (!lsSet(LS_ITEMS, JSON.stringify(items))) {
+    // Out of room: keep text, drop the photos from the local copy only.
+    lsSet(LS_ITEMS, JSON.stringify(items.map(i => ({ ...i, photo: null, spotPhoto: null }))));
+  }
+}
+
+/* ---------- time ---------- */
+function rel(ts) {
+  if (!ts) return "";
+  const d = Date.now() - ts, m = Math.round(d / 60000);
+  if (m < 1) return "vừa xong";
+  if (m < 60) return m + " phút trước";
+  const h = Math.round(m / 60);
+  const t = new Date(ts), now = new Date();
+  const hm = t.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" });
+  if (h < 12 && t.toDateString() === now.toDateString()) return h + " giờ trước";
+  if (t.toDateString() === now.toDateString()) return "hôm nay, " + hm;
+  const y = new Date(now); y.setDate(now.getDate() - 1);
+  if (t.toDateString() === y.toDateString()) return "hôm qua, " + hm;
+  const days = Math.floor(d / 86400000);
+  if (days < 7) return days + " ngày trước";
+  return abs(ts);
+}
+function abs(ts) {
+  const t = new Date(ts), p = n => String(n).padStart(2, "0");
+  const y = t.getFullYear() !== new Date().getFullYear() ? "/" + t.getFullYear() : "";
+  return `${p(t.getHours())}:${p(t.getMinutes())} · ${p(t.getDate())}/${p(t.getMonth() + 1)}${y}`;
+}
+
+/* ---------- derived ---------- */
+function locLine(it) {
+  if (it.status === "carrying") return { cls: "carrying", text: "Đang mang theo" + (it.carryWith ? " · " + it.carryWith : "") };
+  if (it.status === "missing") return { cls: "missing", text: "Không thấy" + (it.location ? " · lần cuối ở " + it.location : "") };
+  if (it.status === "placed" && it.location) return { cls: "placed", text: it.location };
+  return { cls: "none", text: "Chưa ghi chỗ để" };
+}
+function topPlaces(it, n = 3) {
+  const m = new Map();
+  (it.history || []).forEach(h => { if (h.s === "placed" && h.loc) { const k = norm(h.loc); const e = m.get(k) || { loc: h.loc, c: 0 }; e.c++; m.set(k, e); } });
+  return [...m.values()].sort((a, b) => b.c - a.c).slice(0, n);
+}
+function suggestions(it) {
+  const m = new Map();
+  const add = (l, w) => { if (!l) return; const k = norm(l); const e = m.get(k) || { loc: l.trim(), w: 0 }; e.w += w; m.set(k, e); };
+  if (it) (it.history || []).forEach(h => h.s === "placed" && add(h.loc, 3));
+  items.forEach(i => (i.history || []).forEach(h => h.s === "placed" && add(h.loc, 1)));
+  const arr = [...m.values()].sort((a, b) => b.w - a.w).map(e => e.loc);
+  DEFAULT_LOCS.forEach(d => { if (!arr.some(a => norm(a) === norm(d))) arr.push(d); });
+  return arr.slice(0, 10);
+}
+const thumb = it => `<span class="thumb">${it.photo ? `<img src="${esc(it.photo)}" alt="">` : svg(it.icon)}</span>`;
+
+/* ---------- list ---------- */
+function cardHTML(it, hitText) {
+  const l = locLine(it);
+  return `<article class="card ${it.status === "missing" ? "missing" : ""}">
+    <button class="card-main" data-open="${esc(it.id)}" aria-label="Xem ${esc(it.name)}">
+      ${thumb(it)}
+      <span class="card-text">
+        <span class="name"><span class="t">${esc(it.name)}</span>${it.pinned ? STAR : ""}</span>
+        <span class="loc ${l.cls}">${l.cls === "placed" ? PIN : ""}<span class="t">${esc(l.text)}</span></span>
+        ${hitText ? `<span class="hit">${hitText}</span>` : `<span class="meta">${it.updatedAt && it.status !== "none" ? esc(rel(it.updatedAt)) : "Bấm “Vừa để” để ghi chỗ"}</span>`}
+      </span>
+    </button>
+    <button class="btn-place" data-place="${esc(it.id)}">Vừa để</button>
+  </article>`;
+}
+function mark(text, q) {
+  const n = norm(text), i = n.indexOf(q);
+  if (i < 0 || !q) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+}
+function render() {
+  const host = $("#list");
+  const qRaw = $("#q").value, q = norm(qRaw);
+  $("#qClear").hidden = !qRaw;
+  const sorted = [...items].sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0));
+
+  if (!items.length) {
+    host.innerHTML = `<section class="welcome">
+      <h2>Lần sau khỏi phải đi tìm ví.</h2>
+      <p>Mỗi lần đặt đồ xuống, bấm “Vừa để” và chọn chỗ. Khi cần, chỉ việc mở ra xem hoặc gõ tìm.</p>
+      <ol class="steps"><li>Chọn những món hay thất lạc bên dưới.</li><li>Ghi luôn chỗ bạn đang để chúng.</li><li>Đặt đồ ở đâu, bấm “Vừa để” ở đó. Mất vài giây.</li></ol>
+      <div class="lbl" style="margin-bottom:8px">Thêm nhanh</div>
+      <div class="chips">${PRESETS.map(([n, ic]) => `<button class="chip preset" data-preset="${esc(n)}" data-icon="${ic}">${svg(ic)}${esc(n)}</button>`).join("")}
+        <button class="chip" data-add>+ Món khác</button></div>
+    </section>`;
+    return;
+  }
+
+  if (q) {
+    const res = [];
+    sorted.forEach(it => {
+      if (norm(it.name).includes(q) || norm(it.location).includes(q) || norm(it.carryWith).includes(q) || norm(it.note).includes(q)) { res.push([it, ""]); return; }
+      const h = (it.history || []).find(h => norm(h.loc).includes(q));
+      if (h) res.push([it, "Từng để ở: " + mark(h.loc, q)]);
+    });
+    host.innerHTML = res.length
+      ? `<div class="sec-h"><h2>Kết quả cho “${esc(qRaw)}”</h2><span>${res.length}</span></div><div class="grid">${res.map(([it, h]) => cardHTML(it, h)).join("")}</div>`
+      : `<div class="empty-search"><p>Không có món nào khớp với “${esc(qRaw)}”.</p><button class="btn ghost" data-add-named="${esc(qRaw)}">Thêm “${esc(qRaw)}” làm đồ mới</button></div>`;
+    return;
+  }
+
+  const missing = sorted.filter(i => i.status === "missing");
+  const pinned = sorted.filter(i => i.pinned && i.status !== "missing");
+  const rest = sorted.filter(i => !i.pinned && i.status !== "missing");
+  const sec = (title, arr) => arr.length ? `<div class="sec-h"><h2>${title}</h2><span>${arr.length}</span></div><div class="grid">${arr.map(i => cardHTML(i)).join("")}</div>` : "";
+  host.innerHTML = sec("Đang tìm", missing) + sec("Quan trọng", pinned) + sec(pinned.length || missing.length ? "Đồ khác" : "Tất cả đồ", rest);
+}
+
+/* ---------- sync (claude.ai db, private per person) ---------- */
+let col = null;
+const chains = {};
+function setSync(s) {
+  const t = { synced: "Đã đồng bộ", local: "Lưu trên máy này", connecting: "Đang kết nối…", slow: "Mạng chậm, đang thử lại", error: "Chưa đồng bộ được" }[s];
+  $("#sync").dataset.s = s; $("#syncText").textContent = t;
+}
+function persist(it) {
+  it.updatedAt = it.updatedAt || Date.now();
+  saveLocal(); render();
+  if (!col) return;
+  const data = clone(it);
+  chains[it.id] = (chains[it.id] || Promise.resolve())
+    .then(() => col.doc(it.id).set(data))
+    .catch(async e => {
+      if (e && e.code === "unavailable") { await new Promise(r => setTimeout(r, 800 + Math.random() * 1200)); return col.doc(it.id).set(data); }
+      throw e;
+    })
+    .catch(e => {
+      if (e && e.code === "quota_exceeded") toast("Bộ nhớ đồng bộ đã đầy. Xóa bớt ảnh hoặc đồ cũ rồi thử lại.");
+      else toast("Chưa đồng bộ được. Dữ liệu vẫn được lưu trên máy này.");
+    });
+}
+function removeItem(id) {
+  items = items.filter(i => i.id !== id);
+  saveLocal(); render();
+  if (col) chains[id] = (chains[id] || Promise.resolve()).then(() => col.doc(id).delete()).catch(() => toast("Chưa xóa được trên bản đồng bộ."));
+}
+async function initSync() {
+  if (!window.claude || typeof window.claude.use !== "function") { setSync("local"); return; }
+  setSync("connecting");
+  let db = null, user = null, id = null;
+  try { [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]); id = user ? await user.id() : null; } catch {}
+  if (!db || !id) { setSync("local"); return; }
+  try { col = db.collection("data/users/" + id); } catch { setSync("local"); return; }
+  let first = true;
+  const timer = setTimeout(() => { if (first) setSync("slow"); }, 10000);
+  col.onSnapshot(snap => {
+    const remote = snap.docs.map(d => d.data()).filter(x => x && x.id).map(clone);
+    if (snap.metadata.fromCache && first) { if (remote.length) { items = remote; render(); } return; }
+    if (first) {
+      first = false; clearTimeout(timer);
+      if (!lsGet(LS_SYNCED)) {
+        // First time this browser connects: send up anything created before sync existed.
+        const ids = new Set(remote.map(r => r.id));
+        const up = items.filter(i => !ids.has(i.id));
+        lsSet(LS_SYNCED, "1");
+        items = [...remote, ...up];
+        up.forEach(persist);
+      } else items = remote;
+    } else items = remote;
+    setSync("synced"); saveLocal(); render();
+  }, () => { clearTimeout(timer); setSync("error"); });
+}
+
+/* ---------- sheet ---------- */
+let lastFocus = null;
+function openSheet(html, mount) {
+  lastFocus = document.activeElement;
+  $("#sheetBody").innerHTML = html;
+  $("#sheet").hidden = false; document.body.classList.add("lock");
+  mount && mount($("#sheetBody"));
+  const f = $("#sheetBody").querySelector("[autofocus]") || $("#sheetBody").querySelector("button, input");
+  f && setTimeout(() => f.focus({ preventScroll: true }), 30);
+}
+function closeSheet() {
+  $("#sheet").hidden = true; document.body.classList.remove("lock"); $("#sheetBody").innerHTML = "";
+  lastFocus && lastFocus.focus && lastFocus.focus({ preventScroll: true });
+}
+const head = t => `<div class="sheet-head"><h2 id="sheetTitle">${t}</h2><button type="button" class="icon-btn" data-close aria-label="Đóng">${X}</button></div>`;
+
+async function compress(file, max, q) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = url; });
+    const s = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.naturalWidth * s); c.height = Math.round(img.naturalHeight * s);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL("image/jpeg", q);
+  } finally { URL.revokeObjectURL(url); }
+}
+function photoField(id, label, current, max, q) {
+  return {
+    html: `<div class="field"><span class="lbl">${label}</span><div class="photo-row" id="${id}Row">
+      ${current ? `<img class="photo-prev" id="${id}Prev" src="${esc(current)}" alt="">` : `<img class="photo-prev" id="${id}Prev" alt="" hidden>`}
+      <label class="file-btn"><svg class="i sm" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg><span>${current ? "Đổi ảnh" : "Chụp hoặc chọn ảnh"}</span><input type="file" id="${id}" accept="image/*"></label>
+      <button type="button" class="linkish" id="${id}Del" ${current ? "" : "hidden"}>Bỏ ảnh</button></div></div>`,
+    mount(root, state) {
+      const inp = root.querySelector("#" + id), prev = root.querySelector("#" + id + "Prev"), del = root.querySelector("#" + id + "Del");
+      inp.addEventListener("change", async () => {
+        const f = inp.files && inp.files[0]; if (!f) return;
+        try { state.v = await compress(f, max, q); prev.src = state.v; prev.hidden = false; del.hidden = false; }
+        catch { toast("Không đọc được ảnh này. Thử ảnh khác."); }
+      });
+      del.addEventListener("click", () => { state.v = null; prev.hidden = true; del.hidden = true; inp.value = ""; });
+    }
+  };
+}
+
+/* ---------- place: "Vừa để" ---------- */
+function openPlace(id, preStatus) {
+  const it = items.find(i => i.id === id); if (!it) return;
+  const st = preStatus || (it.status === "carrying" ? "placed" : it.status === "missing" ? "placed" : "placed");
+  const sug = suggestions(it);
+  const tops = topPlaces(it);
+  const ph = photoField("pPhoto", "Ảnh chỗ để (không bắt buộc)", null, 720, 0.7);
+  const photo = { v: undefined };
+  openSheet(`${head(`Vừa để <b>${esc(it.name)}</b> ở đâu?`)}
+    <form id="placeForm" novalidate>
+      <div class="seg" role="radiogroup" aria-label="Tình trạng">
+        ${["placed", "carrying", "missing"].map(s => `<input type="radio" name="st" id="st-${s}" value="${s}" ${s === st ? "checked" : ""}><label for="st-${s}">${STATUS[s]}</label>`).join("")}
+      </div>
+      <div id="locBox">
+        <div class="field"><label for="pLoc" id="pLocLbl">Chỗ để</label>
+          <input class="input" id="pLoc" autocomplete="off" enterkeyhint="done" placeholder="vd: Ngăn kéo bàn làm việc" autofocus>
+          <span class="err" id="pErr" hidden>Nhập chỗ để, hoặc chọn một gợi ý bên dưới.</span>
+        </div>
+        <div class="field"><span class="lbl" id="sugLbl">Chỗ hay để</span><div class="chips" id="sugChips">${sug.map(s => `<button type="button" class="chip" data-fill="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>
+      </div>
+      <div id="missBox" hidden>
+        <div class="note-box"><b>Đánh dấu là đang tìm.</b> ${it.location ? `Lần cuối bạn ghi là để ở <b>${esc(it.location)}</b>${it.updatedAt ? ", " + esc(rel(it.updatedAt)) : ""}.` : "Chưa có chỗ để nào được ghi."}</div>
+        ${tops.length ? `<div class="field"><span class="lbl">Thử tìm ở những chỗ hay để nhất</span><div class="chips">${tops.map(t => `<span class="chip">${esc(t.loc)}<span class="n">${t.c} lần</span></span>`).join("")}</div></div>` : ""}
+      </div>
+      <div class="field"><label for="pNote">Ghi chú (không bắt buộc)</label><input class="input" id="pNote" autocomplete="off" placeholder="vd: dưới xấp giấy, bên trái"></div>
+      <div id="photoBox">${ph.html}</div>
+      <button class="btn primary block" type="submit" id="pSave">Lưu chỗ để</button>
+    </form>`, root => {
+    ph.mount(root, photo);
+    const form = root.querySelector("#placeForm"), loc = root.querySelector("#pLoc");
+    const sync = () => {
+      const s = form.st.value;
+      root.querySelector("#locBox").hidden = s === "missing";
+      root.querySelector("#missBox").hidden = s !== "missing";
+      root.querySelector("#photoBox").hidden = s !== "placed";
+      root.querySelector("#pLocLbl").textContent = s === "carrying" ? "Mang theo trong (không bắt buộc)" : "Chỗ để";
+      loc.placeholder = s === "carrying" ? "vd: Balo, túi quần" : "vd: Ngăn kéo bàn làm việc";
+      root.querySelector("#sugLbl").textContent = s === "carrying" ? "Gợi ý" : "Chỗ hay để";
+      root.querySelector("#pSave").textContent = s === "missing" ? "Đánh dấu đang tìm" : s === "carrying" ? "Lưu: đang mang theo" : "Lưu chỗ để";
+      root.querySelector("#pErr").hidden = true;
+    };
+    form.addEventListener("change", e => { if (e.target.name === "st") sync(); });
+    sync();
+    root.querySelector("#sugChips").addEventListener("click", e => {
+      const b = e.target.closest("[data-fill]"); if (!b) return;
+      loc.value = b.dataset.fill; root.querySelector("#pErr").hidden = true;
+      if (form.st.value === "placed" && !root.querySelector("#pNote").value) form.requestSubmit();
+    });
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const s = form.st.value, v = loc.value.trim(), note = root.querySelector("#pNote").value.trim();
+      if (s === "placed" && !v) { root.querySelector("#pErr").hidden = false; loc.focus(); return; }
+      const prev = clone(it);
+      const now = Date.now();
+      it.status = s; it.updatedAt = now; it.note = note;
+      if (s === "placed") { it.location = v; it.carryWith = ""; it.spotPhoto = photo.v || null; }
+      if (s === "carrying") { it.carryWith = v; }
+      it.history = [{ s, loc: s === "placed" ? v : s === "carrying" ? v : (it.location || ""), note, at: now }, ...(it.history || [])].slice(0, MAX_HISTORY);
+      persist(it); closeSheet();
+      const msg = s === "placed" ? `Đã lưu: ${it.name} ở ${v}` : s === "carrying" ? `Đã lưu: đang mang ${it.name}` : `Đang tìm ${it.name}`;
+      toast(msg, () => { Object.keys(it).forEach(k => delete it[k]); Object.assign(it, prev); it.updatedAt = prev.updatedAt; persist(it); toast("Đã hoàn tác"); });
+    });
+  });
+}
+
+/* ---------- add / edit item ---------- */
+function openItem(id, preset) {
+  const it = id ? items.find(i => i.id === id) : null;
+  const name = it ? it.name : (preset && preset.name) || "";
+  const icon = it ? it.icon : (preset && preset.icon) || "wallet";
+  const ph = photoField("iPhoto", "Ảnh món đồ (không bắt buộc)", it && it.photo, 360, 0.75);
+  const photo = { v: it ? it.photo : null };
+  const sug = suggestions(null);
+  openSheet(`${head(it ? "Sửa món đồ" : "Thêm món đồ")}
+    <form id="itemForm" novalidate>
+      ${it ? "" : `<div class="field"><span class="lbl">Chọn nhanh</span><div class="chips" id="presetChips">${PRESETS.slice(0, 8).map(([n, ic]) => `<button type="button" class="chip preset" data-n="${esc(n)}" data-ic="${ic}">${svg(ic)}${esc(n)}</button>`).join("")}</div></div>`}
+      <div class="field"><label for="iName">Tên món đồ</label><input class="input" id="iName" value="${esc(name)}" autocomplete="off" placeholder="vd: Ví da màu nâu" ${it || !name ? "autofocus" : ""}><span class="err" id="iErr" hidden>Đặt tên cho món đồ để dễ tìm.</span></div>
+      <div class="field"><span class="lbl">Biểu tượng</span><div class="icons" role="radiogroup" aria-label="Biểu tượng">
+        ${Object.keys(ICONS).map(k => `<input type="radio" name="ic" id="ic-${k}" value="${k}" ${k === icon ? "checked" : ""}><label for="ic-${k}" title="${ICON_NAMES[k]}">${svg(k)}<span class="sr">${ICON_NAMES[k]}</span></label>`).join("")}
+      </div></div>
+      ${ph.html}
+      <label class="check"><input type="checkbox" id="iPin" ${it ? (it.pinned ? "checked" : "") : (preset && preset.pinned ? "checked" : "")}>Đồ quan trọng, luôn hiện trên cùng</label>
+      ${it ? "" : `<div class="field"><label for="iLoc">Đang để ở đâu? (không bắt buộc)</label><input class="input" id="iLoc" autocomplete="off" placeholder="vd: Bàn làm việc" ${name ? "autofocus" : ""}>
+        <div class="chips" id="iSug" style="margin-top:4px">${sug.slice(0, 6).map(s => `<button type="button" class="chip" data-fill="${esc(s)}">${esc(s)}</button>`).join("")}</div></div>`}
+      <div class="actions">
+        ${it ? `<button type="button" class="btn danger" id="iDel">Xóa</button>` : ""}
+        <button class="btn primary" type="submit" style="flex:2">${it ? "Lưu thay đổi" : "Thêm vào danh sách"}</button>
+      </div>
+    </form>`, root => {
+    ph.mount(root, photo);
+    const form = root.querySelector("#itemForm"), nameI = root.querySelector("#iName");
+    const pc = root.querySelector("#presetChips");
+    pc && pc.addEventListener("click", e => {
+      const b = e.target.closest("[data-n]"); if (!b) return;
+      nameI.value = b.dataset.n; const r = root.querySelector("#ic-" + b.dataset.ic); r && (r.checked = true);
+      if (/^(Ví|Chìa khóa|CCCD|Điện thoại)/.test(b.dataset.n)) root.querySelector("#iPin").checked = true;
+      root.querySelector("#iLoc").focus();
+    });
+    const is = root.querySelector("#iSug");
+    is && is.addEventListener("click", e => { const b = e.target.closest("[data-fill]"); if (b) root.querySelector("#iLoc").value = b.dataset.fill; });
+    const del = root.querySelector("#iDel");
+    del && del.addEventListener("click", () => {
+      if (del.dataset.armed) { removeItem(it.id); closeSheet(); toast(`Đã xóa ${it.name}`); return; }
+      del.dataset.armed = "1"; del.textContent = "Bấm lần nữa để xóa";
+      setTimeout(() => { if (del.isConnected) { delete del.dataset.armed; del.textContent = "Xóa"; } }, 4000);
+    });
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const n = nameI.value.trim();
+      if (!n) { root.querySelector("#iErr").hidden = false; nameI.focus(); return; }
+      const ic = form.ic.value || "box", pin = root.querySelector("#iPin").checked;
+      if (it) {
+        it.name = n; it.icon = ic; it.pinned = pin; it.photo = photo.v || null; it.updatedAt = Date.now();
+        persist(it); closeSheet(); toast("Đã lưu thay đổi");
+      } else {
+        const now = Date.now(), loc = root.querySelector("#iLoc").value.trim();
+        const ni = { id: uid(), name: n, icon: ic, pinned: pin, photo: photo.v || null, status: loc ? "placed" : "none", location: loc, carryWith: "", note: "", spotPhoto: null, createdAt: now, updatedAt: now, history: loc ? [{ s: "placed", loc, note: "", at: now }] : [] };
+        items.push(ni); persist(ni); closeSheet();
+        toast(loc ? `Đã thêm ${n} ở ${loc}` : `Đã thêm ${n}`);
+      }
+    });
+  });
+}
+function quickAdd(name, icon) {
+  const now = Date.now();
+  const ni = { id: uid(), name, icon, pinned: /^(Ví|Chìa khóa|CCCD|Điện thoại)/.test(name), photo: null, status: "none", location: "", carryWith: "", note: "", spotPhoto: null, createdAt: now, updatedAt: now, history: [] };
+  items.push(ni); persist(ni); openPlace(ni.id);
+}
+
+/* ---------- detail ---------- */
+function openDetail(id) {
+  const it = items.find(i => i.id === id); if (!it) return;
+  const l = locLine(it), tops = topPlaces(it, 5);
+  const big = it.status === "placed" ? it.location : it.status === "carrying" ? "Đang mang theo" + (it.carryWith ? " · " + it.carryWith : "") : it.status === "missing" ? "Không thấy" : "Chưa ghi chỗ để";
+  openSheet(`<div class="sheet-head"><div class="d-head" style="flex:1;margin:0;min-width:0">${thumb(it)}<div style="min-width:0"><h2 id="sheetTitle">${esc(it.name)} ${it.pinned ? STAR : ""}</h2><div class="meta">${it.history && it.history.length ? `Đã ghi ${it.history.length} lần` : "Chưa có lịch sử"}</div></div></div><button type="button" class="icon-btn" data-close aria-label="Đóng">${X}</button></div>
+    <div class="d-now">
+      <div class="k">${it.status === "missing" ? "Đang tìm" : "Hiện tại"}</div>
+      <div class="v ${l.cls}">${esc(big)}</div>
+      ${it.status === "missing" && it.location ? `<div class="memo">Lần cuối ghi: <b>${esc(it.location)}</b></div>` : ""}
+      ${it.status !== "none" ? `<div class="meta">${esc(rel(it.updatedAt))} · ${esc(abs(it.updatedAt))}</div>` : ""}
+      ${it.note ? `<div class="memo">${esc(it.note)}</div>` : ""}
+      ${it.status === "placed" && it.spotPhoto ? `<img class="spot" src="${esc(it.spotPhoto)}" alt="Ảnh chỗ để ${esc(it.name)}">` : ""}
+    </div>
+    <div class="actions">
+      <button class="btn tag" data-place="${esc(it.id)}">${it.status === "missing" ? "Đã tìm thấy" : "Vừa để"}</button>
+      ${it.status !== "missing" ? `<button class="btn ghost" data-missing="${esc(it.id)}">Không thấy</button>` : ""}
+      <button class="btn ghost" data-edit="${esc(it.id)}">Sửa</button>
+    </div>
+    ${tops.length ? `<div class="d-sec"><h3>${it.status === "missing" ? "Thử tìm ở" : "Hay để ở"}</h3><div class="chips">${tops.map(t => `<span class="chip">${esc(t.loc)}<span class="n">${t.c} lần</span></span>`).join("")}</div></div>` : ""}
+    ${it.history && it.history.length ? `<div class="d-sec"><h3>Lịch sử</h3><ul class="tl">${it.history.map(h => {
+      const txt = h.s === "placed" ? h.loc : h.s === "carrying" ? "Mang theo" + (h.loc ? " · " + h.loc : "") : "Báo không thấy";
+      return `<li><span class="b ${h.s}"></span><span class="x">${esc(txt)}${h.note ? `<br><span class="meta">${esc(h.note)}</span>` : ""}</span><span class="w">${esc(abs(h.at))}</span></li>`;
+    }).join("")}</ul></div>` : ""}`);
+}
+
+/* ---------- backup ---------- */
+async function openBackup() {
+  const s = $("#sync").dataset.s;
+  const syncNote = s === "synced"
+    ? "Dữ liệu đang được đồng bộ với tài khoản Claude của bạn, nên mở trang này trên điện thoại hay máy tính đều thấy cùng danh sách. Chỉ bạn xem được."
+    : "Dữ liệu đang lưu trong trình duyệt này. Nếu xóa dữ liệu trình duyệt thì sẽ mất, nên thỉnh thoảng hãy tải bản sao lưu.";
+  openSheet(`${head("Sao lưu và đồng bộ")}
+    <div class="info-box">${syncNote}</div>
+    <div class="field"><span class="lbl">Sao lưu (${items.length} món)</span>
+      <div class="actions"><button class="btn primary" id="bExport" ${items.length ? "" : "disabled"}>Tải file sao lưu</button><button class="btn ghost" id="bCopy" ${items.length ? "" : "disabled"}>Sao chép dữ liệu</button></div>
+      <textarea class="input" id="bOut" readonly hidden aria-label="Dữ liệu sao lưu"></textarea>
+    </div>
+    <div class="field" style="margin-top:8px"><span class="lbl">Khôi phục từ bản sao lưu</span>
+      <label class="file-btn" style="width:max-content"><svg class="i sm" viewBox="0 0 24 24"><path d="M12 21V9M7 14l5-5 5 5"/><path d="M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></svg><span>Chọn file .json</span><input type="file" id="bFile" accept="application/json,.json,text/plain"></label>
+      <label for="bPaste" class="lbl" style="margin-top:6px">hoặc dán dữ liệu đã sao chép</label>
+      <textarea class="input" id="bPaste" placeholder='{"app":"do-de-dau", ...}'></textarea>
+      <button class="btn ghost" id="bImport">Khôi phục</button>
+      <span class="meta">Món nào đã có thì giữ bản mới hơn. Không món nào bị xóa.</span>
+    </div>`, root => {
+    const payload = () => JSON.stringify({ app: "do-de-dau", version: 1, exportedAt: new Date().toISOString(), items }, null, 1);
+    const showText = () => { const o = root.querySelector("#bOut"); o.value = payload(); o.hidden = false; o.focus(); o.select(); };
+    root.querySelector("#bExport").addEventListener("click", async () => {
+      const d = new Date(), p = n => String(n).padStart(2, "0");
+      const filename = `do-de-dau-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`;
+      let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use("downloads") : null; } catch {}
+      if (!dl) {
+        try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([payload()], { type: "application/json" })); a.download = filename; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Đã tải file sao lưu"); }
+        catch { showText(); toast("Không tải file được. Hãy sao chép đoạn dữ liệu bên dưới."); }
+        return;
+      }
+      try { await dl.save({ filename, data: payload() }); }
+      catch (e) { if (e && e.code !== "cancelled" && e.code !== "declined") { showText(); toast("Chưa tải được file. Hãy sao chép đoạn dữ liệu bên dưới."); } }
+    });
+    root.querySelector("#bCopy").addEventListener("click", () => {
+      const txt = payload();
+      navigator.clipboard && navigator.clipboard.writeText(txt).then(() => toast("Đã sao chép. Dán vào ghi chú hoặc email để cất giữ."), showText) || showText();
+    });
+    const doImport = txt => {
+      let data; try { data = JSON.parse(txt); } catch { toast("Dữ liệu không đọc được. Kiểm tra lại file hoặc đoạn đã dán."); return; }
+      const list = Array.isArray(data) ? data : data && data.items;
+      if (!Array.isArray(list)) { toast("Không thấy danh sách đồ trong dữ liệu này."); return; }
+      let n = 0;
+      list.forEach(raw => {
+        if (!raw || typeof raw.name !== "string") return;
+        const inc = { id: /^[A-Za-z0-9_\-.~:@+]{1,60}$/.test(raw.id || "") ? raw.id : uid(), name: raw.name.slice(0, 80), icon: ICONS[raw.icon] ? raw.icon : "box", pinned: !!raw.pinned,
+          photo: typeof raw.photo === "string" && raw.photo.startsWith("data:image/") ? raw.photo : null,
+          spotPhoto: typeof raw.spotPhoto === "string" && raw.spotPhoto.startsWith("data:image/") ? raw.spotPhoto : null,
+          status: STATUS[raw.status] ? raw.status : "none", location: String(raw.location || ""), carryWith: String(raw.carryWith || ""), note: String(raw.note || ""),
+          createdAt: +raw.createdAt || Date.now(), updatedAt: +raw.updatedAt || Date.now(),
+          history: Array.isArray(raw.history) ? raw.history.slice(0, MAX_HISTORY).map(h => ({ s: STATUS[h.s] ? h.s : "placed", loc: String(h.loc || ""), note: String(h.note || ""), at: +h.at || 0 })) : [] };
+        const ex = items.find(i => i.id === inc.id);
+        if (ex && (ex.updatedAt || 0) >= inc.updatedAt) return;
+        if (ex) Object.assign(ex, inc); else items.push(inc);
+        persist(ex || inc); n++;
+      });
+      closeSheet(); toast(n ? `Đã khôi phục ${n} món` : "Không có gì mới để khôi phục");
+    };
+    root.querySelector("#bFile").addEventListener("change", e => { const f = e.target.files && e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = () => doImport(String(r.result)); r.readAsText(f); });
+    root.querySelector("#bImport").addEventListener("click", () => { const v = root.querySelector("#bPaste").value.trim(); if (!v) { toast("Dán dữ liệu sao lưu vào ô trước đã."); return; } doImport(v); });
+  });
+}
+
+/* ---------- toast ---------- */
+let toastT = null;
+function toast(msg, undo) {
+  const host = $("#toastHost");
+  clearTimeout(toastT);
+  host.innerHTML = `<div class="toast" role="status"><span>${esc(msg)}</span>${undo ? `<button type="button" id="undoBtn">Hoàn tác</button>` : ""}</div>`;
+  if (undo) $("#undoBtn").addEventListener("click", () => { host.innerHTML = ""; undo(); });
+  toastT = setTimeout(() => { host.innerHTML = ""; }, undo ? 6000 : 3200);
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-close],[data-open],[data-place],[data-edit],[data-missing],[data-preset],[data-add],[data-add-named]");
+  if (!t) return;
+  if (t.hasAttribute("data-close")) return closeSheet();
+  if (t.dataset.open) return openDetail(t.dataset.open);
+  if (t.dataset.place) { const id = t.dataset.place; const it = items.find(i => i.id === id); if (!$("#sheet").hidden) closeSheet(); return openPlace(id, it && it.status === "carrying" ? "placed" : undefined); }
+  if (t.dataset.edit) { closeSheet(); return openItem(t.dataset.edit); }
+  if (t.dataset.missing) { closeSheet(); return openPlace(t.dataset.missing, "missing"); }
+  if (t.dataset.preset) return quickAdd(t.dataset.preset, t.dataset.icon);
+  if (t.hasAttribute("data-add-named")) { const n = t.dataset.addNamed; $("#q").value = ""; render(); return openItem(null, { name: n }); }
+  if (t.hasAttribute("data-add")) return openItem(null);
+});
+$("#addBtn").addEventListener("click", () => openItem(null));
+$("#menuBtn").addEventListener("click", openBackup);
+$("#q").addEventListener("input", render);
+$("#qClear").addEventListener("click", () => { $("#q").value = ""; render(); $("#q").focus(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#sheet").hidden) closeSheet();
+  if (e.key === "/" && $("#sheet").hidden && document.activeElement !== $("#q")) { e.preventDefault(); $("#q").focus(); }
+});
+setInterval(() => { if (!$("#q").value && $("#sheet").hidden) render(); }, 60000);
+
+render();
+initSync();
+/* Chạy offline: đăng ký service worker riêng của thư mục này và lưu sẵn trang mỗi lần mở có mạng. */
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("sw.js", { scope: "./" }).catch(() => {});
+  window.addEventListener("load", () => { try { caches.open("ddd-v1").then(c => c.addAll(["./", "index.html", "manifest.webmanifest", "icon-192.png", "apple-touch-icon.png"])).catch(() => {}); } catch {} });
+}
+try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+})();
+</script>
+
+</body>
+</html>
