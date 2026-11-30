@@ -1,5 +1,5 @@
 /* Đồ Để Đâu – service worker: chạy khi mất mạng sau lần mở đầu. Chỉ phục vụ thư mục /do-de-dau/. */
-const CACHE = 'ddd-v1';
+const CACHE = 'ddd-v2';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', e => {
   self.skipWaiting();
