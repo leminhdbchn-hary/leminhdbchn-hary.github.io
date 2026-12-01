@@ -43,7 +43,6 @@ for path in sorted(glob.glob("NgoisaoDTN_*/data.json")):
         if not to:
             print(f"Bỏ qua {name}: chưa có email"); continue
         cc = [e for n, e in group if norm(n) != norm(name) and e.lower() != to.lower()]
-        age = (today.year - int(x["birthYear"])) if str(x.get("birthYear", "")).isdigit() else 0
         first = name.split()[-1]
         msg = EmailMessage()
         msg["Subject"] = f"🎂 Chúc mừng sinh nhật {name}!"
@@ -52,7 +51,7 @@ for path in sorted(glob.glob("NgoisaoDTN_*/data.json")):
         if cc: msg["Cc"] = ", ".join(cc)
         msg.set_content(f"""Chào {first} thân mến,
 
-Hôm nay là sinh nhật của {name}{f" (tròn {age} tuổi)" if age else ""}.
+Hôm nay là sinh nhật của {name}.
 Thay mặt Chi đoàn 6 - Phân đoàn PTSPBL, chúc bạn một ngày sinh nhật thật vui vẻ, luôn mạnh khỏe, hạnh phúc và gặt hái nhiều thành công trong công việc cũng như cuộc sống!
 
 Chúc mừng sinh nhật! 🎉🎂

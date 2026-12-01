@@ -454,7 +454,7 @@ function viewMembers(st){
     const s = st.get(m.id);
     return `<tr><td class="num">${i+1}</td>
       <td><div style="display:flex;gap:10px;align-items:center"><div class="avatar ${isFemale(m)?"f":""}" aria-hidden="true">${esc(initials(m.name))}</div><div><div class="n">${esc(m.name)}</div>${PUB?"":`<div style="font-size:12px;color:var(--muted)">${esc(m.email||"")}</div>`}</div></div></td>
-      <td class="c">${esc(m.gender||"")}</td>${PUB?`<td class="c num">${esc(m.birthYear||"")}</td>`:""}${PUB&&S.canWrite?`<td class="c num">${esc(m.birthday||"")}</td>`:""}${PUB?"":`<td class="c num">${esc(m.dob||"")}</td><td class="c num">${esc(m.phone||"")}</td>
+      <td class="c">${esc(m.gender||"")}</td>${PUB&&S.canWrite?`<td class="c num">${esc(m.birthYear||"")}</td>`:""}${PUB&&S.canWrite?`<td class="c num">${esc(m.birthday||"")}</td>`:""}${PUB?"":`<td class="c num">${esc(m.dob||"")}</td><td class="c num">${esc(m.phone||"")}</td>
       <td class="c">${m.fee?`<span class="pill ok">Đã đóng</span>`:`<span class="pill warn">Chưa đóng</span>`}</td>`}
       <td class="c">${m.status==="leave"?`<span class="pill grey">Tạm nghỉ${m.note?" · "+esc(m.note):""}</span>`:`<span class="pill blue">Đang sinh hoạt</span>`}</td>
       <td class="c"><span class="starcount" style="font-size:14px">${s.stars}${STAR}</span></td>
@@ -464,8 +464,8 @@ function viewMembers(st){
     <div class="panel-h"><div><h2>Danh sách đoàn viên (${S.members.length})</h2><div class="sub">Chi đoàn 6</div></div>
       <div class="toolbar"><input type="text" id="mem-search" placeholder="Tìm theo tên…" value="${esc(S.search)}" aria-label="Tìm đoàn viên">
       ${S.canWrite?`<button class="btn" data-act="import-xlsx">Nhập từ Excel</button><a class="btn" href="../NgoisaoDTN/mau-doan-vien.xlsx" download style="text-decoration:none">Tải mẫu Excel</a><button class="btn primary" data-act="new-member">+ Thêm đoàn viên</button><input type="file" id="xlsx-file" accept=".xlsx,.xls,.csv" hidden>`:""}</div></div>
-    <div class="mx-wrap"><table class="mem"><thead><tr><th>STT</th><th>Họ và tên</th><th>Giới tính</th>${PUB?"<th>Năm sinh</th>":""}${PUB&&S.canWrite?"<th>Sinh nhật</th>":""}${PUB?"":"<th>Ngày sinh</th><th>SĐT</th><th>Đoàn phí</th>"}<th>Trạng thái</th><th>Sao</th><th></th></tr></thead>
-    <tbody>${rows || `<tr><td colspan="${PUB?(S.canWrite?8:7):9}" class="empty">Không tìm thấy đoàn viên.</td></tr>`}</tbody></table></div>
+    <div class="mx-wrap"><table class="mem"><thead><tr><th>STT</th><th>Họ và tên</th><th>Giới tính</th>${PUB&&S.canWrite?"<th>Năm sinh</th>":""}${PUB&&S.canWrite?"<th>Sinh nhật</th>":""}${PUB?"":"<th>Ngày sinh</th><th>SĐT</th><th>Đoàn phí</th>"}<th>Trạng thái</th><th>Sao</th><th></th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="${PUB?(S.canWrite?8:6):9}" class="empty">Không tìm thấy đoàn viên.</td></tr>`}</tbody></table></div>
   </section></div>`;
 }
 
