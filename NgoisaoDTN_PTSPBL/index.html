@@ -312,6 +312,35 @@ function memberLine(s, extra=""){
     <div class="who"><div class="n">${esc(m.name)}</div>${extra}</div>`;
 }
 
+const EMAIL_KEY = "ngoisaoDTN_emails_v1";   // chỉ lưu trong trình duyệt của quản trị viên, không đưa lên GitHub
+const getEmails = () => { try { return JSON.parse(localStorage.getItem(EMAIL_KEY) || "{}"); } catch(e){ return {}; } };
+function mailLinks(m){
+  const em = getEmails(), to = em[m.id]; if (!to) return "";
+  const cc = activeMembers().filter(x => x.id !== m.id && em[x.id]).map(x => em[x.id]);
+  const name = String(m.name).trim(), first = name.split(/\s+/).pop();
+  const subject = "🎂 Chúc mừng sinh nhật " + name + "!";
+  const body = "Chào " + first + " thân mến,\n\nHôm nay là sinh nhật của " + name + ".\nThay mặt Chi đoàn 6 - Phân đoàn PTSPBL, chúc bạn một ngày sinh nhật thật vui vẻ, luôn mạnh khỏe, hạnh phúc và gặt hái nhiều thành công trong công việc cũng như cuộc sống!\n\nChúc mừng sinh nhật! 🎉🎂\n\nChi đoàn 6 - Phân đoàn PTSPBL";
+  const q = "subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  const web = "https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(to) + (cc.length ? "&cc=" + encodeURIComponent(cc.join(";")) : "") + "&" + q;
+  const app = "mailto:" + to + "?" + (cc.length ? "cc=" + encodeURIComponent(cc.join(",")) + "&" : "") + q;
+  return `<a class="btn primary" href="${esc(web)}" target="_blank" rel="noopener">✉ Gửi bằng Outlook</a><a class="btn" href="${esc(app)}">Mở ứng dụng thư</a>`;
+}
+function editEmails(){
+  const em = getEmails(), n = S.members.filter(m => em[m.id]).length;
+  openModal("Email đoàn viên", `<p style="margin:0 0 8px;font-size:13px">Dán danh sách <b>Họ tên [Tab] email</b>, mỗi người một dòng (có thể ghi <code>minhlv.ho</code>, trang tự thêm <code>@vietcombank.com.vn</code>). Người không có trong danh sách đoàn viên sẽ bỏ qua. Email chỉ lưu trong trình duyệt này, không đưa lên mạng. Hiện có <b>${n}/${S.members.length}</b> người.</p>
+    <div class="field full"><textarea name="list" rows="10" style="width:100%;font:13px ui-monospace,monospace" placeholder="Lê Văn Minh&#9;minhlv.ho"></textarea></div>`, fd => {
+    const byName = new Map(S.members.map(m => [noDia(m.name), m])), next = { ...getEmails() };
+    let ok = 0, miss = 0;
+    for (const line of String(fd.get("list")||"").split(/\r?\n/)) {
+      const parts = line.split(/\t|;|,|\s{2,}/).map(x => x.trim()).filter(Boolean); if (parts.length < 2) continue;
+      let mail = parts[parts.length-1]; if (!/^[^\s@]+(@[^\s@]+)?$/.test(mail)) continue; if (!mail.includes("@")) mail += "@vietcombank.com.vn";
+      const m = byName.get(noDia(parts[0])); if (m) { next[m.id] = mail.toLowerCase(); ok++; } else miss++;
+    }
+    if (!ok) return "Không ghép được ai. Hãy kiểm tra họ tên khớp với danh sách đoàn viên.";
+    try { localStorage.setItem(EMAIL_KEY, JSON.stringify(next)); } catch(e){ return "Trình duyệt không cho lưu."; }
+    toast("Đã lưu email cho " + ok + " người" + (miss ? ", bỏ qua " + miss + " dòng không khớp" : "")); render();
+  });
+}
 function birthdays(){
   const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const out = [];
@@ -330,8 +359,8 @@ function birthdayPanel(){
   const have = all.length, total = activeMembers().length;
   const soon = all.filter(x => x.days <= 60);
   const label = x => x.days === 0 ? `<b style="color:var(--warn)">Hôm nay 🎉</b>` : x.days === 1 ? "Ngày mai" : `Còn ${x.days} ngày`;
-  const rows = soon.map(x => `<div class="sg ${x.days<=7?"hi":"mid"}">${memberLine(stats().get(x.m.id), `<div class="acts">Sinh nhật ${p2(x.d)}/${p2(x.mo)}${x.age>0?` · tròn ${x.age} tuổi`:""}</div>`)}<div class="chips" style="justify-content:flex-end"><span class="pill ${x.days<=7?"warn":"blue"}">${label(x)}</span></div></div>`).join("");
-  return `<section class="panel" style="margin-bottom:16px"><div class="panel-h"><div><h2>🎂 Sinh nhật sắp tới</h2><div class="sub">Trong 60 ngày tới · chỉ quản trị viên thấy · ${have}/${total} đoàn viên đã có ngày sinh</div></div></div>
+  const rows = soon.map(x => `<div class="sg ${x.days<=7?"hi":"mid"}">${memberLine(stats().get(x.m.id), `<div class="acts">Sinh nhật ${p2(x.d)}/${p2(x.mo)}${x.age>0?` · tròn ${x.age} tuổi`:""}</div>`)}<div class="chips" style="justify-content:flex-end"><span class="pill ${x.days<=7?"warn":"blue"}">${label(x)}</span>${x.days<=7?mailLinks(x.m):""}</div></div>`).join("");
+  return `<section class="panel" style="margin-bottom:16px"><div class="panel-h"><div><h2>🎂 Sinh nhật sắp tới</h2><div class="sub">Trong 60 ngày tới · chỉ quản trị viên thấy · ${have}/${total} đoàn viên đã có ngày sinh · nút gửi thư hiện khi còn ≤ 7 ngày</div></div><button class="btn" data-act="edit-emails">Email đoàn viên</button></div>
     <div class="panel-b">${rows ? `<div class="sugg">${rows}</div>` : `<div class="empty">${have ? "Không có sinh nhật nào trong 60 ngày tới." : "Chưa có ngày sinh. Nhập từ Excel (cột Ngày sinh dạng dd/mm/yyyy) hoặc bấm Sửa ở từng đoàn viên."}</div>`}</div></section>`;
 }
 function viewOverview(st){
@@ -588,6 +617,7 @@ document.addEventListener("click", e => {
   if (act === "new-activity") editActivity(null);
   else if (act === "edit-activity") editActivity(b.dataset.id);
   else if (act === "new-member") editMember(null);
+  else if (act === "edit-emails") editEmails();
   else if (act === "import-xlsx") { const f = $("#xlsx-file"); if (f) { f.value = ""; f.click(); } }
   else if (act === "edit-member") editMember(b.dataset.id);
   else if (act === "export") exportCsv();
