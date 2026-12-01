@@ -1,4 +1,4 @@
-<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>NgoisaoDTN_QLKCN</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;display=swap"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><style>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>NgoisaoDTN_QLKCN</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&amp;family=Dancing+Script:wght@700&amp;display=swap"><style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style><style>
 /* Layout: dải xanh thanh niên ở đầu trang, bên dưới là các tab công cụ; ô nhập & nút lưu dùng xanh lá VCB */
 :root{
   --doan:#0b5cad; --doan-deep:#073f7a; --doan-soft:#e7f0fb; --doan-line:#c9dcf3;
@@ -312,62 +312,94 @@ function memberLine(s, extra=""){
     <div class="who"><div class="n">${esc(m.name)}</div>${extra}</div>`;
 }
 
-const WISHES = ["Chúc mừng sinh nhật [Tên]! Chúc [Tên] luôn mạnh khỏe, hạnh phúc và có một tuổi mới nhiều niềm vui.", "Nhân ngày sinh nhật, chúc [Tên] có những giây phút thật vui bên gia đình và những người thân yêu.", "Mừng sinh nhật [Tên]! Chúc những dự định trong năm nay lần lượt thành hiện thực.", "Chúc [Tên] đón tuổi mới với sức khỏe dồi dào, công việc thuận lợi và gia đình bình an.", "Nhân dịp sinh nhật, gửi đến [Tên] những lời chúc tốt đẹp nhất. Mong hôm nay sẽ là một ngày thật đáng nhớ.", "Chúc mừng sinh nhật [Tên]! Chúc [Tên] luôn giữ được niềm vui trong công việc và có nhiều thời gian cho những điều mình yêu thích.", "Mừng [Tên] thêm một tuổi mới. Chúc một năm nhiều may mắn và có thật nhiều tin vui để chia sẻ cùng mọi người.", "Chúc [Tên] một sinh nhật ấm áp bên những người thân yêu. Mong niềm vui hôm nay còn theo [Tên] trong những ngày sắp tới.", "Chúc mừng sinh nhật [Tên]! Chúc [Tên] vững tin vào những lựa chọn của mình và đạt được những điều mong đợi.", "Nhân ngày đặc biệt này, chúc [Tên] cùng gia đình luôn mạnh khỏe, an vui và gặp nhiều may mắn.", "Chúc [Tên] tuổi mới có thêm những trải nghiệm đáng nhớ, những người bạn tốt và những cơ hội mới trong công việc.", "Mừng sinh nhật [Tên]! Mong mọi nỗ lực của [Tên] trong năm qua sẽ mang lại kết quả xứng đáng.", "Chúc [Tên] một ngày sinh nhật trọn vẹn, có những người mình quý ở bên và có thật nhiều tiếng cười.", "Nhân dịp [Tên] bước sang tuổi mới, chúc công việc luôn suôn sẻ, cuộc sống đủ đầy và gia đình hạnh phúc.", "Chúc mừng sinh nhật [Tên]! Mong tuổi mới sẽ có thêm nhiều dịp để [Tên] làm những điều mình đã ấp ủ từ lâu.", "Gửi [Tên] lời chúc mừng sinh nhật thân tình từ các đoàn viên Phòng PTSPBL. Chúc [Tên] luôn khỏe mạnh và yêu đời.", "Chúc [Tên] đón sinh nhật trong niềm vui sum họp. Mong năm tới sẽ có thêm nhiều dịp cả gia đình quây quần bên nhau.", "Mừng sinh nhật [Tên]! Chúc [Tên] luôn tìm thấy niềm vui trong những điều giản dị mỗi ngày.", "Chúc [Tên] tuổi mới nhiều sức khỏe và thành công. Mong mỗi bước tiến trong công việc đều mang đến niềm vui và sự tự hào.", "Chúc mừng sinh nhật [Tên]! Chúc hành trình sắp tới có nhiều dấu mốc đáng nhớ và luôn có người thân, bạn bè đồng hành.", "Nhân ngày sinh nhật, chúc [Tên] luôn lạc quan, bình an và nhận được thật nhiều yêu thương.", "Chúc [Tên] một ngày sinh nhật vui vẻ. Mong điều [Tên] đang mong đợi nhất sẽ sớm trở thành hiện thực.", "Mừng tuổi mới của [Tên]! Chúc [Tên] có những ngày làm việc hiệu quả và những giờ nghỉ ngơi thật thư thái.", "Chúc mừng sinh nhật [Tên]! Mong những tình cảm từ gia đình, bạn bè và đồng nghiệp sẽ làm ngày hôm nay thêm ý nghĩa.", "Chúc [Tên] bước vào tuổi mới với nhiều niềm tin. Chúc mọi kế hoạch, dù lớn hay nhỏ, đều có một khởi đầu thuận lợi.", "Nhân dịp sinh nhật, chúc [Tên] dồi dào sức khỏe để có thể đi đến những nơi mình muốn và làm những điều mình yêu.", "Mừng sinh nhật [Tên]! Chúc một năm an lành, gia đình hòa thuận và công việc ngày càng khởi sắc.", "Chúc [Tên] có thật nhiều kỷ niệm đẹp trong ngày sinh nhật năm nay. Mong mỗi khi nhớ lại, [Tên] đều mỉm cười.", "Đoàn Thanh niên Phòng PTSPBL chúc mừng sinh nhật [Tên]. Chúc [Tên] tuổi mới nhiều sức khỏe và tiếp tục có những kỷ niệm đẹp cùng tập thể.", "Chúc mừng sinh nhật [Tên]! Chúc [Tên] luôn gặp được những người bạn chân thành và những đồng nghiệp quý mến trên mỗi chặng đường.", "Mừng [Tên] bước sang tuổi mới. Chúc [Tên] luôn hài lòng với những điều đã làm được và vững lòng với những dự định phía trước.", "Nhân ngày sinh nhật, chúc [Tên] có một ngày thật vui, một năm thật khỏe và nhiều niềm vui bên gia đình.", "Chúc mừng sinh nhật [Tên]! Mong tuổi mới mang đến cho [Tên] một cơ hội đang chờ đợi, một chuyến đi đáng nhớ và nhiều ngày bình yên.", "Chúc [Tên] tuổi mới thuận lợi trong công tác, hạnh phúc trong cuộc sống và luôn nhận được sự tin yêu của mọi người.", "Mừng sinh nhật [Tên]! Chúc [Tên] luôn giữ được sự nhiệt thành và tìm thấy những điều đáng mong chờ trong năm tới.", "Thay mặt Đoàn Thanh niên Phòng PTSPBL, xin gửi đến [Tên] lời chúc mừng sinh nhật chân thành. Chúc [Tên] và gia đình luôn mạnh khỏe, bình an và hạnh phúc."];
-const lastWish = new Map();   // mỗi lần bấm đổi một lời chúc khác lần trước
-const addr = m => { const w = String(m.name).trim().split(/\s+/); const n = (w.length > 1 && /^anh$/i.test(w[w.length-1])) ? w.slice(-2).join(" ") : w[w.length-1]; return (isFemale(m) ? "chị " : "anh ") + n; };
-function pickWish(m){ let i; do { i = Math.floor(Math.random() * WISHES.length); } while (i === lastWish.get(m.id) && WISHES.length > 1); lastWish.set(m.id, i); return WISHES[i].replace(/\[Tên\]/g, addr(m)); }
 const EMAIL_KEY = "ngoisaoDTN_emails_v1";   // chỉ lưu trong trình duyệt của quản trị viên, không đưa lên GitHub
 const getEmails = () => { let loc = {}; try { loc = JSON.parse(localStorage.getItem(EMAIL_KEY) || "{}"); } catch(e){}
   const o = { ...loc }; for (const m of S.members) if (m.email) o[m.id] = m.email; return o; };
 function mailLinks(m){
-  return getEmails()[m.id] ? `<button class="btn primary" data-act="mail-web" data-id="${m.id}">✉ Gửi bằng Outlook</button><button class="btn" data-act="mail-app" data-id="${m.id}">Mở ứng dụng thư</button>` : "";
+  return getEmails()[m.id] ? `<button class="btn primary" data-act="mail-web" data-id="${m.id}">✉ Gửi bằng Outlook</button><button class="btn" data-act="mail-app" data-id="${m.id}">Mở ứng dụng thư</button><button class="btn" data-act="copy-cc" data-id="${m.id}">Sao chép CC</button>` : "";
+}
+function ccOf(m){ const em = getEmails(); return activeMembers().filter(x => x.id !== m.id && em[x.id]).map(x => em[x.id]); }
+function copyCc(id){
+  const m = S.members.find(x => x.id === id); if (!m) return; const cc = ccOf(m);
+  if (!cc.length) { toast("Chưa có email người nhận CC."); return; }
+  navigator.clipboard.writeText(cc.join("; ")).then(() => toast("Đã sao chép " + cc.length + " email CC. Bấm vào ô CC trong Outlook rồi dán (Ctrl+V)."), () => toast("Trình duyệt chưa cho sao chép."));
 }
 function sendMail(id, web){
   const m = S.members.find(x => x.id === id); if (!m) return;
-  const em = getEmails(), to = em[m.id]; if (!to) { toast("Chưa có email của người này."); return; }
-  const cc = activeMembers().filter(x => x.id !== m.id && em[x.id]).map(x => em[x.id]);
+  const to = getEmails()[m.id]; if (!to) { toast("Chưa có email của người này."); return; }
+  const cc = ccOf(m);
   const subject = "Chúc mừng sinh nhật " + String(m.name).trim();
-  const body = pickWish(m) + "\n\nĐoàn Thanh niên Phòng PTSPBL";
+  const body = "\n\nĐoàn Thanh niên Phòng PTSPBL";   // lời chúc nằm trong ảnh, thư chỉ để ký tên
   const q = "subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-  if (web) {
-    if (cc.length) { try { navigator.clipboard.writeText(cc.join("; ")).then(() => toast("Đã sao chép " + cc.length + " email CC. Nếu ô CC trong Outlook còn trống, bấm vào ô CC và dán (Ctrl+V)."), () => {}); } catch(e){} }
-    window.open("https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(to) + (cc.length ? "&cc=" + encodeURIComponent(cc.join(",")) : "") + "&" + q, "_blank", "noopener");
-  }
+  // sao chép sẵn ảnh thiệp để dán (Ctrl+V) vào thư
+  try { const img = new Promise(async ok => { const cv = document.createElement("canvas"); await drawCard(cv); cv.toBlob(ok, "image/png"); });
+    navigator.clipboard.write([new ClipboardItem({ "image/png": img })]).then(() => toast("Đã sao chép ảnh thiệp. Bấm vào nội dung thư rồi dán (Ctrl+V)."), () => toast("Chưa sao chép được ảnh, hãy dùng nút Tạo ảnh.")); } catch(e){}
+  if (web) window.open("https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(to) + (cc.length ? "&cc=" + encodeURIComponent(cc.join(",")) : "") + "&" + q, "_blank", "noopener");
   else location.href = "mailto:" + to + "?" + (cc.length ? "cc=" + encodeURIComponent(cc.join(",")) + "&" : "") + q;
 }
 /* ---------- ảnh chúc mừng sinh nhật (vẽ bằng canvas, tải PNG hoặc sao chép để dán vào email) ---------- */
 function starPath(ctx, x, y, r){ ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r; ctx.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); } ctx.closePath(); }
 function wrapLines(ctx, text, maxW){ const out = []; let cur = ""; for (const w of String(text).split(/\s+/)) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; }
-async function drawCard(cv, name, dm, tag){
-  const W = 1080, H = 1080, F = '"Be Vietnam Pro",system-ui,sans-serif'; cv.width = W; cv.height = H;
-  try { await Promise.all([document.fonts.load('700 60px "Be Vietnam Pro"'), document.fonts.load('500 40px "Be Vietnam Pro"')]); } catch(e){}
-  const c = cv.getContext("2d"), g = c.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#0b2a6b"); g.addColorStop(.55, "#1556c0"); g.addColorStop(1, "#0a2159"); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  for (let i = 0; i < 46; i++) { const x = rnd()*W, y = rnd()*H, r = 6 + rnd()*16; c.fillStyle = `rgba(255,214,90,${.25 + rnd()*.55})`; starPath(c, x, y, r); c.fill(); }
-  c.fillStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.roundRect(70, 70, W - 140, H - 140, 48); c.fill();
-  c.strokeStyle = "rgba(255,214,90,.7)"; c.lineWidth = 4; c.beginPath(); c.roundRect(70, 70, W - 140, H - 140, 48); c.stroke();
-  c.textAlign = "center"; c.textBaseline = "alphabetic";
-  c.fillStyle = "#ffd65a"; c.font = `700 46px ${F}`; c.fillText("CHÚC MỪNG SINH NHẬT", W/2, 205);
-  c.font = `200px ${F}`; c.fillStyle = "#fff"; c.fillText("🎂", W/2, 405);
-  let size = 104, lines; c.fillStyle = "#fff";
-  for (; size >= 52; size -= 4) { c.font = `800 ${size}px ${F}`; lines = wrapLines(c, name, 840); if (lines.length <= 2) break; }
-  const lh = size * 1.15; let y = 550 + (lines.length === 1 ? 30 : -30);
-  for (const l of lines) { c.fillText(l, W/2, y); y += lh; }
-  if (dm) { c.font = `500 36px ${F}`; c.fillStyle = "#ffd65a"; c.fillText("Ngày " + dm, W/2, y + 4); y += 50; }
-  c.fillStyle = "#e8f0ff"; y += 34; let fs = 38, msg, lh2;
-  for (; fs >= 24; fs -= 2) { c.font = `500 ${fs}px ${F}`; msg = wrapLines(c, tag, 880); lh2 = fs * 1.42; if (y + msg.length * lh2 <= H - 150) break; }
-  for (const l of msg) { c.fillText(l, W/2, y); y += lh2; }
-  c.font = `600 30px ${F}`; c.fillStyle = "#ffd65a"; c.fillText("★ Đoàn Thanh niên Phòng PTSPBL ★", W/2, H - 98);
+async function drawCard(cv){
+  const W = 1080, H = 1080, F = '"Be Vietnam Pro",system-ui,sans-serif', SC = '"Dancing Script","Brush Script MT",cursive';
+  cv.width = W; cv.height = H;
+  try { await Promise.all([document.fonts.load('700 100px "Dancing Script"'), document.fonts.load('500 40px "Be Vietnam Pro"')]); } catch(e){}
+  const c = cv.getContext("2d");
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pick = a => a[Math.floor(rnd() * a.length)];
+  // nền xanh lá nhạt - vàng chanh nhạt
+  let g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#f1f8c9"); g.addColorStop(.45, "#d6f0d2"); g.addColorStop(1, "#cfeee3"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (const [x, y, r, col] of [[200, 200, 380, "rgba(255,250,170,.55)"], [880, 640, 420, "rgba(190,240,200,.55)"], [300, 1120, 420, "rgba(200,240,235,.5)"]]) { g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, col); g.addColorStop(1, "rgba(255,255,255,0)"); c.fillStyle = g; c.fillRect(0, 0, W, H); }
+  c.save(); c.translate(540, 548); c.scale(1.13, 1.13); c.translate(-540, -590);
+  const CX = 540, CY = 520, K = 22;
+  const hp = t => [CX + K * 16 * Math.pow(Math.sin(t), 3), CY - K * (13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)) + 40];
+  const greens = ["#2f8f4e", "#3fa65a", "#56b86a", "#1f7a45", "#7cc47a", "#2a9d6b", "#9ad08a"];
+  const leaf = (x, y, a, len, w, col) => {
+    c.save(); c.translate(x, y); c.rotate(a);
+    const lg = c.createLinearGradient(0, -w, len, w); lg.addColorStop(0, col); lg.addColorStop(1, "rgba(255,255,255,.12)");
+    c.fillStyle = lg; c.globalAlpha = .93; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(len*.5, -w, len, 0); c.quadraticCurveTo(len*.5, w, 0, 0); c.fill();
+    c.globalAlpha = .5; c.strokeStyle = "rgba(255,255,255,.7)"; c.lineWidth = 1.5; c.beginPath(); c.moveTo(2, 0); c.lineTo(len*.9, 0); c.stroke(); c.restore();
+  };
+  // vòng lá hình trái tim (3 lớp)
+  for (const [off, step, ln] of [[0, .035, 1], [-34, .05, .85], [30, .05, .8]]) {
+    for (let t = 0; t < Math.PI * 2; t += step) {
+      const [x, y] = hp(t), [x2, y2] = hp(t + .01), tx = x2 - x, ty = y2 - y, L = Math.hypot(tx, ty) || 1, nx = ty / L, ny = -tx / L;
+      const a = Math.atan2(ty, tx) + (rnd() < .5 ? -1 : 1) * (.5 + rnd() * .9);
+      leaf(x + nx * off, y + ny * off, a, (46 + rnd() * 44) * ln, 13 + rnd() * 15, pick(greens));
+    }
+  }
+  // nhà: mái + khối trắng hình giọt
+  c.save(); c.shadowColor = "rgba(30,80,50,.28)"; c.shadowBlur = 26; c.shadowOffsetY = 8;
+  c.fillStyle = "#fff"; c.beginPath(); c.moveTo(540, 450); c.bezierCurveTo(735, 450, 760, 540, 716, 650); c.bezierCurveTo(676, 750, 600, 805, 540, 828); c.bezierCurveTo(480, 805, 404, 750, 364, 650); c.bezierCurveTo(320, 540, 345, 450, 540, 450); c.fill();
+  c.lineJoin = "round"; c.lineCap = "round"; c.strokeStyle = "#fff"; c.lineWidth = 26; c.beginPath(); c.moveTo(318, 520); c.lineTo(560, 372); c.lineTo(770, 505); c.stroke();
+  c.fillStyle = "#fff"; c.fillRect(672, 332, 40, 92); c.restore();
+  // hoa
+  const cols = [["#fbd0b4", "#f08a5d"], ["#f9a98b", "#e8643a"], ["#fde0c8", "#f4a06a"], ["#f7b7a3", "#e9715a"], ["#fbe4a8", "#f2b84b"]];
+  const flower = (x, y, r, ci) => {
+    const [lo, hi] = cols[ci % cols.length], n = 5 + Math.floor(rnd() * 3), rot = rnd() * 6.28;
+    for (let k = 0; k < n; k++) {
+      const a = rot + k * 6.283 / n; c.save(); c.translate(x + Math.cos(a) * r * .5, y + Math.sin(a) * r * .5); c.rotate(a);
+      const pg = c.createRadialGradient(-r * .15, 0, 0, 0, 0, r * .62); pg.addColorStop(0, lo); pg.addColorStop(1, hi);
+      c.fillStyle = pg; c.globalAlpha = .96; c.beginPath(); c.ellipse(0, 0, r * .56, r * .4, 0, 0, 6.283); c.fill(); c.restore();
+    }
+    c.globalAlpha = 1; c.fillStyle = "#f6c453"; c.beginPath(); c.arc(x, y, r * .2, 0, 6.283); c.fill();
+    c.fillStyle = "#c97a22"; for (let k = 0; k < 7; k++) { const a = rnd() * 6.283, d = rnd() * r * .14; c.beginPath(); c.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, r * .028, 0, 6.283); c.fill(); }
+  };
+  const bud = (x, y, r) => { c.fillStyle = "#f6c453"; c.globalAlpha = .9; c.beginPath(); c.arc(x, y, r, 0, 6.283); c.fill(); c.globalAlpha = 1; };
+  for (const [x, y, r, ci] of [[230, 380, 62, 2], [312, 258, 44, 4], [822, 392, 82, 1], [872, 468, 48, 0], [730, 258, 40, 2], [400, 800, 86, 0], [700, 590, 62, 1], [498, 872, 50, 3], [226, 600, 40, 3], [850, 640, 36, 4], [640, 840, 40, 2], [320, 700, 42, 1]]) flower(x, y, r, ci);
+  for (let k = 0; k < 18; k++) { const [x, y] = hp(rnd() * 6.283); bud(x + (rnd() - .5) * 80, y + (rnd() - .5) * 80, 5 + rnd() * 6); }
+  // chữ Happy Birthday
+  c.save(); c.translate(540, 640); c.rotate(-.13); c.textAlign = "center"; c.fillStyle = "#2f9e44"; c.shadowColor = "rgba(0,0,0,.08)"; c.shadowBlur = 2;
+  c.font = `700 96px ${SC}`; c.fillText("Happy", -6, -26); c.font = `700 108px ${SC}`; c.fillText("Birthday", 8, 78); c.restore();
+  c.restore();
 }
 function birthdayCard(id){
   const m = S.members.find(x => x.id === id); if (!m) return;
   const name = String(m.name).trim();
   openModal("Ảnh chúc mừng sinh nhật", `<canvas id="cardcv" style="width:100%;max-width:420px;border-radius:12px;display:block;margin:0 auto"></canvas>
-    <div class="act-actions" style="justify-content:center;margin-top:12px"><button type="button" class="btn" id="card-re">Đổi lời chúc</button><button type="button" class="btn primary" id="card-dl">Tải ảnh (PNG)</button><button type="button" class="btn" id="card-cp">Sao chép ảnh</button></div>
+    <div class="act-actions" style="justify-content:center;margin-top:12px"><button type="button" class="btn primary" id="card-dl">Tải ảnh (PNG)</button><button type="button" class="btn" id="card-cp">Sao chép ảnh</button></div>
     <p style="font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0">Tải về rồi kéo vào email, hoặc bấm "Sao chép ảnh" rồi dán (Ctrl+V) thẳng vào thư Outlook.</p>`, () => {});
   const sub = $(".modal-f button[type=submit]"); if (sub) sub.textContent = "Xong";
-  const cv = $("#cardcv"), redraw = () => drawCard(cv, name, m.birthday || "", pickWish(m)); redraw(); $("#card-re").onclick = redraw;
+  const cv = $("#cardcv"), redraw = () => drawCard(cv); redraw();
   const blob = () => new Promise(r => cv.toBlob(r, "image/png"));
   $("#card-dl").onclick = async () => { const b = await blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Chuc_mung_sinh_nhat_" + noDia(name).replace(/\s+/g, "_") + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   $("#card-cp").onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]); toast("Đã sao chép ảnh, hãy dán vào email"); } catch(e){ toast("Trình duyệt chưa cho sao chép, hãy dùng nút Tải ảnh."); } };
@@ -669,6 +701,7 @@ document.addEventListener("click", e => {
   else if (act === "card") birthdayCard(b.dataset.id);
   else if (act === "mail-web") sendMail(b.dataset.id, true);
   else if (act === "mail-app") sendMail(b.dataset.id, false);
+  else if (act === "copy-cc") copyCc(b.dataset.id);
   else if (act === "import-xlsx") { const f = $("#xlsx-file"); if (f) { f.value = ""; f.click(); } }
   else if (act === "edit-member") editMember(b.dataset.id);
   else if (act === "export") exportCsv();
