@@ -312,6 +312,28 @@ function memberLine(s, extra=""){
     <div class="who"><div class="n">${esc(m.name)}</div>${extra}</div>`;
 }
 
+function birthdays(){
+  const now = new Date(), today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const out = [];
+  for (const m of activeMembers()) {
+    const mt = String(m.birthday||"").match(/^(\d{2})\/(\d{2})$/); if (!mt) continue;
+    const d = +mt[1], mo = +mt[2]; let c = new Date(today.getFullYear(), mo - 1, d);
+    if (c < today) c = new Date(today.getFullYear() + 1, mo - 1, d);
+    const days = Math.round((c - today) / 86400000);
+    out.push({ m, days, d, mo, age: m.birthYear ? c.getFullYear() - Number(m.birthYear) : 0 });
+  }
+  return out.sort((a, b) => a.days - b.days);
+}
+function birthdayPanel(){
+  if (!S.canWrite) return "";
+  const all = birthdays();
+  const have = all.length, total = activeMembers().length;
+  const soon = all.filter(x => x.days <= 60);
+  const label = x => x.days === 0 ? `<b style="color:var(--warn)">Hôm nay 🎉</b>` : x.days === 1 ? "Ngày mai" : `Còn ${x.days} ngày`;
+  const rows = soon.map(x => `<div class="sg ${x.days<=7?"hi":"mid"}">${memberLine(stats().get(x.m.id), `<div class="acts">Sinh nhật ${p2(x.d)}/${p2(x.mo)}${x.age>0?` · tròn ${x.age} tuổi`:""}</div>`)}<div class="chips" style="justify-content:flex-end"><span class="pill ${x.days<=7?"warn":"blue"}">${label(x)}</span></div></div>`).join("");
+  return `<section class="panel" style="margin-bottom:16px"><div class="panel-h"><div><h2>🎂 Sinh nhật sắp tới</h2><div class="sub">Trong 60 ngày tới · chỉ quản trị viên thấy · ${have}/${total} đoàn viên đã có ngày sinh</div></div></div>
+    <div class="panel-b">${rows ? `<div class="sugg">${rows}</div>` : `<div class="empty">${have ? "Không có sinh nhật nào trong 60 ngày tới." : "Chưa có ngày sinh. Nhập từ Excel (cột Ngày sinh dạng dd/mm/yyyy) hoặc bấm Sửa ở từng đoàn viên."}</div>`}</div></section>`;
+}
 function viewOverview(st){
   const ranked = [...st.values()].filter(s => s.m.status!=="leave").sort((a,b)=> b.stars-a.stars || b.count-a.count || a.m.name.localeCompare(b.m.name,"vi"));
   const max = Math.max(...ranked.map(r=>r.stars), 1);
@@ -344,6 +366,7 @@ function viewOverview(st){
     <div class="rules">
       <span><b>Nguyên tắc:</b> tham gia 1 hoạt động = nhận số sao của hoạt động đó (thường 1 sao, cuộc thi lớn có thể nhiều sao hơn).</span>
     </div>
+    ${birthdayPanel()}
     <div class="grid2">
       <section class="panel">
         <div class="panel-h"><div><h2>Cần tham gia hoạt động tiếp theo</h2>
@@ -431,7 +454,7 @@ function viewMembers(st){
     const s = st.get(m.id);
     return `<tr><td class="num">${i+1}</td>
       <td><div style="display:flex;gap:10px;align-items:center"><div class="avatar ${isFemale(m)?"f":""}" aria-hidden="true">${esc(initials(m.name))}</div><div><div class="n">${esc(m.name)}</div>${PUB?"":`<div style="font-size:12px;color:var(--muted)">${esc(m.email||"")}</div>`}</div></div></td>
-      <td class="c">${esc(m.gender||"")}</td>${PUB?`<td class="c num">${esc(m.birthYear||"")}</td>`:""}${PUB?"":`<td class="c num">${esc(m.dob||"")}</td><td class="c num">${esc(m.phone||"")}</td>
+      <td class="c">${esc(m.gender||"")}</td>${PUB?`<td class="c num">${esc(m.birthYear||"")}</td>`:""}${PUB&&S.canWrite?`<td class="c num">${esc(m.birthday||"")}</td>`:""}${PUB?"":`<td class="c num">${esc(m.dob||"")}</td><td class="c num">${esc(m.phone||"")}</td>
       <td class="c">${m.fee?`<span class="pill ok">Đã đóng</span>`:`<span class="pill warn">Chưa đóng</span>`}</td>`}
       <td class="c">${m.status==="leave"?`<span class="pill grey">Tạm nghỉ${m.note?" · "+esc(m.note):""}</span>`:`<span class="pill blue">Đang sinh hoạt</span>`}</td>
       <td class="c"><span class="starcount" style="font-size:14px">${s.stars}${STAR}</span></td>
@@ -441,8 +464,8 @@ function viewMembers(st){
     <div class="panel-h"><div><h2>Danh sách đoàn viên (${S.members.length})</h2><div class="sub">Chi đoàn 6</div></div>
       <div class="toolbar"><input type="text" id="mem-search" placeholder="Tìm theo tên…" value="${esc(S.search)}" aria-label="Tìm đoàn viên">
       ${S.canWrite?`<button class="btn" data-act="import-xlsx">Nhập từ Excel</button><a class="btn" href="../NgoisaoDTN/mau-doan-vien.xlsx" download style="text-decoration:none">Tải mẫu Excel</a><button class="btn primary" data-act="new-member">+ Thêm đoàn viên</button><input type="file" id="xlsx-file" accept=".xlsx,.xls,.csv" hidden>`:""}</div></div>
-    <div class="mx-wrap"><table class="mem"><thead><tr><th>STT</th><th>Họ và tên</th><th>Giới tính</th>${PUB?"<th>Năm sinh</th>":""}${PUB?"":"<th>Ngày sinh</th><th>SĐT</th><th>Đoàn phí</th>"}<th>Trạng thái</th><th>Sao</th><th></th></tr></thead>
-    <tbody>${rows || `<tr><td colspan="${PUB?7:9}" class="empty">Không tìm thấy đoàn viên.</td></tr>`}</tbody></table></div>
+    <div class="mx-wrap"><table class="mem"><thead><tr><th>STT</th><th>Họ và tên</th><th>Giới tính</th>${PUB?"<th>Năm sinh</th>":""}${PUB&&S.canWrite?"<th>Sinh nhật</th>":""}${PUB?"":"<th>Ngày sinh</th><th>SĐT</th><th>Đoàn phí</th>"}<th>Trạng thái</th><th>Sao</th><th></th></tr></thead>
+    <tbody>${rows || `<tr><td colspan="${PUB?(S.canWrite?8:7):9}" class="empty">Không tìm thấy đoàn viên.</td></tr>`}</tbody></table></div>
   </section></div>`;
 }
 
@@ -492,11 +515,13 @@ function editActivity(id){
   }, a ? () => { const ref = db.collection("activities").doc(a.id); write(ref.path, ()=>ref.delete()).then(()=>toast("Đã xóa hoạt động")); } : null);
 }
 
+function normDM(v){ const m = String(v||"").trim().match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})/); if (!m) return ""; const d = +m[1], mo = +m[2]; return d>=1&&d<=31&&mo>=1&&mo<=12 ? p2(d)+"/"+p2(mo) : ""; }
 function editMember(id){
   const m = id ? S.members.find(x=>x.id===id) : { name:"", gender:"Nữ", dob:"", email:"", phone:"", fee:true, status:"active", note:"" };
   const body = `<div class="form-grid">
     <div class="field full"><label for="m-name">Họ và tên</label><input type="text" id="m-name" name="name" required value="${esc(m.name)}"></div>
-    ${PUB?`<div class="field"><label for="m-by">Năm sinh</label><input type="number" id="m-by" name="birthYear" min="1900" max="2100" value="${esc(m.birthYear||"")}" placeholder="VD: 1995"></div>`:""}
+    ${PUB?`<div class="field"><label for="m-bd">Ngày sinh (ngày/tháng)</label><input type="text" id="m-bd" name="birthday" value="${esc(m.birthday||"")}" placeholder="VD: 04/03" maxlength="5"></div>
+    <div class="field"><label for="m-by">Năm sinh</label><input type="number" id="m-by" name="birthYear" min="1900" max="2100" value="${esc(m.birthYear||"")}" placeholder="VD: 1995"></div>`:""}
     <div class="field"><label for="m-gender">Giới tính</label><select id="m-gender" name="gender">${["Nam","Nữ"].map(g=>`<option ${(m.gender||"").trim()===g?"selected":""}>${g}</option>`).join("")}</select></div>
     ${PUB?"":`<div class="field"><label for="m-dob">Ngày sinh</label><input type="text" id="m-dob" name="dob" value="${esc(m.dob)}" placeholder="dd/mm/yyyy"></div>`}
     ${PUB?"":`<div class="field"><label for="m-email">Email</label><input type="email" id="m-email" name="email" value="${esc(m.email)}"></div>`}
@@ -507,7 +532,7 @@ function editMember(id){
   </div>`;
   openModal(id?"Sửa đoàn viên":"Thêm đoàn viên", body, fd => {
     const name = String(fd.get("name")||"").trim(); if (!name) return "Hãy nhập họ tên.";
-    const data = PUB ? { name, gender: fd.get("gender"), birthYear: String(fd.get("birthYear")||"").trim(), status: fd.get("status"), fee: true, order: id ? (m.order ?? 0) : (Math.max(0,...S.members.map(x=>x.order||0))+1) } : { name, gender: fd.get("gender"), dob: String(fd.get("dob")||"").trim(), email: String(fd.get("email")||"").trim(), phone: String(fd.get("phone")||"").trim(),
+    const data = PUB ? { name, gender: fd.get("gender"), birthYear: String(fd.get("birthYear")||"").trim(), birthday: normDM(fd.get("birthday")), status: fd.get("status"), fee: true, order: id ? (m.order ?? 0) : (Math.max(0,...S.members.map(x=>x.order||0))+1) } : { name, gender: fd.get("gender"), dob: String(fd.get("dob")||"").trim(), email: String(fd.get("email")||"").trim(), phone: String(fd.get("phone")||"").trim(),
       fee: fd.get("fee")==="1", status: fd.get("status"), note: String(fd.get("note")||"").trim(),
       order: id ? (m.order ?? 0) : (Math.max(0,...S.members.map(x=>x.order||0))+1) };
     const ref = id ? db.collection("members").doc(id) : db.collection("members").doc();
@@ -581,10 +606,21 @@ function loadXlsxLib(){
   if (window.XLSX) return Promise.resolve();
   return new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = ok; sc.onerror = () => no(new Error("lib")); document.head.appendChild(sc); });
 }
-function yearOf(v){
-  if (v instanceof Date && !isNaN(v)) return String(v.getFullYear());
-  if (typeof v === "number") { if (v >= 1900 && v <= 2100) return String(Math.round(v)); if (v > 20000 && v < 80000) return String(new Date(Math.round((v - 25569) * 86400000)).getUTCFullYear()); return ""; }
-  const m = String(v ?? "").match(/(19|20)\d{2}/); return m ? m[0] : "";
+const p2 = n => String(n).padStart(2, "0");
+function birthOf(v){
+  const r = { year:"", day:"" };
+  const full = (d, m, y) => { if (d >= 1 && d <= 31 && m >= 1 && m <= 12) r.day = p2(d) + "/" + p2(m); if (y >= 1900 && y <= 2100) r.year = String(y); };
+  if (v instanceof Date && !isNaN(v)) { const d = new Date(v.getTime() + 12 * 3600e3); full(d.getDate(), d.getMonth() + 1, d.getFullYear()); return r; }
+  if (typeof v === "number") { if (v >= 1900 && v <= 2100) r.year = String(Math.round(v)); else if (v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 86400000)); full(d.getUTCDate(), d.getUTCMonth() + 1, d.getUTCFullYear()); } return r; }
+  const t = String(v ?? "").trim();
+  let m = t.match(/(\d{1,2})\s*[\/\-.]\s*(\d{1,2})\s*[\/\-.]\s*((?:19|20)\d{2})/);
+  if (m) { full(+m[1], +m[2], +m[3]); return r; }
+  m = t.match(/^(\d{4})\s*[\-\/]\s*(\d{1,2})\s*[\-\/]\s*(\d{1,2})/);
+  if (m) { full(+m[3], +m[2], +m[1]); return r; }
+  m = t.match(/^(\d{1,2})\s*[\/\-.]\s*(\d{1,2})$/);
+  if (m) { full(+m[1], +m[2], 0); return r; }
+  m = t.match(/(?:19|20)\d{2}/); if (m) r.year = m[0];
+  return r;
 }
 function genderOf(v){ const t = noDia(v); if (!t) return ""; if (/^(nu|female|f|n)$/.test(t) || t.startsWith("nu")) return "Nữ"; if (/^(nam|male|m)$/.test(t) || t.startsWith("nam")) return "Nam"; return ""; }
 function parseMembers(rows){
@@ -598,7 +634,7 @@ function parseMembers(rows){
   for (const r of rows.slice(hi + 1)) {
     const name = String((r||[])[cn] ?? "").trim().replace(/\s+/g, " ");
     if (!name || /^\d+$/.test(name)) continue;
-    out.push({ name, birthYear: yearOf(r[cb]), gender: genderOf(r[cg]) });
+    const b = birthOf(r[cb]); out.push({ name, birthYear: b.year, birthday: b.day, gender: genderOf(r[cg]) });
   }
   return out;
 }
@@ -610,16 +646,20 @@ async function importXlsx(file){
     const list = parseMembers(rows);
     if (!list.length) { toast("Không đọc được đoàn viên nào trong file."); return; }
     const have = new Set(S.members.map(m => noDia(m.name)));
-    const seen = new Set(), add = [], dup = [];
-    for (const m of list) { const k = noDia(m.name); if (have.has(k) || seen.has(k)) dup.push(m); else { seen.add(k); add.push(m); } }
+    const seen = new Set(), add = [], dup = [], upd = [];
+    const byName = new Map(S.members.map(m => [noDia(m.name), m]));
+    for (const m of list) { const k = noDia(m.name);
+      if (have.has(k)) { const ex = byName.get(k); if ((m.birthday && ex.birthday !== m.birthday) || (m.birthYear && ex.birthYear !== m.birthYear)) upd.push({ ex, m }); else dup.push(m); }
+      else if (seen.has(k)) dup.push(m); else { seen.add(k); add.push(m); } }
     const miss = add.filter(m => !m.gender).length;
-    const sample = add.slice(0, 8).map(m => `<li>${esc(m.name)} · ${esc(m.birthYear||"?")} · ${esc(m.gender||"?")}</li>`).join("");
-    openModal("Nhập đoàn viên từ Excel", `<p style="margin:0 0 8px">Đọc được <b>${list.length}</b> dòng: sẽ thêm <b>${add.length}</b> đoàn viên mới${dup.length?`, bỏ qua <b>${dup.length}</b> người trùng tên`:""}.${miss?` <span style="color:var(--warn)">${miss} người chưa rõ giới tính (mặc định Nữ, sửa lại sau).</span>`:""}</p>
+    const sample = add.slice(0, 8).map(m => `<li>${esc(m.name)} · ${esc(m.birthday||"?")}${m.birthYear?"/"+esc(m.birthYear):""} · ${esc(m.gender||"?")}</li>`).join("");
+    openModal("Nhập đoàn viên từ Excel", `<p style="margin:0 0 8px">Đọc được <b>${list.length}</b> dòng: sẽ thêm <b>${add.length}</b> đoàn viên mới${upd.length?`, cập nhật ngày sinh cho <b>${upd.length}</b> người đã có`:""}${dup.length?`, bỏ qua <b>${dup.length}</b> người trùng tên`:""}.${miss?` <span style="color:var(--warn)">${miss} người chưa rõ giới tính (mặc định Nữ, sửa lại sau).</span>`:""}</p>
       <ul style="margin:0;padding-left:18px;font-size:13px">${sample}${add.length>8?`<li>… và ${add.length-8} người nữa</li>`:""}</ul>`, () => {
-      if (!add.length) return "Không có đoàn viên mới để thêm.";
+      if (!add.length && !upd.length) return "Không có gì mới để nhập.";
+      for (const { ex, m } of upd) { if (m.birthday) ex.birthday = m.birthday; if (m.birthYear) ex.birthYear = m.birthYear; }
       let order = Math.max(0, ...S.members.map(x => x.order || 0));
-      for (const m of add) S.members.push({ id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2,7), name: m.name, gender: m.gender || "Nữ", birthYear: m.birthYear, status: "active", fee: true, order: ++order });
-      render(); persist().then(() => toast("Đã nhập " + add.length + " đoàn viên")).catch(()=>{});
+      for (const m of add) S.members.push({ id: "a" + Date.now().toString(36) + Math.random().toString(36).slice(2,7), name: m.name, gender: m.gender || "Nữ", birthYear: m.birthYear, birthday: m.birthday || "", status: "active", fee: true, order: ++order });
+      render(); persist().then(() => toast("Đã nhập " + add.length + " mới, cập nhật " + upd.length)).catch(()=>{});
     });
   } catch(e){ toast("Không đọc được file. Hãy dùng file .xlsx hoặc .csv."); }
 }
