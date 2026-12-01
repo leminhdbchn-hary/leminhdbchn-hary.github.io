@@ -312,6 +312,9 @@ function memberLine(s, extra=""){
     <div class="who"><div class="n">${esc(m.name)}</div>${extra}</div>`;
 }
 
+const WISH_BODY = ["Chào {ten} thân mến,\n\nHôm nay lịch của cả phân đoàn có một sự kiện không cần ai phê duyệt: sinh nhật {ten}! Chúc bạn tháng nào cũng như tháng lương, ngày nào cũng như ngày nghỉ lễ, còn deadline thì tự động lùi lại.\n\nSinh nhật vui nhé! 🎂", "{ten} ơi,\n\nTheo thống kê không chính thức của Chi đoàn 6, hôm nay là ngày duy nhất trong năm bạn được tắt thông báo công việc mà không bị ai nhắc. Chúc bạn một ngày thật nhiều bánh, nhiều quà và ít email!\n\nChúc mừng sinh nhật! 🎉", "Gửi {ten},\n\nMong năm mới của bạn giống một bảng tính đẹp: số liệu khớp ngay lần đầu, không lỗi #REF!, và tổng cuối cùng luôn là hạnh phúc.\n\nChúc mừng sinh nhật! 🎂", "Chào {ten},\n\nCả phân đoàn nhất trí 100% (không cần họp) rằng hôm nay bạn xứng đáng nhận lời chúc to nhất: sức khỏe dồi dào, tiền về đều đều, wifi luôn mạnh và mọi người xung quanh luôn dễ thương.\n\nSinh nhật vui vẻ nhé!", "{ten} thân mến,\n\nHệ thống vừa thông báo: tài khoản niềm vui của bạn được nạp thêm một năm mới, miễn phí duy trì, không cần OTP. Chúc bạn tiêu xài thoải mái nhé!\n\nChúc mừng sinh nhật! 🎁", "Hello {ten}!\n\nTin vui: hôm nay bạn được ăn bánh kem mà không cần xin phép ai. Tin vui hơn: Chi đoàn 6 chúc bạn luôn rạng rỡ, cười thật tươi và ít khi phải nghe câu 'em ơi anh nhờ chút'.\n\nChúc mừng sinh nhật! 🥳", "{ten} ơi, sinh nhật rồi!\n\nChúc bạn cuối tuần nào cũng có nắng, ngày đi làm nào cũng có ly cà phê ngon, và thỉnh thoảng mở máy tính lên thấy việc hôm nay đã có người làm hộ 😄\n\nVui thật vui nhé!", "Chào {ten},\n\nNghe nói sinh nhật là ngày duy nhất trong năm mà câu 'để mai làm' được áp dụng cho mọi việc. Hãy tận dụng triệt để nhé! Chúc bạn vui hết cỡ, ăn thật no và cười thật nhiều.\n\nChúc mừng sinh nhật! 🥳", "{ten} thân mến,\n\nChi đoàn 6 xin gửi lời chúc theo đúng quy trình: bước 1, thổi nến; bước 2, ước một điều thật to; bước 3, chia bánh cho đồng nghiệp (bước này bắt buộc). Chúc bạn hoàn thành mọi bước thật vui!\n\n🎂", "Gửi {ten}, ngôi sao của ngày hôm nay ⭐\n\nTrong 'Ngôi sao ĐTN', hôm nay bạn không cần tham gia hoạt động nào mà vẫn được cộng sao: sao may mắn, sao hạnh phúc và sao khỏe mạnh. Nhận hết nhé!\n\nChúc mừng sinh nhật!", "{ten} ơi,\n\nChúc bạn năm mới có thật nhiều bất ngờ dễ thương, và ít bất ngờ kiểu 'có việc gấp lúc 5 giờ chiều thứ Sáu'.\n\nSinh nhật vui vẻ nhé! 🎈", "Chào {ten},\n\nHôm nay chỉ có hai việc cần làm: ăn bánh và nhận lời chúc. Mọi việc khác xin chuyển sang ngày mai. Chi đoàn 6 chúc bạn một ngày rực rỡ và cười thật nhiều!\n\nChúc mừng sinh nhật! 🎉", "{ten} thân mến,\n\nChúc bạn nhận được nhiều quà đến mức phải xin thêm một cái bàn để đặt. Còn nếu quà chưa đủ thì đã có bánh kem bù vào.\n\nChúc mừng sinh nhật! 🎁", "Này {ten},\n\nCó một bí mật: cả Chi đoàn 6 đều nhớ sinh nhật bạn, không cần Excel nhắc (à thật ra có nhờ một chút). Dù sao lời chúc là thật 100%: khỏe, vui, và luôn bình tĩnh trước mọi file 'Final_final_v3'.\n\nSinh nhật vui nhé! 🎂", "{ten} ơi,\n\nHôm nay không áp dụng quy định 'ăn kiêng từ thứ Hai'. Chi đoàn 6 chúc bạn ăn ngon, ngủ khỏe, cười thật tươi và luôn có người nhớ mang trà sữa tới.\n\nChúc mừng sinh nhật! 🧋", "Chào {ten},\n\nNhân ngày sinh nhật, Chi đoàn 6 xin trao tặng bạn danh hiệu 'Ngôi sao của ngày hôm nay', kèm quyền lợi: được cười thoải mái và không phải đợi ai duyệt. Chúc bạn luôn tỏa sáng!\n\nChúc mừng sinh nhật! ⭐", "{ten} thân mến,\n\nMột lời chúc ngắn gọn dành cho người bận rộn: khỏe, vui, ít họp, nhiều quà, lương tăng, cà phê ngon. Hết.\n\nChúc mừng sinh nhật! 🎉", "Chào {ten},\n\nNếu năm mới là một chiến dịch, thì chúc bạn đạt 200% chỉ tiêu niềm vui, vượt kế hoạch về sức khỏe và không có khủng hoảng nào cả.\n\nSinh nhật vui vẻ nhé! 🚀", "{ten} ơi, chúc mừng sinh nhật!\n\nMong ngày hôm nay của bạn dài hơn 24 giờ để kịp ăn hết bánh, nhận hết lời chúc và còn thời gian nghỉ ngơi thật đã.\n\nChi đoàn 6 yêu bạn! 💙", "Gửi {ten},\n\nChúc bạn luôn là người được nhắc đến trong họp bằng câu 'để {ten} làm, chắc chắn ổn', và luôn là người được rủ đi ăn sau mỗi cuộc họp.\n\nChúc mừng sinh nhật! 🍰"];
+const WISH_CARD = ["Chúc bạn tháng nào cũng như tháng lương!", "Hôm nay được tắt thông báo công việc nhé!", "Mong mọi thứ trong năm mới đều khớp số liệu!", "Wifi mạnh, tiền về đều, đồng nghiệp dễ thương!", "Tài khoản niềm vui vừa được nạp thêm một năm!", "Ăn bánh thoải mái, không cần xin phép ai!", "Hôm nay có người làm hộ việc rồi, nghỉ đi!", "Hôm nay “để mai làm” được áp dụng cho mọi việc!", "Thổi nến, ước thật to, nhớ chia bánh nhé!", "Hôm nay được cộng sao may mắn, sao hạnh phúc!", "Ít bất ngờ lúc 5 giờ chiều thứ Sáu thôi nhé!", "Hôm nay chỉ cần ăn bánh và nhận lời chúc!", "Quà nhiều đến mức phải xin thêm cái bàn!", "Bình tĩnh trước mọi file “Final_final_v3”!", "Hôm nay không ăn kiêng, trà sữa đang tới!", "Danh hiệu Ngôi sao của ngày hôm nay là của bạn!", "Khỏe, vui, ít họp, nhiều quà, cà phê ngon!", "Đạt 200% chỉ tiêu niềm vui, vượt kế hoạch sức khỏe!", "Ngày hôm nay dài hơn 24 giờ để kịp ăn hết bánh!", "Có việc gì cứ để bạn làm: chắc chắn ổn!"];
+function wishIdx(m){ const l = S.members.slice().sort((a,b)=>(a.order??999)-(b.order??999)); return Math.max(0, l.findIndex(x => x.id === m.id)) % WISH_BODY.length; }
 const EMAIL_KEY = "ngoisaoDTN_emails_v1";   // chỉ lưu trong trình duyệt của quản trị viên, không đưa lên GitHub
 const getEmails = () => { let loc = {}; try { loc = JSON.parse(localStorage.getItem(EMAIL_KEY) || "{}"); } catch(e){}
   const o = { ...loc }; for (const m of S.members) if (m.email) o[m.id] = m.email; return o; };
@@ -320,7 +323,7 @@ function mailLinks(m){
   const cc = activeMembers().filter(x => x.id !== m.id && em[x.id]).map(x => em[x.id]);
   const name = String(m.name).trim(), first = shortName(name);
   const subject = "🎂 Chúc mừng sinh nhật " + name + "!";
-  const body = "Chào " + first + " thân mến,\n\nHôm nay là sinh nhật của " + name + ".\nThay mặt Chi đoàn 6 - Phân đoàn PTSPBL, chúc bạn một ngày sinh nhật thật vui vẻ, luôn mạnh khỏe, hạnh phúc và gặt hái nhiều thành công trong công việc cũng như cuộc sống!\n\nChúc mừng sinh nhật! 🎉🎂\n\nChi đoàn 6 - Phân đoàn PTSPBL";
+  const body = WISH_BODY[wishIdx(m)].replace(/\{ten\}/g, first) + "\n\nChi đoàn 6 - Phân đoàn PTSPBL";
   const q = "subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
   const web = "https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(to) + (cc.length ? "&cc=" + encodeURIComponent(cc.join(";")) : "") + "&" + q;
   const app = "mailto:" + to + "?" + (cc.length ? "cc=" + encodeURIComponent(cc.join(",")) + "&" : "") + q;
@@ -330,7 +333,7 @@ function mailLinks(m){
 /* ---------- ảnh chúc mừng sinh nhật (vẽ bằng canvas, tải PNG hoặc sao chép để dán vào email) ---------- */
 function starPath(ctx, x, y, r){ ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r; ctx.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); } ctx.closePath(); }
 function wrapLines(ctx, text, maxW){ const out = []; let cur = ""; for (const w of String(text).split(/\s+/)) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; }
-async function drawCard(cv, name, dm){
+async function drawCard(cv, name, dm, tag){
   const W = 1080, H = 1080, F = '"Be Vietnam Pro",system-ui,sans-serif'; cv.width = W; cv.height = H;
   try { await Promise.all([document.fonts.load('700 60px "Be Vietnam Pro"'), document.fonts.load('500 40px "Be Vietnam Pro"')]); } catch(e){}
   const c = cv.getContext("2d"), g = c.createLinearGradient(0, 0, W, H);
@@ -344,11 +347,11 @@ async function drawCard(cv, name, dm){
   c.font = `200px ${F}`; c.fillStyle = "#fff"; c.fillText("🎂", W/2, 440);
   let size = 104, lines; c.fillStyle = "#fff";
   for (; size >= 52; size -= 4) { c.font = `800 ${size}px ${F}`; lines = wrapLines(c, name, 840); if (lines.length <= 2) break; }
-  const lh = size * 1.15; let y = 590 + (lines.length === 1 ? 30 : 0);
+  const lh = size * 1.15; let y = 590 + (lines.length === 1 ? 30 : -35);
   for (const l of lines) { c.fillText(l, W/2, y); y += lh; }
   if (dm) { c.font = `500 36px ${F}`; c.fillStyle = "#ffd65a"; c.fillText("Ngày " + dm, W/2, y + 4); y += 50; }
   c.font = `500 36px ${F}`; c.fillStyle = "#e8f0ff";
-  const msg = wrapLines(c, "Chúc bạn một ngày thật vui, luôn mạnh khỏe, hạnh phúc và gặt hái nhiều thành công!", 860); y = y + 36;
+  const msg = wrapLines(c, tag || "Chúc bạn một ngày thật vui và hạnh phúc!", 860); y = y + 36;
   for (const l of msg) { c.fillText(l, W/2, y); y += 50; }
   c.font = `600 30px ${F}`; c.fillStyle = "#ffd65a"; c.fillText("★ Chi đoàn 6 · Phân đoàn PTSPBL ★", W/2, H - 105);
 }
@@ -359,7 +362,7 @@ function birthdayCard(id){
     <div class="act-actions" style="justify-content:center;margin-top:12px"><button type="button" class="btn primary" id="card-dl">Tải ảnh (PNG)</button><button type="button" class="btn" id="card-cp">Sao chép ảnh</button></div>
     <p style="font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0">Tải về rồi kéo vào email, hoặc bấm "Sao chép ảnh" rồi dán (Ctrl+V) thẳng vào thư Outlook.</p>`, () => {});
   const sub = $(".modal-f button[type=submit]"); if (sub) sub.textContent = "Xong";
-  const cv = $("#cardcv"); drawCard(cv, name, m.birthday || "");
+  const cv = $("#cardcv"); drawCard(cv, name, m.birthday || "", WISH_CARD[wishIdx(m)]);
   const blob = () => new Promise(r => cv.toBlob(r, "image/png"));
   $("#card-dl").onclick = async () => { const b = await blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Chuc_mung_sinh_nhat_" + noDia(name).replace(/\s+/g, "_") + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
   $("#card-cp").onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]); toast("Đã sao chép ảnh, hãy dán vào email"); } catch(e){ toast("Trình duyệt chưa cho sao chép, hãy dùng nút Tải ảnh."); } };
