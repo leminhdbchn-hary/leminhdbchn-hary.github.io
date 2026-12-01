@@ -344,7 +344,21 @@ function sendMail(id, web){
 /* ---------- ảnh chúc mừng sinh nhật (vẽ bằng canvas, tải PNG hoặc sao chép để dán vào email) ---------- */
 function starPath(ctx, x, y, r){ ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r; ctx.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); } ctx.closePath(); }
 function wrapLines(ctx, text, maxW){ const out = []; let cur = ""; for (const w of String(text).split(/\s+/)) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; }
+let tplImg;
+function loadTpl(){ return tplImg || (tplImg = new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "../NgoisaoDTN/the-sinh-nhat.webp"; })); }
+async function drawOnTemplate(cv, im, tag){
+  const W = im.naturalWidth, H = im.naturalHeight, F = '"Be Vietnam Pro",system-ui,sans-serif'; cv.width = W; cv.height = H;
+  try { await document.fonts.load('500 40px "Be Vietnam Pro"'); } catch(e){}
+  const c = cv.getContext("2d"); c.drawImage(im, 0, 0, W, H);
+  const bx = 900, bw = 680, cx = bx + bw / 2; c.textAlign = "center"; c.fillStyle = "#1d5a3a";
+  let fs = 54, msg, lh; for (; fs >= 30; fs -= 2) { c.font = `500 ${fs}px ${F}`; msg = wrapLines(c, tag, bw); lh = fs * 1.55; if (msg.length * lh <= 460) break; }
+  const th = msg.length * lh; let y = (H - th) / 2 + 30 + fs * .75;
+  c.strokeStyle = "rgba(47,158,68,.6)"; c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); c.moveTo(cx - 70, y - fs - 26); c.lineTo(cx + 70, y - fs - 26); c.stroke();
+  c.fillStyle = "rgba(47,158,68,.8)"; c.beginPath(); c.arc(cx, y - fs - 26, 7, 0, 6.283); c.fill();
+  c.fillStyle = "#1d5a3a"; for (const l of msg) { c.fillText(l, cx, y); y += lh; }
+}
 async function drawCard(cv, tag){
+  const tpl = await loadTpl(); if (tpl) return drawOnTemplate(cv, tpl, tag);
   const W = 1080, H = 1500, F = '"Be Vietnam Pro",system-ui,sans-serif', SC = '"Dancing Script","Brush Script MT",cursive';
   cv.width = W; cv.height = H;
   try { await Promise.all([document.fonts.load('700 100px "Dancing Script"'), document.fonts.load('500 40px "Be Vietnam Pro"')]); } catch(e){}
@@ -403,7 +417,7 @@ async function drawCard(cv, tag){
 function birthdayCard(id){
   const m = S.members.find(x => x.id === id); if (!m) return;
   const name = String(m.name).trim();
-  openModal("Ảnh chúc mừng sinh nhật", `<canvas id="cardcv" style="width:100%;max-width:420px;border-radius:12px;display:block;margin:0 auto"></canvas>
+  openModal("Ảnh chúc mừng sinh nhật", `<canvas id="cardcv" style="width:100%;max-width:640px;border-radius:12px;display:block;margin:0 auto"></canvas>
     <div class="act-actions" style="justify-content:center;margin-top:12px"><button type="button" class="btn" id="card-re">Đổi lời chúc</button><button type="button" class="btn primary" id="card-dl">Tải ảnh (PNG)</button><button type="button" class="btn" id="card-cp">Sao chép ảnh</button></div>
     <p style="font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0">Tải về rồi kéo vào email, hoặc bấm "Sao chép ảnh" rồi dán (Ctrl+V) thẳng vào thư Outlook.</p>`, () => {});
   const sub = $(".modal-f button[type=submit]"); if (sub) sub.textContent = "Xong";
