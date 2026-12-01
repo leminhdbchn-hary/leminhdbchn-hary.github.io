@@ -329,7 +329,10 @@ function sendMail(id, web){
   const subject = "Chúc mừng sinh nhật " + String(m.name).trim();
   const body = pickWish(m) + "\n\nĐoàn Thanh niên Phòng PTSPBL";
   const q = "subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-  if (web) window.open("https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(to) + (cc.length ? "&cc=" + encodeURIComponent(cc.join(";")) : "") + "&" + q, "_blank", "noopener");
+  if (web) {
+    if (cc.length) { try { navigator.clipboard.writeText(cc.join("; ")).then(() => toast("Đã sao chép " + cc.length + " email CC. Nếu ô CC trong Outlook còn trống, bấm vào ô CC và dán (Ctrl+V)."), () => {}); } catch(e){} }
+    window.open("https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(to) + (cc.length ? "&cc=" + encodeURIComponent(cc.join(",")) : "") + "&" + q, "_blank", "noopener");
+  }
   else location.href = "mailto:" + to + "?" + (cc.length ? "cc=" + encodeURIComponent(cc.join(",")) + "&" : "") + q;
 }
 /* ---------- ảnh chúc mừng sinh nhật (vẽ bằng canvas, tải PNG hoặc sao chép để dán vào email) ---------- */
