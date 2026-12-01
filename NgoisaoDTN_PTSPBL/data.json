@@ -8,7 +8,8 @@
    "order": 1,
    "fee": true,
    "birthday": "26/07",
-   "birthYear": "1993"
+   "birthYear": "1993",
+   "email": "ngaclm.ho@vietcombank.com.vn"
   },
   {
    "id": "m02",
@@ -18,7 +19,8 @@
    "order": 2,
    "fee": true,
    "birthday": "15/08",
-   "birthYear": "1994"
+   "birthYear": "1994",
+   "email": "thanhnh4.ho@vietcombank.com.vn"
   },
   {
    "id": "m03",
@@ -28,7 +30,8 @@
    "order": 3,
    "fee": true,
    "birthday": "12/07",
-   "birthYear": "1994"
+   "birthYear": "1994",
+   "email": "minhlv.ho@vietcombank.com.vn"
   },
   {
    "id": "m04",
@@ -38,7 +41,8 @@
    "order": 4,
    "fee": true,
    "birthday": "08/10",
-   "birthYear": "1996"
+   "birthYear": "1996",
+   "email": "hunghq.ho@vietcombank.com.vn"
   },
   {
    "id": "m05",
@@ -48,7 +52,8 @@
    "order": 5,
    "fee": true,
    "birthday": "29/07",
-   "birthYear": "1995"
+   "birthYear": "1995",
+   "email": "phith.ho@vietcombank.com.vn"
   },
   {
    "id": "m06",
@@ -58,7 +63,8 @@
    "order": 6,
    "fee": true,
    "birthday": "31/08",
-   "birthYear": "2000"
+   "birthYear": "2000",
+   "email": "anhndt.ho@vietcombank.com.vn"
   },
   {
    "id": "m07",
@@ -68,7 +74,8 @@
    "order": 7,
    "fee": true,
    "birthday": "01/12",
-   "birthYear": "1991"
+   "birthYear": "1991",
+   "email": "anhdm.ho@vietcombank.com.vn"
   },
   {
    "id": "m08",
@@ -78,7 +85,8 @@
    "order": 8,
    "fee": true,
    "birthday": "19/03",
-   "birthYear": "1992"
+   "birthYear": "1992",
+   "email": "ngocnm1.ho@vietcombank.com.vn"
   },
   {
    "id": "m09",
@@ -88,7 +96,8 @@
    "order": 9,
    "fee": true,
    "birthday": "10/02",
-   "birthYear": "1997"
+   "birthYear": "1997",
+   "email": "linhmtt.ho@vietcombank.com.vn"
   },
   {
    "id": "m10",
@@ -98,7 +107,8 @@
    "order": 10,
    "fee": true,
    "birthday": "08/09",
-   "birthYear": "1992"
+   "birthYear": "1992",
+   "email": "hienlt1.ho@vietcombank.com.vn"
   },
   {
    "id": "m11",
@@ -108,7 +118,8 @@
    "order": 11,
    "fee": true,
    "birthday": "06/06",
-   "birthYear": "1995"
+   "birthYear": "1995",
+   "email": "giangntn.ho@vietcombank.com.vn"
   },
   {
    "id": "m12",
@@ -118,7 +129,8 @@
    "order": 12,
    "fee": true,
    "birthday": "15/12",
-   "birthYear": "1996"
+   "birthYear": "1996",
+   "email": "anhnt21.ho@vietcombank.com.vn"
   },
   {
    "id": "m13",
@@ -128,7 +140,8 @@
    "order": 13,
    "fee": true,
    "birthday": "02/12",
-   "birthYear": "1991"
+   "birthYear": "1991",
+   "email": "huongptl1.ho@vietcombank.com.vn"
   },
   {
    "id": "m14",
@@ -138,7 +151,8 @@
    "order": 14,
    "fee": true,
    "birthday": "25/12",
-   "birthYear": "1998"
+   "birthYear": "1998",
+   "email": "phuongvth.ho@vietcombank.com.vn"
   },
   {
    "id": "m15",
@@ -148,7 +162,8 @@
    "order": 15,
    "fee": true,
    "birthday": "13/11",
-   "birthYear": "1992"
+   "birthYear": "1992",
+   "email": "quyetnv.ho@vietcombank.com.vn"
   },
   {
    "id": "m16",
@@ -158,7 +173,8 @@
    "order": 16,
    "fee": true,
    "birthday": "30/03",
-   "birthYear": "1992"
+   "birthYear": "1992",
+   "email": "duongnt1.ho@vietcombank.com.vn"
   },
   {
    "id": "m17",
@@ -168,7 +184,8 @@
    "order": 17,
    "fee": true,
    "birthday": "27/11",
-   "birthYear": "1997"
+   "birthYear": "1997",
+   "email": "linhnvp.ho@vietcombank.com.vn"
   },
   {
    "id": "m18",
@@ -178,7 +195,8 @@
    "order": 18,
    "fee": true,
    "birthday": "15/10",
-   "birthYear": "1991"
+   "birthYear": "1991",
+   "email": "huyendtt1.ho@vietcombank.com.vn"
   }
  ],
  "activities": [
