@@ -347,15 +347,21 @@ function wrapLines(ctx, text, maxW){ const out = []; let cur = ""; for (const w 
 let tplImg;
 function loadTpl(){ return tplImg || (tplImg = new Promise(ok => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = "../NgoisaoDTN/the-sinh-nhat.webp"; })); }
 async function drawOnTemplate(cv, im, tag){
-  const W = im.naturalWidth, H = im.naturalHeight, F = '"Be Vietnam Pro",system-ui,sans-serif'; cv.width = W; cv.height = H;
-  try { await document.fonts.load('500 40px "Be Vietnam Pro"'); } catch(e){}
+  const W = im.naturalWidth, H = im.naturalHeight, SC = '"Dancing Script","Brush Script MT",cursive'; cv.width = W; cv.height = H;
+  try { await document.fonts.load('700 50px "Dancing Script"'); } catch(e){}
   const c = cv.getContext("2d"); c.drawImage(im, 0, 0, W, H);
-  const bx = 900, bw = 680, cx = bx + bw / 2; c.textAlign = "center"; c.fillStyle = "#1d5a3a";
-  let fs = 54, msg, lh; for (; fs >= 30; fs -= 2) { c.font = `500 ${fs}px ${F}`; msg = wrapLines(c, tag, bw); lh = fs * 1.55; if (msg.length * lh <= 460) break; }
-  const th = msg.length * lh; let y = (H - th) / 2 + 30 + fs * .75;
-  c.strokeStyle = "rgba(47,158,68,.6)"; c.lineWidth = 4; c.lineCap = "round"; c.beginPath(); c.moveTo(cx - 70, y - fs - 26); c.lineTo(cx + 70, y - fs - 26); c.stroke();
-  c.fillStyle = "rgba(47,158,68,.8)"; c.beginPath(); c.arc(cx, y - fs - 26, 7, 0, 6.283); c.fill();
-  c.fillStyle = "#1d5a3a"; for (const l of msg) { c.fillText(l, cx, y); y += lh; }
+  const bx = 880, bw = 720, cx = bx + bw / 2; c.textAlign = "center";
+  let fs = 66, msg, lh; for (; fs >= 36; fs -= 2) { c.font = `700 ${fs}px ${SC}`; msg = wrapLines(c, tag, bw); lh = fs * 1.32; if (msg.length * lh <= 340) break; }
+  const sig = "Đoàn Thanh niên PTSPBL", sigFs = 58, gap = 48, th = msg.length * lh + gap + sigFs;
+  let y = (H - th) / 2 + 20 + fs * .8;
+  c.fillStyle = "#1d5a3a"; c.shadowColor = "rgba(255,255,255,.7)"; c.shadowBlur = 6;
+  for (const l of msg) { c.fillText(l, cx, y); y += lh; }
+  // đường kẻ cách điệu + chữ ký
+  y += gap - 24; c.shadowBlur = 0; c.strokeStyle = "rgba(47,158,68,.65)"; c.lineWidth = 3; c.lineCap = "round";
+  c.beginPath(); c.moveTo(cx - 150, y); c.bezierCurveTo(cx - 90, y - 16, cx - 50, y + 16, cx - 14, y); c.stroke();
+  c.beginPath(); c.moveTo(cx + 150, y); c.bezierCurveTo(cx + 90, y - 16, cx + 50, y + 16, cx + 14, y); c.stroke();
+  c.fillStyle = "rgba(47,158,68,.9)"; c.beginPath(); c.arc(cx, y, 6, 0, 6.283); c.fill();
+  c.font = `700 ${sigFs}px ${SC}`; c.fillStyle = "#2f9e44"; c.fillText(sig, cx, y + sigFs + 6);
 }
 async function drawCard(cv, tag){
   const tpl = await loadTpl(); if (tpl) return drawOnTemplate(cv, tpl, tag);
