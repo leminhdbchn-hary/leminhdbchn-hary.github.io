@@ -10,22 +10,23 @@
 <meta name="theme-color" content="#0e0d0c">
 <link rel="manifest" href="manifest.json">
 <meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=79">
-<link rel="icon" type="image/png" href="favicon.png?v=79">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=104">
+<link rel="icon" type="image/png" href="favicon.png?v=104">
 <title>Sổ Thu Chi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="cloud.js?v=79">
+<link rel="modulepreload" href="cloud.js?v=104">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app.css?v=79">
-<script src="skin.js?v=79"></script>
-<script>try{if(localStorage.getItem('tc_mode')==='tutien'&&localStorage.getItem('tc_owner')==='1')document.documentElement.classList.add('tt');var _f=localStorage.getItem('tc_fs');if(_f)document.documentElement.style.setProperty('--fs',_f+'px');if(localStorage.getItem('tc_ls_partial')==='1')document.documentElement.classList.add('idb-wait');}catch(e){}</script>
+<link rel="stylesheet" href="app.css?v=104">
+<script src="skin.js?v=104"></script>
+<script>try{var _f=localStorage.getItem('tc_fs');if(_f)document.documentElement.style.setProperty('--fs',_f+'px');if(localStorage.getItem('tc_ls_partial')==='1')document.documentElement.classList.add('idb-wait');}catch(e){}</script>
 </head>
 <body>
+<div id="splash" class="splash" aria-hidden="true"><img src="icon-192.png?v=104" alt=""><b>Sổ Thu Chi</b></div>
 <div id="lockScreen" class="lock-screen">
-  <img class="lock-pet tt-only" src="pets/stage1.jpg" alt=""><img class="lock-pet lock-logo normal-only" src="icon-192.png?v=79" alt="">
+  <img class="lock-pet tt-only" src="pets/stage1.jpg" alt=""><img class="lock-pet lock-logo normal-only" src="icon-192.png?v=104" alt="">
   <div class="lock-title" id="lockTitle">Nhập mật khẩu</div>
   <div class="lock-sub" id="lockSub">Nhập mật khẩu để mở sổ thu chi</div>
   <input id="lockUser" class="lock-user" type="text" placeholder="Tên đăng nhập" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="display:none" onkeydown="if(event.key==='Enter'){if(pinMode==='setUser')pinUserNext();else this.blur();}">
@@ -37,7 +38,7 @@
 <script>try{if(localStorage.getItem('tc_pin_hash')||localStorage.getItem('tc_bio_id'))document.documentElement.classList.add('is-locked');}catch(e){}</script>
 
 <div id="cloudGateScreen" class="cloud-gate">
-  <img class="lock-pet tt-only" src="pets/stage1.jpg" alt=""><img class="lock-pet lock-logo normal-only" src="icon-192.png?v=79" alt="">
+  <img class="lock-pet tt-only" src="pets/stage1.jpg" alt=""><img class="lock-pet lock-logo normal-only" src="icon-192.png?v=104" alt="">
   <div class="lock-title">Sổ Thu Chi</div>
   <div class="lock-sub" id="gateSub">Đang kiểm tra đăng nhập...</div>
   <div id="gateBtnWrap" style="display:none;width:100%;max-width:300px;">
@@ -73,6 +74,7 @@
     <video class="bal-char tt-only" id="balChar" onclick="showScreen('chars')" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
   </div>
   <div class="inner">
+    <div class="debt-card" id="debtCard" style="display:none"></div>
     <div class="backup-warn" id="backupWarn" style="display:none"><span id="backupWarnTxt">💾 Đã lâu chưa sao lưu dữ liệu</span><button onclick="event.stopPropagation();exportJSON()">Sao lưu</button><button class="bw-x" onclick="event.stopPropagation();snoozeBackup()">✕</button></div>
     <div class="install-tip" id="installTip" style="display:none"><span>📲 Hãy <b>Thêm vào Màn hình chính</b> (nút Chia sẻ của Safari) và mở app từ icon — nếu không, iPhone có thể tự xoá dữ liệu sau vài ngày không dùng.</span><button onclick="snoozeInstallTip()">✕</button></div>
     <div class="remind-card" id="remindCard" style="display:none"></div>
@@ -83,16 +85,14 @@
     <div class="home-grid"><div class="home-col-a">
     <div class="section-title" style="margin-top:0;" id="monthTitle">Tháng này</div>
     <div class="month-row">
-      <div class="month-box"><div class="l">Thu</div><div class="v" style="color:var(--green)" id="mThu">0</div></div>
-      <div class="month-box"><div class="l">Chi</div><div class="v" style="color:var(--red)" id="mChi">0</div></div>
+      <div class="month-box mb-tap" onclick="openMonthDetail('thu')"><div class="l">Thu ›</div><div class="v" style="color:var(--green)" id="mThu">0</div></div>
+      <div class="month-box mb-tap" onclick="openMonthDetail('chi')"><div class="l">Chi ›</div><div class="v" style="color:var(--red)" id="mChi">0</div></div>
       <div class="month-box"><div class="l">Còn lại</div><div class="v" id="mNet">0</div></div>
     </div>
     <div class="fam-support" id="homeFam" style="display:none"></div>
     <div class="minibar-wrap" id="minibarWrap"></div>
     <div class="section-title">Chi tiêu lớn nhất</div>
     <div id="topSpendList"></div>
-    <div class="section-title">Insight</div>
-    <div id="insightList"></div>
     </div><div class="home-col-b">
     <div class="section-title rl-head"><span>Giao dịch</span></div>
     <div class="rl-tabs"><button id="rlWeek" class="active" onclick="setHomeRange('week')">7 ngày qua</button><button id="rlAll" onclick="setHomeRange('all')">Tất cả</button><label id="rlDay" class="rl-daybtn"><span id="rlDayTxt">📅 Chọn ngày</span><input type="date" id="homeDay" onclick="try{if(this.showPicker)this.showPicker();}catch(e){}" onchange="setHomeDay(this.value)" aria-label="Xem giao dịch theo ngày"></label></div>
@@ -152,7 +152,7 @@
         <option value="renew_principal">Tái tục gốc, lãi về tài khoản</option>
         <option value="renew_all">Tái tục cả gốc và lãi</option>
       </select>
-      <div style="padding:8px 2px 6px;font-size:12px;color:var(--sub);">Khi đáo hạn, chuyển tiền về tài khoản</div>
+      <div style="padding:8px 2px 6px;font-size:12px;color:var(--sub);">Tài khoản nhận lãi và tiền đáo hạn</div>
       <select id="savPayoutWallet"><option value="">-- Hỏi tôi khi đáo hạn --</option></select>
       <div style="padding:8px 2px 6px;font-size:12px;color:var(--sub);">Tiền gửi được chuyển từ tài khoản (tuỳ chọn)</div>
       <select id="savSourceWallet"><option value="">-- Không chọn --</option></select>
@@ -181,11 +181,10 @@
   </div>
   <div class="qe-bar" id="qeBar">
     <span class="qe-ic">⚡</span>
-    <input id="qeInput" type="text" placeholder="Nhập nhanh: nội dung + số tiền" autocomplete="off" autocapitalize="off" enterkeyhint="done" title="Ví dụ: cafe 35k · xăng 80k hôm qua · lương 15tr">
+    <input id="qeInput" type="text" placeholder="Nhập nhanh: 10k cf vcb" autocomplete="off" autocapitalize="off" enterkeyhint="done" title="Ví dụ: 10k cf vcb · xăng 80k thẻ td · lương 15tr vikki – bấm Xong là lưu">
     <button type="button" class="qe-mic" id="qeMic" onclick="qeVoice()" aria-label="Nói để nhập">🎤</button>
   </div>
   <div class="qe-hint" id="qeHint"></div>
-  <button type="button" class="sms-open" onclick="openSmsImport()">📩 Dán SMS / OTP ngân hàng để tạo giao dịch</button>
   <div class="amount-card">
     <div class="label">Số tiền</div>
     <input id="amountInput" autocomplete="off" type="tel" inputmode="numeric" placeholder="0" value="">
@@ -250,12 +249,14 @@
   <div class="inner">
   <div class="scr-head"><button class="back-btn" onclick="goBack()" aria-label="Quay lại">‹</button><h2 class="screen-title">Lịch sử giao dịch</h2></div>
   <div id="historyFilters" class="hf">
-    <input id="hfQ" class="hf-q" type="search" placeholder="🔍 Tìm theo tên, ghi chú, người, số tiền..." oninput="setHistF('q',this.value)" autocomplete="off">
+    <input id="hfQ" class="hf-q" type="search" placeholder="🔍 Tìm hạng mục, ghi chú, người, số tiền… (vd. giúp việc)" list="hfQList" oninput="setHistF('q',this.value)" autocomplete="off">
     <div class="hf-row">
       <select id="hfType" onchange="setHistF('type',this.value)"><option value="">Tất cả</option><option value="chi">Chi</option><option value="thu">Thu</option><option value="transfer">Chuyển ví</option><option value="family">Gia đình</option></select>
       <select id="hfMonth" onchange="setHistF('month',this.value)"></select>
       <select id="hfGroup" onchange="setHistF('group',this.value)"></select>
+      <select id="hfWallet" onchange="setHistF('wallet',this.value)" aria-label="Lọc theo ví"></select>
     </div>
+    <div class="hf-row hf-range" id="hfRange" style="display:none"><label>Từ <input id="hfFrom" type="date" onchange="setHistF('from',this.value)"></label><label>đến <input id="hfTo" type="date" onchange="setHistF('to',this.value)"></label></div>
     <div id="historySum" class="hf-sum"></div>
   </div>
   <div id="historyList"></div>
@@ -484,13 +485,8 @@
     <div class="ms-acts"><button class="ms-reset" onclick="resetMoreOrder()">Về thứ tự gợi ý</button><button class="ms-done" onclick="toggleMoreSort()">Xong</button></div>
   </div>
   <div class="more-item pf-more" onclick="openProfileSheet()" id="more-profile"><span class="pf-av" data-pf-av></span><span class="pf-txt"><span class="pf-name" data-pf-name></span><small>Đổi tên hiển thị &amp; ảnh đại diện</small></span><span style="margin-left:auto;opacity:.5;">›</span></div>
-  <div class="mode-card" id="more-mode" onclick="toggleTuTien()">
-    <div class="mode-txt"><b>Chế độ Tu tiên 🐾</b><small id="modeDesc">Đang tắt · Bật để nuôi linh thú, sưu tầm nhân vật và xem video</small></div>
-    <span class="switch" id="modeSwitch" role="switch" aria-checked="false"><span></span></span>
-  </div>
   <div class="more-item tt-only" onclick="showScreen('reward')" id="more-reward">Nuôi Linh Thú 🐾</div>
   <div class="more-item tt-only" onclick="showScreen('chars')" id="more-chars">Bộ sưu tập nhân vật</div>
-  <div class="more-item" onclick="openSmsImport()" id="more-sms">📩 Dán SMS ngân hàng</div>
   <div class="more-item" onclick="showScreen('budget')" id="more-budget">Ngân sách</div>
   <div class="more-item" onclick="showScreen('goals')" id="more-goals">Mục tiêu tiết kiệm</div>
   <div class="more-item" onclick="openSplitBill()" id="more-split">Chia tiền nhóm</div>
@@ -526,6 +522,8 @@
       <button class="skin-opt" data-skin="sky" onclick="chooseSkin('sky')"><span class="sw sw-sky"></span>Xanh trắng</button>
       <button class="skin-opt" data-skin="red" onclick="chooseSkin('red')"><span class="sw sw-red"></span>Đỏ trắng</button>
       <button class="skin-opt" data-skin="mono" onclick="chooseSkin('mono')"><span class="sw sw-mono"></span>Tối giản</button>
+      <button class="skin-opt" data-skin="apple" onclick="chooseSkin('apple')"><span class="sw sw-apple"></span>Apple</button>
+      <button class="skin-opt" data-skin="auto" onclick="chooseSkin('auto')"><span class="sw sw-auto"></span>Tự động theo máy</button>
     </div>
   </div>
   </div>
@@ -545,7 +543,11 @@
   </div>
   </div>
   <div class="more-item" onclick="checkUpdate(true)" id="more-update">Cập nhật app</div>
+  <div class="more-item" onclick="toggleIconStyle()" id="more-iconstyle">Kiểu biểu tượng</div>
+  <div class="more-item" onclick="openAutoLock()" id="more-autolock" style="display:none">Tự khoá</div>
+  <div class="more-item" onclick="openAbout()" id="more-about">Giới thiệu & Bảo mật</div>
   <div class="more-item" onclick="clearAll()" id="more-trash" style="color:var(--red);">Xoá toàn bộ dữ liệu</div>
+  <div class="icon-credits">Biểu tượng giao diện & kiểu Phẳng/3D: <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">Fluent Emoji</a> © Microsoft (MIT) · <a href="https://www.figma.com/community/file/1166831539721848736" target="_blank" rel="noopener">Solar Icons</a> © 480 Design (CC BY 4.0)</div>
   </div>
 </div>
 
@@ -604,12 +606,16 @@
   <button class="tab" data-s="more" onclick="showScreen('more')"><span class="tab-icon" id="nav-more"></span><span class="tab-label">Cài đặt</span></button>
 </div>
 
-<script type="module" src="cloud.js?v=79"></script>
-<script src="store.js?v=79"></script>
-<script src="app.js?v=79"></script>
-<script src="features.js?v=79"></script>
-<script src="sms.js?v=79"></script>
-<script src="ux.js?v=79"></script>
-<script src="more.js?v=79"></script>
+<script type="module" src="cloud.js?v=104"></script>
+<script src="store.js?v=104"></script>
+<script src="icons.js?v=104"></script>
+<script src="app.js?v=104"></script>
+<script src="features.js?v=104"></script>
+<script src="ux.js?v=104"></script>
+<script src="more.js?v=104"></script>
+<script src="ux2.js?v=104"></script>
+<script src="ux3.js?v=104"></script>
+<script src="pro.js?v=104"></script>
+<script src="mascot.js?v=104"></script>
 </body>
 </html>

@@ -1,0 +1,17 @@
+{
+  "name": "Đồ Để Đâu",
+  "short_name": "Đồ Để Đâu",
+  "description": "Ghi nhanh chỗ vừa để ví, chìa khóa và đồ hay quên",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F5F7",
+  "theme_color": "#F2F5F7",
+  "lang": "vi",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

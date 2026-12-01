@@ -1,6 +1,6 @@
 /* Sổ Thu Chi – service worker: chạy khi mất mạng, tải nhanh hơn */
-const CACHE='stc-v79';
-const CORE=['./','index.html','app.css?v=79','app.js?v=79','cloud.js?v=79','skin.js?v=79','store.js?v=79','features.js?v=79','sms.js?v=79','ux.js?v=79','more.js?v=79','manifest.json','icon-192.png?v=79','icon-512.png?v=79','apple-touch-icon.png?v=79','favicon.png?v=79','pets/stage1.jpg','characters/char1.jpg'];
+const CACHE='stc-v104';
+const CORE=['./','index.html','app.css?v=104','icons.js?v=104','app.js?v=104','cloud.js?v=104','skin.js?v=104','store.js?v=104','features.js?v=104','ux.js?v=104','more.js?v=104','ux2.js?v=104','ux3.js?v=104','pro.js?v=104','mascot.js?v=104','mascot/coin.webp?v=104','manifest.json','icon-192.png?v=104','icon-512.png?v=104','apple-touch-icon.png?v=104','favicon.png?v=104','pets/stage1.jpg','characters/char1.jpg'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));
