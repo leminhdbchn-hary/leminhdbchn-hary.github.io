@@ -320,7 +320,7 @@ const EMAIL_KEY = "ngoisaoDTN_emails_v1";   // chỉ lưu trong trình duyệt c
 const getEmails = () => { let loc = {}; try { loc = JSON.parse(localStorage.getItem(EMAIL_KEY) || "{}"); } catch(e){}
   const o = { ...loc }; for (const m of S.members) if (m.email) o[m.id] = m.email; return o; };
 function mailLinks(m){
-  return getEmails()[m.id] ? `<button class="btn primary" data-act="mail-web" data-id="${m.id}">✉ Gửi bằng Outlook</button><button class="btn" data-act="mail-app" data-id="${m.id}">Mở ứng dụng thư</button><button class="btn" data-act="copy-cc" data-id="${m.id}">Sao chép CC</button>` : "";
+  return getEmails()[m.id] ? `<button class="btn primary" data-act="mail-web" data-id="${m.id}">✉ Gửi bằng Outlook</button><button class="btn" data-act="copy-cc" data-id="${m.id}">Sao chép CC</button>` : "";
 }
 function ccOf(m){ const em = getEmails(); return activeMembers().filter(x => x.id !== m.id && em[x.id]).map(x => em[x.id]); }
 function copyCc(id){
@@ -328,7 +328,7 @@ function copyCc(id){
   if (!cc.length) { toast("Chưa có email người nhận CC."); return; }
   navigator.clipboard.writeText(cc.join("; ")).then(() => toast("Đã sao chép " + cc.length + " email CC. Bấm vào ô CC trong Outlook rồi dán (Ctrl+V)."), () => toast("Trình duyệt chưa cho sao chép."));
 }
-function sendMail(id, web){
+function sendMail(id){
   const m = S.members.find(x => x.id === id); if (!m) return;
   const to = getEmails()[m.id]; if (!to) { toast("Chưa có email của người này."); return; }
   const cc = ccOf(m);
@@ -338,8 +338,7 @@ function sendMail(id, web){
   // sao chép sẵn ảnh thiệp để dán (Ctrl+V) vào thư
   try { const img = new Promise(async ok => { const cv = document.createElement("canvas"); await drawCard(cv, pickWish(m)); cv.toBlob(ok, "image/png"); });
     navigator.clipboard.write([new ClipboardItem({ "image/png": img })]).then(() => toast("Đã sao chép ảnh thiệp. Bấm vào nội dung thư rồi dán (Ctrl+V)."), () => toast("Chưa sao chép được ảnh, hãy dùng nút Tạo ảnh.")); } catch(e){}
-  if (web) window.open("https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(to) + (cc.length ? "&cc=" + encodeURIComponent(cc.join(",")) : "") + "&" + q, "_blank", "noopener");
-  else location.href = "mailto:" + to + "?" + (cc.length ? "cc=" + encodeURIComponent(cc.join(",")) + "&" : "") + q;
+  window.open("https://outlook.office.com/mail/deeplink/compose?to=" + encodeURIComponent(to) + (cc.length ? "&cc=" + encodeURIComponent(cc.join(",")) : "") + "&" + q, "_blank", "noopener");
 }
 /* ---------- ảnh chúc mừng sinh nhật (vẽ bằng canvas, tải PNG hoặc sao chép để dán vào email) ---------- */
 function starPath(ctx, x, y, r){ ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r; ctx.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); } ctx.closePath(); }
@@ -725,8 +724,7 @@ document.addEventListener("click", e => {
   else if (act === "new-member") editMember(null);
   else if (act === "edit-emails") editEmails();
   else if (act === "card") birthdayCard(b.dataset.id);
-  else if (act === "mail-web") sendMail(b.dataset.id, true);
-  else if (act === "mail-app") sendMail(b.dataset.id, false);
+  else if (act === "mail-web") sendMail(b.dataset.id);
   else if (act === "copy-cc") copyCc(b.dataset.id);
   else if (act === "import-xlsx") { const f = $("#xlsx-file"); if (f) { f.value = ""; f.click(); } }
   else if (act === "edit-member") editMember(b.dataset.id);
