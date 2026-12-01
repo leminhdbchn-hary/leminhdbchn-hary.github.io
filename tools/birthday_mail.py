@@ -62,7 +62,12 @@ Chi đoàn 6 - Phân đoàn PTSPBL
         print(f"{'[THỬ] ' if a.dry_run else ''}Gửi tới {name} <{to}>, CC {len(cc)} người")
         if not a.dry_run:
             ctx = ssl.create_default_context()
-            with smtplib.SMTP_SSL(os.environ["SMTP_HOST"], int(os.environ.get("SMTP_PORT", "465")), context=ctx) as s:
+            host, port = os.environ["SMTP_HOST"], int(os.environ.get("SMTP_PORT") or "465")
+            if port == 465:
+                s = smtplib.SMTP_SSL(host, port, context=ctx)
+            else:  # 587 (Outlook/Office 365): STARTTLS
+                s = smtplib.SMTP(host, port); s.starttls(context=ctx)
+            with s:
                 s.login(os.environ["SMTP_USER"], os.environ["SMTP_PASS"]); s.send_message(msg)
         sent += 1
 print(f"Ngày {key}: {sent} email.")
