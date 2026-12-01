@@ -326,6 +326,44 @@ function mailLinks(m){
   const app = "mailto:" + to + "?" + (cc.length ? "cc=" + encodeURIComponent(cc.join(",")) + "&" : "") + q;
   return `<a class="btn primary" href="${esc(web)}" target="_blank" rel="noopener">✉ Gửi bằng Outlook</a><a class="btn" href="${esc(app)}">Mở ứng dụng thư</a>`;
 }
+
+/* ---------- ảnh chúc mừng sinh nhật (vẽ bằng canvas, tải PNG hoặc sao chép để dán vào email) ---------- */
+function starPath(ctx, x, y, r){ ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI/2 + i*Math.PI/5, rr = i % 2 ? r*.45 : r; ctx.lineTo(x + Math.cos(a)*rr, y + Math.sin(a)*rr); } ctx.closePath(); }
+function wrapLines(ctx, text, maxW){ const out = []; let cur = ""; for (const w of String(text).split(/\s+/)) { const t = cur ? cur + " " + w : w; if (ctx.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur); return out; }
+async function drawCard(cv, name, dm){
+  const W = 1080, H = 1080, F = '"Be Vietnam Pro",system-ui,sans-serif'; cv.width = W; cv.height = H;
+  try { await Promise.all([document.fonts.load('700 60px "Be Vietnam Pro"'), document.fonts.load('500 40px "Be Vietnam Pro"')]); } catch(e){}
+  const c = cv.getContext("2d"), g = c.createLinearGradient(0, 0, W, H);
+  g.addColorStop(0, "#0b2a6b"); g.addColorStop(.55, "#1556c0"); g.addColorStop(1, "#0a2159"); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 46; i++) { const x = rnd()*W, y = rnd()*H, r = 6 + rnd()*16; c.fillStyle = `rgba(255,214,90,${.25 + rnd()*.55})`; starPath(c, x, y, r); c.fill(); }
+  c.fillStyle = "rgba(255,255,255,.08)"; c.beginPath(); c.roundRect(70, 70, W - 140, H - 140, 48); c.fill();
+  c.strokeStyle = "rgba(255,214,90,.7)"; c.lineWidth = 4; c.beginPath(); c.roundRect(70, 70, W - 140, H - 140, 48); c.stroke();
+  c.textAlign = "center"; c.textBaseline = "alphabetic";
+  c.fillStyle = "#ffd65a"; c.font = `700 46px ${F}`; c.fillText("CHÚC MỪNG SINH NHẬT", W/2, 220);
+  c.font = `200px ${F}`; c.fillStyle = "#fff"; c.fillText("🎂", W/2, 440);
+  let size = 104, lines; c.fillStyle = "#fff";
+  for (; size >= 52; size -= 4) { c.font = `800 ${size}px ${F}`; lines = wrapLines(c, name, 840); if (lines.length <= 2) break; }
+  const lh = size * 1.15; let y = 590 + (lines.length === 1 ? 30 : 0);
+  for (const l of lines) { c.fillText(l, W/2, y); y += lh; }
+  if (dm) { c.font = `500 36px ${F}`; c.fillStyle = "#ffd65a"; c.fillText("Ngày " + dm, W/2, y + 4); y += 50; }
+  c.font = `500 36px ${F}`; c.fillStyle = "#e8f0ff";
+  const msg = wrapLines(c, "Chúc bạn một ngày thật vui, luôn mạnh khỏe, hạnh phúc và gặt hái nhiều thành công!", 860); y = y + 36;
+  for (const l of msg) { c.fillText(l, W/2, y); y += 50; }
+  c.font = `600 30px ${F}`; c.fillStyle = "#ffd65a"; c.fillText("★ Chi đoàn 6 · Phân đoàn PTSPBL ★", W/2, H - 105);
+}
+function birthdayCard(id){
+  const m = S.members.find(x => x.id === id); if (!m) return;
+  const name = String(m.name).trim();
+  openModal("Ảnh chúc mừng sinh nhật", `<canvas id="cardcv" style="width:100%;max-width:420px;border-radius:12px;display:block;margin:0 auto"></canvas>
+    <div class="act-actions" style="justify-content:center;margin-top:12px"><button type="button" class="btn primary" id="card-dl">Tải ảnh (PNG)</button><button type="button" class="btn" id="card-cp">Sao chép ảnh</button></div>
+    <p style="font-size:12px;color:var(--muted);text-align:center;margin:8px 0 0">Tải về rồi kéo vào email, hoặc bấm "Sao chép ảnh" rồi dán (Ctrl+V) thẳng vào thư Outlook.</p>`, () => {});
+  const sub = $(".modal-f button[type=submit]"); if (sub) sub.textContent = "Xong";
+  const cv = $("#cardcv"); drawCard(cv, name, m.birthday || "");
+  const blob = () => new Promise(r => cv.toBlob(r, "image/png"));
+  $("#card-dl").onclick = async () => { const b = await blob(); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "Chuc_mung_sinh_nhat_" + noDia(name).replace(/\s+/g, "_") + ".png"; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  $("#card-cp").onclick = async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]); toast("Đã sao chép ảnh, hãy dán vào email"); } catch(e){ toast("Trình duyệt chưa cho sao chép, hãy dùng nút Tải ảnh."); } };
+}
 function editEmails(){
   const em = getEmails(), n = S.members.filter(m => em[m.id]).length;
   openModal("Email đoàn viên", `<p style="margin:0 0 8px;font-size:13px">Dán danh sách <b>Họ tên [Tab] email</b>, mỗi người một dòng (có thể ghi <code>minhlv.ho</code>, trang tự thêm <code>@vietcombank.com.vn</code>). Người không có trong danh sách đoàn viên sẽ bỏ qua. Email chỉ lưu trong trình duyệt này, không đưa lên mạng. Hiện có <b>${n}/${S.members.length}</b> người.</p>
@@ -360,7 +398,7 @@ function birthdayPanel(){
   const have = all.length, total = activeMembers().length;
   const soon = all.filter(x => x.days <= 60);
   const label = x => x.days === 0 ? `<b style="color:var(--warn)">Hôm nay 🎉</b>` : x.days === 1 ? "Ngày mai" : `Còn ${x.days} ngày`;
-  const rows = soon.map(x => `<div class="sg ${x.days<=7?"hi":"mid"}">${memberLine(stats().get(x.m.id), `<div class="acts">Sinh nhật ${p2(x.d)}/${p2(x.mo)}${x.age>0?` · tròn ${x.age} tuổi`:""}</div>`)}<div class="chips" style="justify-content:flex-end"><span class="pill ${x.days<=7?"warn":"blue"}">${label(x)}</span>${x.days<=7?mailLinks(x.m):""}</div></div>`).join("");
+  const rows = soon.map(x => `<div class="sg ${x.days<=7?"hi":"mid"}">${memberLine(stats().get(x.m.id), `<div class="acts">Sinh nhật ${p2(x.d)}/${p2(x.mo)}${x.age>0?` · tròn ${x.age} tuổi`:""}</div>`)}<div class="chips" style="justify-content:flex-end"><span class="pill ${x.days<=7?"warn":"blue"}">${label(x)}</span>${x.days<=7?mailLinks(x.m):""}<button class="btn" data-act="card" data-id="${x.m.id}">🎂 Tạo ảnh</button></div></div>`).join("");
   return `<section class="panel" style="margin-bottom:16px"><div class="panel-h"><div><h2>🎂 Sinh nhật sắp tới</h2><div class="sub">Trong 60 ngày tới · chỉ quản trị viên thấy · ${have}/${total} đoàn viên đã có ngày sinh · nút gửi thư hiện khi còn ≤ 7 ngày</div></div><button class="btn" data-act="edit-emails">Email đoàn viên</button></div>
     <div class="panel-b">${rows ? `<div class="sugg">${rows}</div>` : `<div class="empty">${have ? "Không có sinh nhật nào trong 60 ngày tới." : "Chưa có ngày sinh. Nhập từ Excel (cột Ngày sinh dạng dd/mm/yyyy) hoặc bấm Sửa ở từng đoàn viên."}</div>`}</div></section>`;
 }
@@ -620,6 +658,7 @@ document.addEventListener("click", e => {
   else if (act === "edit-activity") editActivity(b.dataset.id);
   else if (act === "new-member") editMember(null);
   else if (act === "edit-emails") editEmails();
+  else if (act === "card") birthdayCard(b.dataset.id);
   else if (act === "import-xlsx") { const f = $("#xlsx-file"); if (f) { f.value = ""; f.click(); } }
   else if (act === "edit-member") editMember(b.dataset.id);
   else if (act === "export") exportCsv();
