@@ -147,12 +147,12 @@
    "id": "m14",
    "name": "Vũ Thị Hà Phương",
    "gender": "Nữ",
-   "status": "leave",
-   "order": 14,
-   "fee": true,
-   "birthday": "25/12",
    "birthYear": "1998",
-   "email": "phuongvth.ho@vietcombank.com.vn"
+   "birthday": "25/12",
+   "email": "phuongvth.ho@vietcombank.com.vn",
+   "status": "active",
+   "fee": true,
+   "order": 14
   },
   {
    "id": "m15",
