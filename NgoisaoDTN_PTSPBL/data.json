@@ -360,6 +360,19 @@
     "m03"
    ],
    "order": 11
+  },
+  {
+   "id": "amxpx1hhcc1t8",
+   "name": "Lễ Tân Kết nạp đảng tập trung",
+   "type": "",
+   "date": "2026-12-18",
+   "stars": 1,
+   "status": "done",
+   "slots": 0,
+   "participants": [
+    "m13"
+   ],
+   "order": 12
   }
  ]
 }
