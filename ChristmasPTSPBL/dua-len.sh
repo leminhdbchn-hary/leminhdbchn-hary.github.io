@@ -3,9 +3,10 @@
 # Chỉ đăng 1 trang nhỏ, không đụng tới dữ liệu hay luật Firestore.
 set -euo pipefail
 P=noel-ptspbl-2026
+trap 'echo; echo "LỖI: lệnh dừng giữa chừng. Chụp màn hình này gửi lại nhé."' ERR
 D=$(mktemp -d); mkdir "$D/public"; cd "$D"
 cat > firebase.json <<'J'
-{ "hosting": { "public": "public", "rewrites": [ { "source": "**", "destination": "/index.html" } ],
+{ "hosting": { "site": "noel-ptspbl-2026", "public": "public", "rewrites": [ { "source": "**", "destination": "/index.html" } ],
   "headers": [ { "source": "**", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] } ] } }
 J
 cat > public/index.html <<'H'
@@ -28,5 +29,16 @@ if ! "${F[@]}" hosting:sites:list --project "$P" >/dev/null 2>&1; then
   echo "Cần đăng nhập Google: mở đường link hiện ra, chọn tài khoản đã tạo dự án, rồi dán mã vào đây."
   "${F[@]}" login --no-localhost --reauth
 fi
+if ! "${F[@]}" hosting:sites:list --project "$P" | grep -qw "$P.web.app"; then
+  echo "Chưa có chỗ đăng trang, đang tạo…"
+  "${F[@]}" hosting:sites:create "$P" --project "$P"
+fi
 "${F[@]}" deploy --only hosting --project "$P"
-echo; echo "XONG. Link mới: https://$P.web.app"
+echo; echo "Đang kiểm tra link…"
+for _ in 1 2 3 4 5 6; do
+  if curl -fsS "https://$P.web.app/" 2>/dev/null | grep -q ChristmasPTSPBL; then
+    echo "XONG. Link mới chạy rồi: https://$P.web.app"; exit 0
+  fi
+  sleep 5
+done
+echo "Đã đăng nhưng link chưa mở được. Chụp màn hình này gửi lại nhé."
