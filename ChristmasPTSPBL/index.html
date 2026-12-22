@@ -314,8 +314,8 @@ if(u>=7.78)reveal(now)}
 }
 let leftAt=null
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){leftAt=performance.now();if(ac)ac.suspend();if(mode==='result')film.pause()}
- else{if(leftAt!==null&&mode==='flight')start+=performance.now()-leftAt;leftAt=null;if(ac&&music)ac.resume().catch(()=>{});if(mode==='result'&&!reduce)film.play().catch(()=>{})}
+ if(document.hidden){leftAt=performance.now();if(ac)ac.suspend();if(mode==='result'&&!noVideo)film.pause()}
+ else{if(leftAt!==null&&mode==='flight')start+=performance.now()-leftAt;leftAt=null;if(ac&&music)ac.resume().catch(()=>{});if(mode==='result'&&!reduce&&!noVideo&&film.isConnected)film.play().catch(()=>film.remove())}
 })
 function loop(now){const fps=reduce?8:mode==='flight'?60:30;if(!document.hidden&&now-previous>=1000/fps-1){previous=now;paint(now)}requestAnimationFrame(loop)}
 function tone(f,t=0){if(!music||!ac)return;let a=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;a.frequency.value=f;g.gain.setValueAtTime(.046,s);g.gain.exponentialRampToValueAtTime(.0001,s+.75);a.connect(g).connect(ac.destination);a.start(s);a.stop(s+.75)}
@@ -324,9 +324,26 @@ function show(html){box.innerHTML=html;if(!box.open)box.showModal()}
 function idle(){mode='idle';volume();start=null;$('caption').textContent='';$('app').className='';$('go').disabled=false;$('go').textContent=live?'✦  Mở quà của bạn  ✦':'✦  Bay thử ngay  ✦';$('mode').textContent=live?'Mỗi người một phần quà':'Chơi thử  ·  Quay không giới hạn, không tính kết quả'}
 function reveal(now){mode='result';volume();finishAt=now;let g=gifts[answer.house];progress(max(n,answer.total));[392,587,784,988,1175,1568].forEach((f,i)=>tone(f,.48+.18*i))
 box.className='present';show('<div class=portal aria-hidden=true><i></i><i></i></div><div class=light></div><canvas id=dust></canvas><article><div class="intro">Món quà dành cho bạn:</div><h2 id="prize"><span class="foil">'+g[0]+'</span><svg aria-hidden="true" viewBox="0 0 400 148" preserveAspectRatio="none" fill="none"><defs><radialGradient id="redPearl" cx=".33" cy=".24" r=".8"><stop stop-color="#ffcb97"/><stop offset=".25" stop-color="#f03c30"/><stop offset=".72" stop-color="#ab081e"/><stop offset="1" stop-color="#510d18"/></radialGradient><g id="bauble"><path d="M0 0V16" stroke="#ffdf85" stroke-width="1.2"/><rect x="-4" y="15" width="8" height="6" rx="2" fill="#ffda7a"/><circle cy="29" r="10.3" fill="url(#redPearl)" stroke="#ffdd80" stroke-width=".75"/><path d="M-10 28Q0 34 10 28M-9 32Q0 37 9 32" stroke="#ffe7a6" stroke-width=".9"/></g></defs><path d="M-30 85 Q-26 116 18 113 T90 117 M310 117 Q335 109 380 113 T431 85" stroke="#ffda85" stroke-width="1.6"/><use href="#bauble" x="-12" y="106"/><use href="#bauble" x="412" y="106"/></svg><i aria-hidden="true"></i><i aria-hidden="true"></i></h2>'+'<p id="wish">'+WISHES[answer.house][answer.wish??Math.floor(Math.random()*3)]+'</p>'+'<div id="code">'+(live?'Phiếu '+answer.ticket:'Chơi thử, không tính kết quả')+'</div>'+'<div class="acts"><button class="cta" onclick="openCard()">Lưu ảnh</button><button class="cta" onclick="box.close()">'+(live?'Về làng Noel':'Tiếp tục')+'</button></div></article>')
-if(!reduce){film.style.pointerEvents='none';film.controls=false;box.prepend(film);film.currentTime=0;film.muted=true;film.play().catch(()=>{film.controls=true;film.style.pointerEvents='auto'})}}
-box.onclose=()=>{if(!box.open&&mode==='result'){film.pause();film.remove();box.className='';idle()}}
-const film=document.createElement('video');film.id='film';film.playsInline=true;film.muted=true;film.preload='none';;film.onended=()=>{if(mode==='result'){film.currentTime=4.78;film.play().catch(()=>{})}}
+if(!reduce)playFilm()}
+box.onclose=()=>{if(!box.open&&mode==='result'){stopFilm();box.className='';idle()}}
+// Điện thoại và trình duyệt trong Zalo, Messenger… hay tự bật trình phát video, nên ở đó dùng ảnh động thay cho video
+const inApp=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent)||/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)
+const noVideo=inApp||matchMedia('(pointer:coarse)').matches
+const moving=[];let santa,santaURL,santaTimer
+async function loadMoving(){for(const u of['media/dong1-f846c0f1.webp','media/dong2-3a3a1ed9.webp'])moving.push(await (await fetch(u)).blob())}
+function showMoving(k){
+ // địa chỉ mới mỗi lần để ảnh động luôn chạy từ đầu
+ const im=new Image(),old=santa,url=URL.createObjectURL(moving[k]),oldURL=santaURL;im.id='film';im.alt='';im.src=url
+ im.onload=()=>{if(mode!=='result'||!box.open||santa!==old){URL.revokeObjectURL(url);return}
+  box.prepend(im);santa=im;santaURL=url;if(old){old.remove();URL.revokeObjectURL(oldURL)}
+  if(k===0&&moving[1])santaTimer=setTimeout(showMoving,4750,1)}
+}
+function playFilm(){
+ if(noVideo){if(moving.length&&innerWidth/innerHeight<.66)showMoving(0);return}
+ film.controls=false;box.prepend(film);film.currentTime=0;film.muted=true;film.play().catch(()=>film.remove())
+}
+function stopFilm(){clearTimeout(santaTimer);if(santa){santa.remove();URL.revokeObjectURL(santaURL);santa=santaURL=null}if(!noVideo){film.pause();film.remove()}}
+const film=document.createElement('video');film.disablePictureInPicture=true;film.addEventListener('webkitbeginfullscreen',()=>{film.webkitExitFullscreen?.();film.remove()});film.id='film';film.playsInline=true;film.muted=true;film.preload='none';;film.onended=()=>{if(mode==='result'){film.currentTime=4.78;film.play().catch(()=>film.remove())}}
 const storageKey='ptspbl-v3-'+URL_API
 function deviceID(){let d=localStorage.getItem(storageKey);if(!d){d=crypto.randomUUID();localStorage.setItem(storageKey,d)}return d}
 const hexOf=a=>Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')
@@ -414,8 +431,8 @@ async function boot(){
  progress(0);idle();sync();if(live)document.querySelector('.meter').style.display='none';requestAnimationFrame(loop)
  await loadFleet().catch(()=>{})
  pic(new Image(),'media/cua-b60b5342.webp').catch(()=>{});pic(new Image(),'media/nen-qua-711bb6e9.webp').catch(()=>{})
- if(!reduce)try{const b=await (await fetch('media/phim-ff0a6336.mp4')).blob();if(mode!=='result')film.src=URL.createObjectURL(b)}catch{}
+ if(!reduce&&noVideo)loadMoving().catch(()=>{});else if(!reduce)try{const b=await (await fetch('media/phim-ff0a6336.mp4')).blob();if(mode!=='result')film.src=URL.createObjectURL(b)}catch{}
  pic(...other).catch(()=>{})
 }
-film.src='media/phim-ff0a6336.mp4';boot()
+if(!noVideo)film.src='media/phim-ff0a6336.mp4';boot()
 </script></html>
