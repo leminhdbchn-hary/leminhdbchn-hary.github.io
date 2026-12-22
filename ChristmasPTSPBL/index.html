@@ -330,7 +330,7 @@ box.onclose=()=>{if(!box.open&&mode==='result'){stopFilm();box.className='';idle
 const inApp=/Zalo|FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent)||/iPhone|iPad|iPod/.test(navigator.userAgent)&&!/Safari\//.test(navigator.userAgent)
 const noVideo=inApp||matchMedia('(pointer:coarse)').matches
 const moving=[];let santa,santaURL,santaTimer
-async function loadMoving(){for(const u of['media/dong1-f846c0f1.webp','media/dong2-3a3a1ed9.webp'])moving.push(await (await fetch(u)).blob())}
+async function loadMoving(){for(const u of['media/dong1-664ce54e.webp','media/dong2-849f3072.webp'])moving.push(await (await fetch(u)).blob())}
 function showMoving(k){
  // địa chỉ mới mỗi lần để ảnh động luôn chạy từ đầu
  const im=new Image(),old=santa,url=URL.createObjectURL(moving[k]),oldURL=santaURL;im.id='film';im.alt='';im.src=url
