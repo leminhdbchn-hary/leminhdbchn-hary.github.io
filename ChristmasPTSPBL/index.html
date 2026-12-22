@@ -325,7 +325,7 @@ const hex=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),key=await crypto.
 const d=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(TICKETS.salt),iterations:TICKETS.it},key,256))
 const v=TICKETS.t[Array.from(d.slice(0,16),x=>x.toString(16).padStart(2,'0')).join('')]
 return v===undefined?null:{house:v^d[16],wish:d[31]%3,total:0,ticket:'···'+code.slice(-5),log:Array.from(d.slice(17,32),x=>x.toString(16).padStart(2,'0')).join('')}}
-function logOpen(id){fetch('https://firestore.googleapis.com/v1/projects/ptspbl-man-2010/databases/(default)/documents/noel2026?documentId='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"fields":{"v":{"integerValue":"1"}}}',keepalive:true}).catch(()=>{})}
+function logOpen(id){fetch('https://firestore.googleapis.com/v1/projects/noel-ptspbl-2026/databases/(default)/documents/noel2026?documentId='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"fields":{"v":{"integerValue":"1"}}}',keepalive:true}).catch(()=>{})}
 async function rpc(fn,data){
 const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000)
 try{const res=await fetch(URL_API.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal,cache:'no-store'});if(!res.ok)throw Error();return await res.json()}finally{clearTimeout(timer)}}
