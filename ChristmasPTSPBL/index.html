@@ -127,6 +127,12 @@ section{gap:9px;bottom:max(10px,env(safe-area-inset-bottom))}
 @media(max-height:500px){.present #wish{font-size:14px;line-height:1.35;margin-bottom:8px}.present #prize{margin-bottom:.2em}}
 .present .acts{display:flex;gap:10px;justify-content:center}.present .acts button{width:min(44vw,210px);margin-left:0;margin-right:0;padding-left:6px;padding-right:6px;font-size:clamp(15px,4.1vw,19px);white-space:nowrap}
 @media(min-aspect-ratio:1/1){.present .acts button{width:min(17vw,210px);font-size:clamp(13px,1.35vw,20px)}}
+@media(max-aspect-ratio:1/1){.present article{background:none}
+.present:after{content:'';position:fixed;left:0;right:0;bottom:0;height:53vw;background:url(media/trang-tri-4e5b8210.webp) center bottom/100% 100% no-repeat;z-index:1;pointer-events:none;animation:fade 1s 2.6s both}}
+@media(max-aspect-ratio:1/1){.present article{margin-top:43dvh}}
+@media(max-aspect-ratio:1/1) and (max-height:819.9px){.present:after{background-image:url(media/trang-tri-nho-91b20288.webp)}.present article{margin-top:39dvh}}
+@media(max-aspect-ratio:1/1) and (max-height:670px){.present article{margin-top:36.5dvh;padding-top:0}}
+@media(prefers-reduced-motion:reduce){.present:after{animation:none}}
 #card{padding:16px;width:min(420px,94%);text-align:center}#card img{display:block;margin:0 auto;max-width:100%;max-height:64dvh;border-radius:14px;-webkit-touch-callout:default;user-select:auto}
 #card p{margin:10px 0;font-size:14px}#card .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#card button,#card a{font:inherit;font-size:16px;min-height:44px;margin:0;width:auto;padding:10px 18px;border-radius:40px;border:1px solid #ffe7ad80;background:#041f33;color:#fff8e7;text-decoration:none;box-sizing:border-box}#card .main{background:#a5182a;border-color:#ffdf85}
 dialog #ticket{letter-spacing:.01em;text-transform:none;font-size:17px;padding-left:12px;padding-right:12px}
@@ -430,7 +436,7 @@ async function boot(){
  catch{$('go').textContent='Mạng yếu, chạm để thử lại';$('go').disabled=false;$('go').onclick=()=>location.reload();return}
  progress(0);idle();sync();if(live)document.querySelector('.meter').style.display='none';requestAnimationFrame(loop)
  await loadFleet().catch(()=>{})
- pic(new Image(),'media/cua-b60b5342.webp').catch(()=>{});pic(new Image(),'media/nen-qua-711bb6e9.webp').catch(()=>{})
+ pic(new Image(),'media/cua-b60b5342.webp').catch(()=>{});pic(new Image(),innerHeight<820?'media/trang-tri-nho-91b20288.webp':'media/trang-tri-4e5b8210.webp').catch(()=>{});pic(new Image(),'media/nen-qua-711bb6e9.webp').catch(()=>{})
  if(!reduce&&noVideo)loadMoving().catch(()=>{});else if(!reduce)try{const b=await (await fetch('media/phim-ff0a6336.mp4')).blob();if(mode!=='result')film.src=URL.createObjectURL(b)}catch{}
  pic(...other).catch(()=>{})
 }
