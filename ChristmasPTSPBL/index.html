@@ -316,9 +316,10 @@ const storageKey='ptspbl-v3-'+URL_API
 function deviceID(){let d=localStorage.getItem(storageKey);if(!d){d=crypto.randomUUID();localStorage.setItem(storageKey,d)}return d}
 async function openTicket(code){
 const hex=h=>Uint8Array.from(h.match(/../g),x=>parseInt(x,16)),key=await crypto.subtle.importKey('raw',new TextEncoder().encode(code),'PBKDF2',false,['deriveBits'])
-const d=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(TICKETS.salt),iterations:TICKETS.it},key,136))
+const d=new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex(TICKETS.salt),iterations:TICKETS.it},key,256))
 const v=TICKETS.t[Array.from(d.slice(0,16),x=>x.toString(16).padStart(2,'0')).join('')]
-return v===undefined?null:{house:v^d[16],total:0,ticket:'···'+code.slice(-5)}}
+return v===undefined?null:{house:v^d[16],total:0,ticket:'···'+code.slice(-5),log:Array.from(d.slice(17,32),x=>x.toString(16).padStart(2,'0')).join('')}}
+function logOpen(id){fetch('https://firestore.googleapis.com/v1/projects/ptspbl-man-2010/databases/(default)/documents/noel2026?documentId='+id,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"fields":{"v":{"integerValue":"1"}}}',keepalive:true}).catch(()=>{})}
 async function rpc(fn,data){
 const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),12000)
 try{const res=await fetch(URL_API.replace(/\/$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:PUBLIC_KEY,'Content-Type':'application/json'},body:JSON.stringify(data),signal:ctl.signal,cache:'no-store'});if(!res.ok)throw Error();return await res.json()}finally{clearTimeout(timer)}}
@@ -343,7 +344,7 @@ show('<form id="entry"><small>Vé lên xe</small><h2>Mã của bạn</h2><p>Nh�
 {const m=/ma=([0-9A-Fa-f-]{12,14})/.exec(location.hash);if(m)$('ticket').value=m[1].toUpperCase()}
 $('ticket').focus()
 $('entry').onsubmit=async e=>{e.preventDefault();if(mode!=='idle')return;audio();let code=$('ticket').value.toUpperCase().replace(/[\s-]/g,'');if(!/^[0-9A-F]{12}$/.test(code))return $('msg').textContent='Kiểm tra lại 12 ký tự trên vé.';mode='waiting';$('send').disabled=true;$('msg').textContent='Đang kiểm tra vé…'
-try{let a=await openTicket(code);if(!a||!Number.isInteger(a.house)||!gifts[a.house])$('msg').textContent='Không tìm thấy vé. Hãy kiểm tra mã.';else flight(a)}
+try{let a=await openTicket(code);if(!a||!Number.isInteger(a.house)||!gifts[a.house])$('msg').textContent='Không tìm thấy vé. Hãy kiểm tra mã.';else{logOpen(a.log);flight(a)}}
 catch{$('msg').textContent='Trình duyệt này chưa mở được quà. Hãy thử bằng Chrome hoặc Safari.'}
 finally{if(mode==='waiting'){mode='idle';$('send').disabled=false}}}}
 box.oncancel=e=>{if(mode==='waiting')e.preventDefault()}
