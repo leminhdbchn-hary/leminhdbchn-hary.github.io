@@ -426,8 +426,8 @@ if(fly&&u>6.78){
 if(fly){
 let j=u<.15?-1:u>6.63?12:u>5.53?11:Math.round(pass*10)
 if(j!==last){if(j===11&&musicBus)musicBus.gain.setTargetAtTime(music?.19:0,ac.currentTime,.16);tone(523*2**(max(0,j)/12));last=j}
-let label=u<1.3?'Khởi hành…':u<5.12?'Mang ánh sáng đến nhà bạn…':fire<.1?'Nhà số '+(id+1):'Ngọn đèn thứ 63 đã sáng!'
-if($('caption').textContent!==label)$('caption').textContent=label
+let label=u<1.3?'Khởi hành…':u<5.12?'Mang ánh sáng đến nhà bạn…':fire<.1?'Nhà số '+(id+1):'Ngọn đèn của '+(callName(answer.ticket)||'bạn')+' đã sáng!'
+if($('caption').textContent!==label){const e=$('caption');e.style.fontSize='';e.style.whiteSpace='nowrap';e.textContent=label;const w=e.scrollWidth,m=W-28;if(w>m)e.style.fontSize=parseFloat(getComputedStyle(e).fontSize)*m/w*.97+'px'}
 if(u>=7.78)reveal(now)}
 }
 let leftAt=null
@@ -490,15 +490,15 @@ async function carol(){
 function volume(){if(typeof fx!=='undefined'&&fx)fx.gain.value=music?1:0;if(musicBus)musicBus.gain.setTargetAtTime(music?(mode==='result'?.20:.37):0,ac.currentTime,.18)}
 function audio(){try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!musicBus&&music)carol();volume()}catch{}}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sound')&&music&&!musicBus)audio()})
-// Câu chuyện "Ngọn đèn thứ 63": kể xong thì xe cất cánh mang ánh sáng tới nhà người chơi
+// Câu chuyện "Ngọn đèn của bạn": kể xong thì xe cất cánh mang ánh sáng tới nhà người chơi
 const bust=new Image(),porch=new Image(),porchLit=new Image(),STORY=[
  [.5,4.7,()=>['Ở làng Noel có 63 ngọn đèn.\nMỗi ngọn là một người trong gia đình PTSPBL.']],
- [5,7.9,()=>['Đêm nay, còn một ngọn chưa sáng…']],
+ [5,7.9,()=>['Đêm nay, có một ngọn đèn đang chờ…']],
  [8.1,11.1,()=>['Đó là ngọn đèn của',answer.ticket||'bạn']],
  [11.8,14.7,()=>['Ông già Noel mỉm cười:\n“Để ta mang ánh sáng đến!”']],
- [-3.1,-.6,()=>['PTSPBL · Giáng sinh 2026','Ngọn đèn thứ 63']]],STORY_END=15,INTRO=4.2
+ [-3.1,-.6,()=>['PTSPBL · Giáng sinh 2026','Ngọn đèn của bạn']]],STORY_END=15,INTRO=4.2
 let told=-1,skipped=false
-function storyArt(){return Promise.all([[titleArt,'media/ten-phim-35679dc2.webp'],[firArt,'media/cay-thong-4f75c8bc.webp'],[cloudArt,'media/may-d3642050.webp'],[moonArt,'media/trang-607cc0ad.webp'],[porch,'media/hien-off-fba9a71e.webp'],[porchLit,'media/hien-on-05a8de3b.webp']].map(([i,u])=>i.naturalWidth||pic(i,u).catch(()=>{}))).then(()=>{bust.naturalWidth||pic(bust,'media/nen-qua-711bb6e9.webp').catch(()=>{});if(tall.naturalWidth)baked(tall);if(bg.naturalWidth&&W>H)baked(bg)})}
+function storyArt(){return Promise.all([[titleArt,'media/ten-phim-8379edc9.webp'],[firArt,'media/cay-thong-4f75c8bc.webp'],[cloudArt,'media/may-d3642050.webp'],[moonArt,'media/trang-607cc0ad.webp'],[porch,'media/hien-off-816c59b0.webp'],[porchLit,'media/hien-on-9e9ab073.webp']].map(([i,u])=>i.naturalWidth||pic(i,u).catch(()=>{}))).then(()=>{bust.naturalWidth||pic(bust,'media/nen-qua-711bb6e9.webp').catch(()=>{});if(tall.naturalWidth)baked(tall);if(bg.naturalWidth&&W>H)baked(bg)})}
 function flight(a){answer=a;mode='story';skipped=false;last=told=-1;storyArt();box.close();$('app').className='fly';$('caption').textContent='';$('go').disabled=true;const el=$('story');el.hidden=false;el.firstElementChild.textContent='';start=performance.now()}
 function takeoff(){if(mode!=='story')return;$('story').hidden=true;mode='flight';last=-1;start=performance.now();tone(392);tone(523,.2);if(!reduce){whoosh(1.5,.7,.20,380,1500);whoosh(1.9,2.25,.34,420,1900);whoosh(1.7,4.6,.22,1300,320)}}
 $('story').querySelector('button').onclick=()=>{skipped=true;takeoff()}
@@ -583,13 +583,19 @@ function drawLamps(cottages,s,ox,oy,sec,t,id,show){
  }
  c.restore()
 }
-// hiên nhà của người chơi: ngọn đèn bên tấm biển 63, dựng bằng Blender ở hai trạng thái tắt và sáng
+// tên gọi trên tấm biển: hai chữ cuối của họ tên, bỏ chữ đệm Thị/Văn
+function callName(full){const w=(full||'').trim().split(/\s+/);if(!w[0])return '';return (w.length<3||/^(thị|văn)$/i.test(w.at(-2))?w.slice(-1):w.slice(-2)).join(' ')}
+// khắc tên lên biển gỗ, chữ sáng dần theo ngọn đèn
+function carve(x,y,fw,lit){const u=fw/1680,name=callName(answer.ticket)||'Của bạn';c.save();c.globalCompositeOperation='source-over';c.translate(x+941*u,y+239*u);c.rotate(.077);c.textAlign='center';c.textBaseline='middle'
+ let f=54*u;c.font='600 '+f+'px Text,Arial,sans-serif';f=min(f,f*214*u/c.measureText(name).width);c.font='600 '+f+'px Text,Arial,sans-serif'
+ c.globalAlpha=1;c.fillStyle='#1c0b04';c.fillText(name,-f*.03,f*.0);c.fillStyle='#b99655';c.fillText(name,f*.02,f*.05);if(lit>.01){c.globalAlpha=lit;c.fillStyle='#ffe2a0';c.fillText(name,f*.02,f*.05)}c.restore()}
+// hiên nhà của người chơi: ngọn đèn bên tấm biển ghi tên, dựng bằng Blender ở hai trạng thái tắt và sáng
 function drawFront(show,lit,t,portrait){
  if(show<=.005||!porch.naturalWidth)return
  const grow=1+.22*(1-show),fw=max(H*(portrait?1.22:1.72),W*1.15)*grow,fh=fw/3,x=W*(portrait?.235:.27)-.36*fw,y=H*(portrait?.715:.76)-.67*fh+(1-show)*H*.62,iw=porch.naturalWidth,ih=porch.naturalHeight
  const lay=im=>{c.drawImage(im,0,0,iw,ih*.9,x,y,fw,fh*.9);if(y+fh*.9<H)c.drawImage(im,0,ih*.895,iw,ih*.1,x,y+fh*.895,fw,H-y-fh*.895)}
- c.save();c.imageSmoothingQuality='high';lay(porch)
- if(lit>.01&&porchLit.naturalWidth){const beat=.93+.05*sin(t*7)+.03*sin(t*12.7),fx=x+fw*.36,fy=y+fh*.49;c.globalAlpha=lit;lay(porchLit)
+ c.save();c.imageSmoothingQuality='high';lay(porch);if(lit<=.01)carve(x,y,fw,0)
+ if(lit>.01&&porchLit.naturalWidth){const beat=.93+.05*sin(t*7)+.03*sin(t*12.7),fx=x+fw*.36,fy=y+fh*.49;c.globalAlpha=lit;lay(porchLit);carve(x,y,fw,lit)
   c.globalCompositeOperation='lighter';for(const [R,a] of [[fh*.8,.30]]){c.globalAlpha=lit*beat*a;c.drawImage(ember,fx-R,fy-R,2*R,2*R)}
   const N=(i,k)=>Math.abs(sin(i*127.1+k*311.7)*4375.85)%1;for(let i=0;i<14;i++){const q=(N(i,1)+t*(.10+.12*N(i,2)))%1,z=fh*(.006+.012*N(i,4));c.globalAlpha=lit*sin(q*pi)*.8;c.drawImage(ember,fx+(N(i,3)-.5)*fh*(.2+.8*q)-3*z,fy-q*H*.4-3*z,6*z,6*z)}}
  c.restore()}
