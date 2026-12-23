@@ -128,9 +128,9 @@ section{gap:9px;bottom:max(10px,env(safe-area-inset-bottom))}
 .present .acts{display:flex;gap:10px;justify-content:center}.present .acts button{width:min(44vw,210px);margin-left:0;margin-right:0;padding-left:6px;padding-right:6px;font-size:clamp(15px,4.1vw,19px);white-space:nowrap}
 @media(min-aspect-ratio:1/1){.present .acts button{width:min(17vw,210px);font-size:clamp(13px,1.35vw,20px)}}
 @media(max-aspect-ratio:1/1){.present article{background:none}
-.present:after{content:'';position:fixed;left:0;right:0;bottom:0;height:53vw;background:url(media/trang-tri-4e5b8210.webp) center bottom/100% 100% no-repeat;z-index:1;pointer-events:none;animation:fade 1s 2.6s both}}
+.present:after{content:'';position:fixed;left:0;right:0;bottom:0;height:53vw;background:url(media/trang-tri-ca2726c7.webp) center bottom/100% 100% no-repeat;z-index:1;pointer-events:none;animation:fade 1s 2.6s both}}
 @media(max-aspect-ratio:1/1){.present article{margin-top:43dvh}}
-@media(max-aspect-ratio:1/1) and (max-height:819.9px){.present:after{background-image:url(media/trang-tri-nho-91b20288.webp)}.present article{margin-top:39dvh}}
+@media(max-aspect-ratio:1/1) and (max-height:819.9px){.present:after{background-image:url(media/trang-tri-nho-8e2f0bce.webp)}.present article{margin-top:39dvh}}
 @media(max-aspect-ratio:1/1) and (max-height:670px){.present article{margin-top:36.5dvh;padding-top:0}}
 @media(prefers-reduced-motion:reduce){.present:after{animation:none}}
 #card{padding:16px;width:min(420px,94%);text-align:center}#card img{display:block;margin:0 auto;max-width:100%;max-height:64dvh;border-radius:14px;-webkit-touch-callout:default;user-select:auto}
@@ -189,7 +189,7 @@ function twinkle(now){
  }
 }
 const oldpipes=[[129,385],[292,399],[438,414],[584,401],[727,394],[880,392],[1006,395],[1167,396],[1306,389],[1389,411],[1540,404]]
-const parcel=new Image();
+const parcel=new Image();let way={};
 function paint(now){if(mode==='result'){twinkle(now);return}
 let t=now/1000,u=start===null?0:(now-start)/1000,fly=mode==='flight',id=answer?.house??5,mobile=W/H<1.25
 const seconds=u
@@ -202,12 +202,32 @@ const cottages=portrait?
 const [px,py,doorX,doorY]=cottages[id],dir=px<=aw/2?1:-1,pass=clamp(u/4.18),arrive=ease((u-4.10)/1.48),near=ease((u-6.68)/1.1),drop=clamp((u-5.57)/1.17)
 const base=portrait?min(W/978,H/1810):min(W/1660,H/1080)
 const mid=portrait?721:445
-const focusX=mix(px+dir*17,doorX,near),focusY=mix(py+21,doorY-24,near)
-const s=mix(base,max(base,min(W/295,H/415)),arrive)*(1+.39*near)
-const target=doorX
-const originY=portrait?H*.548:H*.53
-let ox=mix((W-aw*s)*.5, max(W-aw*s,min(0,W*.5-focusX*s)),arrive)
-let oy=mix(originY-mid*s,max(H-ah*s,min(0,H*.5-focusY*s)),arrive)
+const target=doorX,originY=portrait?H*.548:H*.53
+function camera(ar,ne){
+ const s=mix(base,max(base,min(W/295,H/415)),ar)*(1+.39*ne)
+ return [s,mix((W-aw*s)*.5,max(W-aw*s,min(0,W*.5-mix(px+dir*17,doorX,ne)*s)),ar),mix(originY-mid*s,max(H-ah*s,min(0,H*.5-mix(py+21,doorY-24,ne)*s)),ar)]
+}
+const rx=portrait?W*.262:W*.33,ry=H*(portrait?.187:.177),centerY=portrait?H*.478:H*.466
+// Cả chuyến bay là một đường liền: lượn quanh làng rồi rời vòng, ôm cua tới mái nhà. Đầu xe luôn quay theo hướng bay.
+const kEnd=(s,ox)=>{const bx=px*s+ox;return min((dir>0?bx:W-bx)/119,(dir>0?W-bx:bx)/148,s*1.09,W/270)}
+const sec=reduce?99:seconds
+let flight,craft
+if(fly){
+ const key=[id,W,H,aw].join()
+ if(way.key!==key)way=plan(key)
+ flight=sec=>{
+  const {S0,D,f0,P}=way
+  if(sec<S0){const f=f0*sec/S0,[wx,wy]=orbit(f);return [wx,wy,f,0]}
+  const t=min(1,(sec-S0)/D);return [...bend(P,t+t*t-t*t*t),ease(t)]
+ }
+  craft=flight(sec)
+}
+let [s,ox,oy]=camera(arrive,near)
+if(fly&&sec<7.66){ // máy quay bám theo xe, không để xe ra khỏi khung hình
+ const soft=d=>d>0?d*d/(d+.05):0,hold=1-ease((sec-7)/.66),sx=(craft[0]*s+ox)/W,sy=(craft[1]*s+oy)/H
+ ox=min(max(ox,0),max(min(ox,W-aw*s),ox+hold*W*(soft(.24-sx)-soft(sx-.76))))
+ oy=min(max(oy,0),max(min(oy,H-ah*s),oy+hold*H*(soft(.3-sy)-soft(sy-.7))))
+}
 c.setTransform(dpr,0,0,dpr,0,0);c.lineCap='round';c.lineJoin='round'
 c.fillStyle='#031326';c.fillRect(0,0,W,H)
 const iw=aw*s,ih=ah*s
@@ -224,45 +244,54 @@ if(ox>1||ox+iw<W){
  for(const [at,color] of [[0,'#021329f2'],[lo,'#041935ed'],[min(.5,lo+.047),'#00112200'],[max(.5,hi-.047),'#00112200'],[hi,'#041935ed'],[1,'#021329f2']])a.addColorStop(at,color)
  c.fillStyle=a;c.fillRect(0,0,W,H)
 }
-const phase=pass*T+.116*sin(2*pass*T)
-const rx=portrait?W*.262:W*.33,ry=H*(portrait?.187:.177),centerY=portrait?H*.478:H*.466
-const orbitX=W*.5+rx*sin(phase),orbitY=centerY-ry*cos(phase)
+let k=portrait?min(W/555,H/1050):min(W/930,H/870)
+let x=W*.5-(portrait?0:base*257)+.025*W*sin(t*.65),y=centerY-ry+sin(t*1.65)*H*.006,r=.034*sin(t*2),trail=1,heading=0
+if(fly){
+ const [wx,wy,f,q]=craft
+ heading=f
+ const fade=ease(sec/.9),size=f=>k*(.95-.19*cos(f)),end=sec<way.S0+way.D?way.ke*s:kEnd(s,ox)
+ r=mix(r,(.21*sin(f+.14)+.055*sin(2*f))*(1-q)+.021*sin(u*4)*q,fade)
+ k=mix(k,mix(size(min(f,way.f0)),end,q),fade)
+ if(sec>=way.S0+way.D){x=px*s+ox+dir*17*k;y=py*s+oy-110*k}
+ else{x=mix(x,wx*s+ox,fade);y=mix(y,wy*s+oy,fade)}
+ y-=2*sin(u*5)*k*q;trail=1-.97*q
+}
+function orbit(f){const [s,ox,oy]=camera(0,0);return [(W*.5+rx*sin(f)-ox)/s,(centerY-ry*cos(f)-oy)/s]}
+function bend(P,a){
+ const b=1-a,at=i=>b**4*P[0][i]+4*b**3*a*P[1][i]+6*b*b*a*a*P[2][i]+4*b*a**3*P[3][i]+a**4*P[4][i],v=i=>b**3*(P[1][i]-P[0][i])+3*b*b*a*(P[2][i]-P[1][i])+3*b*a*a*(P[3][i]-P[2][i])+a**3*(P[4][i]-P[3][i])
+ return [at(0),at(1),Math.atan2(v(1)*rx/ry,v(0))]
+}
+// thử nhiều chỗ rời vòng lượn, chọn đường ôm cua êm nhất và không ra ngoài màn hình
+function plan(key){
+ const S1=7.68,[s1,ox1]=camera(1,0),[s0,,oy0]=camera(0,0),ke=kEnd(s1,ox1)/s1,end=[px+dir*17*ke,py-110*ke]
+ let best={cost:1/0}
+ const D=3.1,S0=S1-D,N=26,U=W/s0,V=H/s0
+ for(let f0=(dir>0?.8:1.4)*pi;f0<(dir>0?1.75:2.45)*pi;f0+=.1*pi)for(const L of[.12,.2,.3])for(const X of[-.1,.05,.2,.35,.5])for(const Y of[-.3,-.18,-.08,0,.1,.22]){
+  const w=f0/S0,p=orbit(f0),P=[p,[p[0]+w*rx*cos(f0)/s0*D/4,p[1]+w*ry*sin(f0)/s0*D/4],[end[0]-dir*X*U,end[1]+Y*V],[end[0]-dir*L*U,end[1]],end]
+  let old=f0,turn=0,sum=0,out=0
+  for(let i=1;i<=N;i++){
+   const t=i/N,[x,y,g]=bend(P,t+t*t-t*t*t),d=Math.abs(Math.atan2(sin(g-old),cos(g-old))),sx=x/aw,sy=(y*s0+oy0)/H
+   old=g;sum+=d;turn=max(turn,d*N/D*(t>.72?1+4*(t-.72):1));out=max(out,.03-sx,sx-.97,.16-sy,sy-.8)
+  }
+  const cost=turn+max(0,out)*14+sum*.25+Math.abs(w-1.2)*.8
+  if(cost<best.cost)best={key,cost,S0,D,f0,P,ke}
+ }
+ return best
+}
 for(let j=0;j<cottages.length;j++){
  let [ax,ay,hx,hy]=cottages[j],dx=ox+hx*s,dy=oy+hy*s
- let a=fly?(1-arrive)*clamp(1-Math.hypot(dx-orbitX,dy-orbitY-H*.082)/(H*.23)):0
+ let a=fly?(1-arrive)*clamp(1-Math.hypot(dx-x,dy-y-H*.082)/(H*.23)):0
  if(j===id)a=max(a,ease((u-6.56)/.38))
  if(n===63)a=max(a,.65)
  if(a>.01)glow(dx,dy,s*85,.82*a)
 }
-let k=portrait?min(W/555,H/1050):min(W/930,H/870)
-let x=W*.5-(portrait?0:base*257)+.025*W*sin(t*.65),y=centerY-ry+sin(t*1.65)*H*.006,r=.034*sin(t*2),trail=1,heading=0
-if(fly){
- if(u<4.18){
-  const fade=ease(u/.68)
-  x=mix(x,orbitX,fade);y=mix(y,orbitY,fade)
-  k*=1-.24*fade+.19*(1-cos(phase))
-  heading=phase
-  r=mix(r,.21*sin(phase+.14)+.055*sin(2*phase),fade)
- }else{
-  const a=clamp((u-4.18)/1.37),q=ease(a)
-  const bx=px*s+ox,by=py*s+oy
-  const clearance=min((dir>0?bx:W-bx)/119,(dir>0?W-bx:bx)/148)
-  k=mix(k*.76,min(clearance,s*1.09,W/270),q)
-  const steer=a+a*a*(1-a)
-  heading=T+(dir===-1?pi*steer:.47*sin(pi*a)**2)
-  let curl=dir===-1?sin(pi*a):sin(T*a)*(1-a)
-  x=mix(W*.5,bx+dir*17*k,q)+W*(dir===-1?.137:.108)*curl*(1-.42*q)
-  y=mix(centerY-ry,by-(110+2*sin(u*5))*k,q)-sin(a*pi)**2*.026*H
-  r=mix(.03,.021*sin(u*4),q)+(dir===-1?.235*sin(pi*steer):.105*sin(T*a));trail=1-.97*q
- }
-}
 const h=cos(heading),z=sin(heading)
 const tailX=x-k*100*h,tailY=y+k*(15-30*z-90*h*r)
-if(fly&&u<4.18){
+if(fly&&trail>.05&&!reduce){
  for(let m=1;m<74;m++){
-  let q=phase-m*.012;if(q<0)break
-  let fx=W*.5+rx*sin(q)-k*100*cos(q),fy=centerY-ry*cos(q)+k*(15-30*sin(q)-90*cos(q)*r)
-  c.globalAlpha=(1-m/74)*ease(u/.68)*.88;dot(fx+sin(m*3)*m*.09,fy+cos(m*5)*m*.09,1.35,gold);if(m%16===0)spark(fx,fy,.50)
+  const sec=seconds-m*.0105;if(sec<0)break
+  const [wx,wy,q]=flight(sec),fx=wx*s+ox-k*100*cos(q),fy=wy*s+oy+k*(15-30*sin(q)-90*cos(q)*r)
+  c.globalAlpha=(1-m/74)*ease(u/.68)*.88*trail;dot(fx+sin(m*3)*m*.09,fy+cos(m*5)*m*.09,1.35,gold);if(m%16===0)spark(fx,fy,.50)
  }
  c.globalAlpha=1
 }
@@ -436,7 +465,7 @@ async function boot(){
  catch{$('go').textContent='Mạng yếu, chạm để thử lại';$('go').disabled=false;$('go').onclick=()=>location.reload();return}
  progress(0);idle();sync();if(live)document.querySelector('.meter').style.display='none';requestAnimationFrame(loop)
  await loadFleet().catch(()=>{})
- pic(new Image(),'media/cua-b60b5342.webp').catch(()=>{});pic(new Image(),innerHeight<820?'media/trang-tri-nho-91b20288.webp':'media/trang-tri-4e5b8210.webp').catch(()=>{});pic(new Image(),'media/nen-qua-711bb6e9.webp').catch(()=>{})
+ pic(new Image(),'media/cua-b60b5342.webp').catch(()=>{});pic(new Image(),innerHeight<820?'media/trang-tri-nho-8e2f0bce.webp':'media/trang-tri-ca2726c7.webp').catch(()=>{});pic(new Image(),'media/nen-qua-711bb6e9.webp').catch(()=>{})
  if(!reduce&&noVideo)loadMoving().catch(()=>{});else if(!reduce)try{const b=await (await fetch('media/phim-ff0a6336.mp4')).blob();if(mode!=='result')film.src=URL.createObjectURL(b)}catch{}
  pic(...other).catch(()=>{})
 }
