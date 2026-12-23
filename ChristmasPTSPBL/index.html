@@ -462,7 +462,7 @@ function audio(){try{ac??=new (window.AudioContext||window.webkitAudioContext)()
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sound')&&music&&!musicBus)audio()})
 // Câu chuyện "Ngọn đèn thứ 63": kể xong thì xe cất cánh mang ánh sáng tới nhà người chơi
 const bust=new Image(),lantern=new Image(),STORY=[
- [.5,4.7,()=>['Ở làng Noel có 63 ngọn đèn.\nMỗi ngọn là một người trong gia đình PTSPBL.']],
+ [.5,4.7,()=>['Ở làng Noel có 63 ngọn đèn.\nMỗi ngọn là một người trong gia đình PTSPBL.']],
  [5,7.9,()=>['Đêm nay, còn một ngọn chưa sáng…']],
  [8.1,11.1,()=>['Đó là ngọn đèn của',answer.ticket||'bạn']],
  [11.9,15.3,()=>['Ông già Noel mỉm cười:\n“Để ta mang ánh sáng đến!”']]],STORY_END=16
@@ -511,7 +511,7 @@ function drawSanta(sec,t){
  g=c.createLinearGradient(0,y,0,y+H*.12);g.addColorStop(0,'#020c1c');g.addColorStop(1,'#020c1c00');if(up){c.fillStyle=g;c.fillRect(0,0,W,y+H*.12)}
  c.globalAlpha=a*(.5-.5*glowing);c.fillStyle='#020a1e';c.fillRect(0,0,W,H);c.globalAlpha=a
  if(lantern.naturalWidth){
-  const w=up?max(W*1.5,H*.62):H*.9,h=w*lantern.naturalHeight/lantern.naturalWidth,cx=up?W*.5:W*.68,ly=H*(up?.90:.93)-h,beat=.9+.07*sin(t*7)+.05*sin(t*12.7),fx=cx,fy=ly+h*.60
+  const w=up?min(max(W*1.5,H*.62),(H*.9-y-bh*.43)/.925*lantern.naturalWidth/lantern.naturalHeight):H*.9,h=w*lantern.naturalHeight/lantern.naturalWidth,cx=up?W*.5:W*.68,ly=H*(up?.90:.93)-h,beat=.9+.07*sin(t*7)+.05*sin(t*12.7),fx=cx,fy=ly+h*.60
   c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a*glowing*beat*.8;let R=w*.62;g=c.createRadialGradient(fx,fy,0,fx,fy,R);g.addColorStop(0,'#ffb95499');g.addColorStop(.35,'#ff96303d');g.addColorStop(1,'#ff962e00');c.fillStyle=g;c.fillRect(fx-R,fy-R,2*R,2*R);c.restore()
   if(!up){c.fillStyle='#14233f';c.fillRect(0,H*.93-2,W,H)}
   c.drawImage(lantern,cx-w/2,ly,w,h);if(w<W){c.drawImage(lantern,0,lantern.naturalHeight*.7,40,lantern.naturalHeight*.3,0,ly+h*.7,cx-w/2+1,h*.3);c.drawImage(lantern,lantern.naturalWidth-40,lantern.naturalHeight*.7,40,lantern.naturalHeight*.3,cx+w/2-1,ly+h*.7,W-cx-w/2+1,h*.3)}
