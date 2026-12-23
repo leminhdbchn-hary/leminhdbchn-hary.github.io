@@ -138,7 +138,7 @@ section{gap:9px;bottom:max(10px,env(safe-area-inset-bottom))}
 @media(max-aspect-ratio:1/1) and (max-height:670px){.present article{margin-top:36.5dvh;padding-top:0}}
 @media(prefers-reduced-motion:reduce){.present:after{animation:none}}
 #card{padding:16px;width:min(420px,94%);text-align:center}#card img{display:block;margin:0 auto;max-width:100%;max-height:64dvh;border-radius:14px;-webkit-touch-callout:default;user-select:auto}
-#card p{margin:10px 0;font-size:14px}#card .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#card button,#card a{font:inherit;font-size:16px;min-height:44px;margin:0;width:auto;padding:10px 18px;border-radius:40px;border:1px solid #ffe7ad80;background:#041f33;color:#fff8e7;text-decoration:none;box-sizing:border-box}#card .main{background:#a5182a;border-color:#ffdf85}
+#card p{margin:10px 0;font-size:14px}#card .row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#card button,#card a{font:inherit;font-size:16px;min-height:44px;margin:0;width:auto;padding:10px 18px;border-radius:40px;border:1px solid #ffe7ad80;background:#041f33;color:#fff8e7;text-decoration:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;line-height:1.2}#card [hidden]{display:none}#card .main{background:#a5182a;border-color:#ffdf85}
 dialog #ticket{letter-spacing:.01em;text-transform:none;font-size:17px;padding-left:12px;padding-right:12px}
 </style><main id="app">
 <canvas id="stage"></canvas><div class="shade"></div>
@@ -449,25 +449,34 @@ box.oncancel=e=>{if(mode==='waiting')e.preventDefault()}
 box.addEventListener('click',e=>{if(mode==='waiting')e.stopImmediatePropagation()},true)
 let cardURL
 async function drawCard(){
- const w=1080,h=1350,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=w;cv.height=h
+ const w=1080,h=1540,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=w;cv.height=h
  const prize=gifts[answer.house][0],who=answer.ticket||'Tên của bạn',wish=document.getElementById('wish').textContent
- const santa=new Image(),holly=new Image(),hu=/url\(["']?([^"')]+)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--holly'))
- await Promise.all([pic(santa,'media/nen-qua-711bb6e9.webp'),hu?pic(holly,hu[1]).catch(()=>{}):0,document.fonts.load('150px great-vibes',prize),document.fonts.load('150px Fest',prize),document.fonts.load('40px Text',who+wish)])
+ const santa=new Image(),holly=new Image(),scene=new Image(),hu=/url\(["']?([^"')]+)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--holly'))
+ await Promise.all([pic(santa,'media/nen-qua-711bb6e9.webp'),pic(scene,'media/trang-tri-ca2726c7.webp').catch(()=>{}),hu?pic(holly,hu[1]).catch(()=>{}):0,document.fonts.load('150px great-vibes',prize),document.fonts.load('150px Fest',prize),document.fonts.load('40px Text',who+wish)])
  g.fillStyle='#031728';g.fillRect(0,0,w,h)
  const ih=800,sw=santa.naturalHeight*w/ih,sx=(santa.naturalWidth-sw)*.29;g.drawImage(santa,sx,0,sw,santa.naturalHeight,0,0,w,ih)
  let f=g.createLinearGradient(0,430,0,ih);f.addColorStop(0,'#03172800');f.addColorStop(.75,'#031728e8');f.addColorStop(1,'#031728');g.fillStyle=f;g.fillRect(0,430,w,ih-429)
+ // làng tuyết ở chân thiệp, rồi đốm sáng vàng và tuyết rơi phủ kín phần nền tối
+ f=g.createLinearGradient(0,ih-60,0,h);f.addColorStop(0,'#0d3a6000');f.addColorStop(.5,'#0d3a6088');f.addColorStop(1,'#0d3a60');g.fillStyle=f;g.fillRect(0,ih-60,w,h-ih+60)
+ if(scene.naturalWidth){const sh=w*scene.naturalHeight/scene.naturalWidth;g.drawImage(scene,0,h-sh,w,sh)}
+ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647
+ for(let i=0;i<26;i++){const x=(i%2?w-rnd()*230:rnd()*230),y=700+rnd()*430,a=7+rnd()*24,b=g.createRadialGradient(x,y,0,x,y,a);b.addColorStop(0,'rgba(255,196,96,'+(.12+rnd()*.3)+')');b.addColorStop(.6,'rgba(255,170,70,.09)');b.addColorStop(1,'rgba(255,170,70,0)');g.fillStyle=b;g.fillRect(x-a,y-a,2*a,2*a)}
+ for(let i=0;i<150;i++){const a=1+rnd()*rnd()*5;const x=rnd()*w,y=rnd()*(h-110),v=.25+rnd()*.55;if(y>680&&y<1275&&x>70&&x<w-70)continue;g.globalAlpha=v;g.fillStyle='#fff';g.beginPath();g.arc(x,y,a,0,7);g.fill()}
+ g.globalAlpha=1;g.strokeStyle='#ffdc8c';g.lineWidth=3;g.beginPath();if(g.roundRect)g.roundRect(22,22,w-44,h-44,34);else g.rect(22,22,w-44,h-44);g.stroke()
  g.textAlign='center';g.textBaseline='alphabetic'
  const fit=(t,font,size,max)=>{do{g.font=font.replace('#',size);size-=2}while(g.measureText(t).width>max&&size>20);return size+2}
  g.shadowColor='#00101e';g.shadowBlur=14
- g.fillStyle='#fff8e7';g.font='500 36px Text,Arial,sans-serif';g.fillText('Món quà Giáng sinh dành cho',w/2,742)
- g.fillStyle='#ffe2a0';fit(who,'600 #px Text,Arial,sans-serif',62,w-140);g.fillText(who,w/2,822)
- const ps=fit(prize,'#px great-vibes,Fest,serif',170,w-420),pw=g.measureText(prize).width,py=990
+ g.fillStyle='#fff8e7';g.font='500 36px Text,Arial,sans-serif';g.fillText('Món quà Giáng sinh dành cho',w/2,728)
+ g.fillStyle='#ffe2a0';fit(who,'600 #px Text,Arial,sans-serif',62,w-140);g.fillText(who,w/2,806)
+ const ps=fit(prize,'#px great-vibes,Fest,serif',170,w-420),pw=g.measureText(prize).width,py=962
  f=g.createLinearGradient(0,py-ps*.8,0,py+ps*.25);[[0,'#ffdc86'],[.35,'#fffce2'],[.58,'#ffe3a0'],[.75,'#ffc25a'],[1,'#fff8d4']].forEach(([a,b])=>f.addColorStop(a,b))
  g.fillStyle=f;g.fillText(prize,w/2,py);g.shadowBlur=0
  if(holly.naturalWidth){const a=150,b=a*holly.naturalHeight/holly.naturalWidth;for(const d of[-1,1]){g.save();g.translate(w/2+d*(pw/2+95),py-52);g.scale(-d,1);g.rotate(-.25);g.drawImage(holly,-a/2,-b/2,a,b);g.restore()}}
- g.fillStyle='#fff8e7';let size=36,lines;do{g.font='400 '+size+'px Text,Arial,sans-serif';lines=[''];for(const x of wish.split(' ')){const t=(lines.at(-1)+' '+x).trim();if(g.measureText(t).width>w-190)lines.push(x);else lines[lines.length-1]=t}size-=2}while(lines.length>4&&size>24)
- const lh=(size+2)*1.5;lines.forEach((t,i)=>g.fillText(t,w/2,1092+(4-lines.length)*lh*.35+i*lh))
- g.fillStyle='#ffe6a8';g.font='600 28px Text,Arial,sans-serif';g.fillText('✦  PTSPBL · Giáng sinh 2026  ✦',w/2,h-46)
+ g.fillStyle='#fff8e7';let size=36,lines;const wrap=m=>{const o=[''];for(const x of wish.split(' ')){const t=(o[o.length-1]+' '+x).trim();if(o[o.length-1]&&g.measureText(t).width>m)o.push(x);else o[o.length-1]=t}return o}
+ do{g.font='400 '+size+'px Text,Arial,sans-serif';lines=wrap(w-190);size-=2}while(lines.length>3&&size>24)
+ for(let m=w-200;m>300;m-=10){const o=wrap(m);if(o.length>lines.length)break;lines=o}
+ const lh=(size+2)*1.5;g.shadowColor='#00101e';g.shadowBlur=10;lines.forEach((t,i)=>g.fillText(t,w/2,1078+(3-min(3,lines.length))*lh*.4+i*lh))
+ g.shadowBlur=0;g.fillStyle='#ffe6a8';g.font='600 28px Text,Arial,sans-serif';g.fillText('✦  PTSPBL · Giáng sinh 2026  ✦',w/2,1078+3*(size+2)*1.5+18)
  return new Promise((ok,no)=>cv.toBlob(b=>b?ok(b):no(Error()),'image/jpeg',.92))
 }
 async function openCard(){
