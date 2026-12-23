@@ -10,6 +10,7 @@ nav,.group,.meter{display:flex;align-items:center;gap:10px}nav{position:absolute
 .fly #caption:not(:empty){bottom:calc(7dvh + 16px);z-index:2}
 #story{position:absolute;inset:0;z-index:2;pointer-events:none}
 #story:before{content:'';position:absolute;left:0;right:0;bottom:7dvh;height:31dvh;background:linear-gradient(#01081600,#01081699 60%,#010816d0)}
+#story.title:before{opacity:0}#story.title p{bottom:auto;top:27%;font:500 clamp(13px,1.9dvh,22px)/1.5 Text,Arial,sans-serif;letter-spacing:.2em;color:#ffe9bd}#story.art p{top:20%}#story.art p b{opacity:0}#story.title p b{font:400 clamp(50px,min(14.5vw,11dvh),132px)/1.35 great-vibes,Fest,serif;letter-spacing:0;color:#ffe3a0;text-shadow:0 0 34px #ffb04680,0 3px 10px #000a1c;white-space:nowrap}
 #story:before,#story button{transition:opacity .5s}#story.quiet:before,#story.quiet button{opacity:0}
 #story p{position:absolute;left:50%;bottom:calc(7dvh + clamp(18px,5dvh,54px));transform:translateX(-50%);width:min(92%,860px);margin:0;text-align:center;text-wrap:balance;font:clamp(21px,3.1dvh,34px)/1.5 Fest,serif;color:#fff4d8;text-shadow:0 2px 10px #000c1e,0 0 24px #000c1e;transition:opacity .45s}
 #story p span{opacity:0;animation:say .7s forwards}
@@ -227,8 +228,8 @@ function drawLantern(t){
 }
 function paint(now){if(mode==='result'){twinkle(now);return}
 let t=now/1000,u=start===null?0:max(0,(now-start)/1000),fly=mode==='flight',story=mode==='story',id=answer?.house??5,mobile=W/H<1.25
-const seconds=u
-if(story){if(seconds>=STORY_END){takeoff();return paint(now)}tell(seconds);u=0}
+let seconds=u
+if(story){seconds-=INTRO;if(seconds>=STORY_END){takeoff();return paint(now)}tell(seconds);u=0}
 u=seconds<5.50?seconds*4.18/5.50:seconds<7.65?4.18+(seconds-5.50)*1.37/2.15:seconds-2.10
 if(reduce&&fly)u=8
 const portrait=W<=H,art=(portrait?tall:bg).naturalWidth?(portrait?tall:bg):portrait?bg:tall,aw=art.naturalWidth,ah=art.naturalHeight
@@ -261,8 +262,9 @@ if(fly){
  craft=flight(sec)
 }
 let [s,ox,oy]=camera(arrive,near),zoom=1
+let crane=0
 if(story){const p=seconds>11.95?0:reduce?+(seconds>5):ease((seconds-4.7)/3.1);[s,ox,oy]=camera(p*(.9+.1*ease((seconds-7.8)/3.4)),p*(.5+.35*ease((seconds-7.8)/3.4)))
- if(p<1&&!reduce&&seconds<11.95){const g=1+.07*ease(seconds/5)*(1-p);ox=W/2-(W/2-ox)*g;oy=H*.5-(H*.5-oy)*g-H*(portrait?.075:.03)*ease(seconds/3)*(1-p);s*=g}}
+ if(p<1&&!reduce&&seconds<11.95){const g=1+.07*ease(seconds/5)*(1-p);ox=W/2-(W/2-ox)*g;oy=H*.5-(H*.5-oy)*g-H*(portrait?.075:.03)*ease(seconds/3)*(1-p);s*=g;crane=1-ease((seconds+2.7)/3.9);oy+=(portrait?H*.67+40*s-oy:H*.42)*crane;ox+=W*.012*sin(t*.5)*(1-p)}}
 if(fly&&!reduce&&sec<4.5){
  const bell=(a,b)=>sin(pi*clamp((sec-a)/(b-a)))**2,push=.13*bell(.1,2.1)+.24*bell(2.15,4.5)
  const sx=craft.x*s+ox,sy=craft.y*s+oy;zoom=1+push;s*=zoom
@@ -292,6 +294,9 @@ if(ox>1||ox+iw<W){
 }
 if(story)drawNight(cottages,s,ox,oy,seconds>11.95?0:.86*(1-.5*ease((seconds-3)/2)),j=>ease((seconds-.7-j*.2)/.7),id,.96*ease(seconds/.6))
 else if(fly&&u<7)drawNight(cottages,s,ox,oy,0,()=>1,id,.96*(1-ease((u-6.5)/.4)))
+if(story&&crane>0)stars(crane*1.4,t,oy)
+if(fly||story&&seconds<11.95||story&&seconds>13)heaven(s,ox,oy,portrait,t)
+if(story)descend(crane,t)
 if(story&&seconds<11.95)drawLamps(cottages,s,ox,oy,seconds,t,id)
 let k=k0,x=homeX+.025*W*sin(t*.65),y=homeY+sin(t*1.65)*H*.006,r=.034*sin(t*2),trail=1,face=1,bow=0
 if(fly){
@@ -309,9 +314,10 @@ function plan(key){
  const [s1,ox1]=camera(1,0),[s0,ox0,oy0]=camera(0,0),ke=kEnd(s1,ox1)/s1,ex=px+dir*17*ke,ey=py-110*ke
  const w=(X,Y)=>[(X-ox0)/s0,(Y-oy0)/s0],m=176*k0,side=dir>0?-m:W+m,far=Math.abs(ex*s0+ox0-side)
  const sy=max(H*(portrait?.25:.2),ey*s0+oy0-H*.15)
+ const moon=portrait?[600,-40]:[1370,66] // lượt đầu bay cắt ngang mặt trăng
  return {key,ke,legs:[
-  {a:0,b:2.05,face:1,k:[1,1.12],go:t=>t*t*(2-t),P:[w(homeX,homeY),w(homeX+W*.2,homeY+H*(portrait?.015:.05)),w(W*.82,homeY+H*(portrait?.075:.12)),w(W+m,homeY-H*.05)]},
-  {a:2.2,b:4.5,face:-1,k:[1.25,1.45],go:t=>t,P:[w(W+m,centerY-H*.1),w(W*.68,centerY+H*.1),w(W*.32,centerY+H*.1),w(-m,centerY-H*.13)]},
+  {a:0,b:2.05,face:1,k:[1,1.12],go:t=>t*t*(2-t),P:[w(homeX,homeY),w(homeX+W*.06,homeY+H*.03),moon,[moon[0]+(W*.5+m)/s0,moon[1]-H*.02/s0]]},
+  {a:2.2,b:4.5,face:-1,k:[1.45,1.95],go:t=>t,P:[w(W+m*1.12,centerY-H*.1),w(W*.68,centerY+H*.1),w(W*.32,centerY+H*.1),w(-m*1.4,centerY-H*.13)]},
   {a:4.55,b:7.68,face:dir,land:1,k:[1.05,1.05],go:t=>1-(1-t)**2.7,P:[w(side,sy),w(side+dir*far*.62,sy+H*.02),[ex-dir*far*.3/s0,ey+H*.012/s0],[ex,ey]]}]}
 }
 for(let j=0;j<cottages.length;j++){
@@ -353,7 +359,11 @@ pose(x,y,k,r)
 c.scale(face,1);drawTeam(t,bow,fly?1-.75*(craft.q):.45);if(fly||story)drawLantern(t)
 c.restore()
 }
-if(story)drawSanta(seconds,t)
+if(story){
+ const p=ease((seconds-4.7)/3.1),soft=ease((seconds-8.2)/1.1)*(seconds<12.6?1:0)
+ if(seconds<11.95){mist(1-p*.35,t,oy+ah*s*(portrait?.36:.42));if(!reduce)firs(p*1.1+.12*ease((seconds+2.5)/6)-crane*.1,1-ease((p-.5)/.4));defocus(.6*soft);bokeh(soft*.9,t)}
+ drawSanta(seconds,t);if(seconds<0&&!reduce)drawTitle(seconds)
+}
 if(fly&&u>5.38&&u<7.42){
  const cx=px*s+ox,cy=py*s+oy+2*s,q=drop
  pose(cx,cy,s)
@@ -374,6 +384,14 @@ if(fly&&u>5.38&&u<7.42){
  if(q>.83){let a=clamp((u-6.55)/.75);c.globalAlpha=sin(pi*a);for(let i=0;i<31;i++){spark(sin(i*3.4)*34*a,-a*(17+i)+32*a*a,.34)}glow(0,-1,55,1)}
  c.restore()
 }
+if(fly&&!reduce){
+ mist(.8*(1-arrive),t,oy+ah*s*(portrait?.36:.42))
+ for(const [a,d,z] of [[2.45,.95,1.5],[3.35,.8,1.9]]){const q=(sec-a)/d;if(q>0&&q<1){const k=min(max(W*.75,H*.44),H*.62)*z,X=mix(-k*.6,W+k*.6,q);c.globalAlpha=.93;for(let i=0;i<3;i++){c.globalAlpha=[.94,.4,.2][i];nearFir(X-i*k*.06,k)}c.globalAlpha=1}}
+ if(trail>.05&&rich)flare(x-15*k*face,y+8*k,.34*trail*ease(u/.8),.32)
+ const hit=clamp((u-6.52)/.12)*(1-ease((u-6.7)/1))
+ if(hit>0){const X=doorX*s+ox,Y=(doorY-18)*s+oy;c.save();c.globalCompositeOperation='lighter';const q=clamp((u-6.52)/.9),R=s*(60+420*(1-(1-q)**2));c.globalAlpha=(1-q)*.5;c.translate(X,Y+30*s);c.scale(1,.36);c.lineWidth=s*22*(1-q)+1;c.strokeStyle='#ffcf7a';c.beginPath();c.arc(0,0,R,0,T);c.stroke();c.restore();flare(X,Y,hit)}
+}
+if(fly)bloom(.34);else if(story)bloom(.30+.03*ease((seconds-12.6)/1))
 if(fly||story){
  const cine=story?ease(seconds/.8):1,v=c.createRadialGradient(W*.5,H*.5,min(W,H)*.36,W*.5,H*.5,Math.hypot(W,H)*.56);v.addColorStop(0,'rgba(1,6,20,0)');v.addColorStop(1,'rgba(1,6,20,'+.5*cine+')');c.fillStyle=v;c.fillRect(0,0,W,H)
  if(!reduce){const R=min(W,H),px=ox*.55,py=oy*.35
@@ -405,7 +423,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){leftAt=performance.now();if(ac)ac.suspend();if(mode==='result'&&!noVideo)film.pause()}
  else{if(leftAt!==null&&(mode==='flight'||mode==='story'))start+=performance.now()-leftAt;leftAt=null;if(ac&&music)ac.resume().catch(()=>{});if(mode==='result'&&!reduce&&!noVideo&&film.isConnected)film.play().catch(()=>film.remove())}
 })
-function loop(now){const fps=reduce?8:mode==='flight'||mode==='story'?60:30;if(!document.hidden&&now-previous>=1000/fps-1){previous=now;try{paint(now)}catch(e){console.error(e)}}requestAnimationFrame(loop)}
+function loop(now){const fps=reduce?8:mode==='flight'||mode==='story'?60:30;if(!document.hidden&&now-previous>=1000/fps-1){if(rich&&(mode==='story'||mode==='flight')){slow=max(0,slow+(now-previous>36?1:-.5));if(slow>24)rich=false}previous=now;try{paint(now)}catch(e){console.error(e)}}requestAnimationFrame(loop)}
 function tone(f,t=0){if(!music||!ac)return;let a=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;a.frequency.value=f;g.gain.setValueAtTime(.046,s);g.gain.exponentialRampToValueAtTime(.0001,s+.75);a.connect(g).connect(ac.destination);a.start(s);a.stop(s+.75)}
 function progress(v){n=v;$('fill').style.width=n/63*100+'%';$('count').textContent=n+' / 63 đèn';$('chapter').textContent=n===63?'Làng đã sáng đèn':['Đón tuyết đầu mùa','Gửi trao hơi ấm','Đêm hội ánh sáng'][Math.floor(n/21)]}
 function show(html){box.innerHTML=html;if(!box.open)box.showModal()}
@@ -457,7 +475,7 @@ async function carol(){
  node.connect(musicBus);node.start();volume()
  }catch{musicBus=null}
 }
-function volume(){if(musicBus)musicBus.gain.setTargetAtTime(music?(mode==='result'?.20:.37):0,ac.currentTime,.18)}
+function volume(){if(typeof fx!=='undefined'&&fx)fx.gain.value=music?1:0;if(musicBus)musicBus.gain.setTargetAtTime(music?(mode==='result'?.20:.37):0,ac.currentTime,.18)}
 function audio(){try{ac??=new (window.AudioContext||window.webkitAudioContext)();ac.resume();if(!musicBus&&music)carol();volume()}catch{}}
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#sound')&&music&&!musicBus)audio()})
 // Câu chuyện "Ngọn đèn thứ 63": kể xong thì xe cất cánh mang ánh sáng tới nhà người chơi
@@ -465,20 +483,64 @@ const bust=new Image(),lantern=new Image(),STORY=[
  [.5,4.7,()=>['Ở làng Noel có 63 ngọn đèn.\nMỗi ngọn là một người trong gia đình PTSPBL.']],
  [5,7.9,()=>['Đêm nay, còn một ngọn chưa sáng…']],
  [8.1,11.1,()=>['Đó là ngọn đèn của',answer.ticket||'bạn']],
- [11.9,15.3,()=>['Ông già Noel mỉm cười:\n“Để ta mang ánh sáng đến!”']]],STORY_END=16
+ [11.9,15.3,()=>['Ông già Noel mỉm cười:\n“Để ta mang ánh sáng đến!”']],
+ [-3.2,-.2,()=>['PTSPBL · Giáng sinh 2026','Ngọn đèn thứ 63']]],STORY_END=16,INTRO=3.6
 let told=-1
-function storyArt(){return Promise.all([bust.naturalWidth||pic(bust,'media/nen-qua-711bb6e9.webp'),lantern.naturalWidth||pic(lantern,'media/ngon-den-6d801451.webp')]).catch(()=>{})}
+function storyArt(){return Promise.all([bust.naturalWidth||pic(bust,'media/nen-qua-711bb6e9.webp'),lantern.naturalWidth||pic(lantern,'media/ngon-den-6d801451.webp'),...[[titleArt,'media/ten-phim-35679dc2.webp'],[firArt,'media/cay-thong-4f75c8bc.webp'],[cloudArt,'media/may-d3642050.webp'],[moonArt,'media/trang-607cc0ad.webp']].map(([i,u])=>i.naturalWidth||pic(i,u).catch(()=>{}))]).catch(()=>{})}
 function flight(a){answer=a;mode='story';last=told=-1;storyArt();box.close();$('app').className='fly';$('caption').textContent='';$('go').disabled=true;const el=$('story');el.hidden=false;el.firstElementChild.textContent='';start=performance.now()}
-function takeoff(){if(mode!=='story')return;$('story').hidden=true;mode='flight';last=-1;start=performance.now();tone(392);tone(523,.2)}
+function takeoff(){if(mode!=='story')return;$('story').hidden=true;mode='flight';last=-1;start=performance.now();tone(392);tone(523,.2);if(!reduce){whoosh(1.5,.7,.20,380,1500);whoosh(1.9,2.25,.34,420,1900);whoosh(1.7,4.6,.22,1300,320)}}
 $('story').querySelector('button').onclick=takeoff
+// tiếng gió, tiếng vút và tiếng trầm: tạo bằng mã, không phải tải tệp âm thanh
+let fx,noise
+function fxBus(){if(!fx){fx=ac.createGain();fx.connect(ac.destination);const n=ac.sampleRate*2;noise=ac.createBuffer(1,n,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1}fx.gain.value=music?1:0;return fx}
+function whoosh(len,wait,vol,from,to){if(!ac||!music)return;try{const out=fxBus(),a=ac.currentTime+wait,n=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();n.buffer=noise;n.loop=true;f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(from,a);f.frequency.exponentialRampToValueAtTime(to,a+len*.5);f.frequency.exponentialRampToValueAtTime(from,a+len)
+ g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(vol,a+len*.48);g.gain.exponentialRampToValueAtTime(.0001,a+len);n.connect(f).connect(g).connect(out);n.start(a);n.stop(a+len+.05)}catch{}}
+function boom(){if(!ac||!music)return;try{const out=fxBus(),a=ac.currentTime+.05;for(const [f,v] of [[98,.30],[147,.12],[196,.07]]){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(f,a);o.frequency.exponentialRampToValueAtTime(f*.62,a+2.2);g.gain.setValueAtTime(.0001,a);g.gain.exponentialRampToValueAtTime(v,a+.05);g.gain.exponentialRampToValueAtTime(.0001,a+2.3);o.connect(g).connect(out);o.start(a);o.stop(a+2.4)}}catch{}}
+
+// ===== chất phim: toả sáng, xoá phông, vệt sáng ống kính, sương, cành thông tiền cảnh
+let rich=!reduce,slow=0
+const small=document.createElement('canvas'),tiny=document.createElement('canvas'),disc=document.createElement('canvas'),fir=document.createElement('canvas')
+disc.width=disc.height=96;{const f=disc.getContext('2d'),g=f.createRadialGradient(48,48,0,48,48,47);g.addColorStop(0,'#ffcf7a66');g.addColorStop(.8,'#ffcf7a7a');g.addColorStop(.91,'#ffe3a8b8');g.addColorStop(1,'#ffcf7a00');f.fillStyle=g;f.fillRect(0,0,96,96)}
+fir.width=70;fir.height=130;{const f=fir.getContext('2d');for(let k=0;k<9;k++){const y=6+k*12.5,w=5+k*3.3;f.fillStyle='#030a1a';f.beginPath();f.moveTo(35,y-9);for(let q=0;q<=6;q++)f.lineTo(35+w*(q/3-1)*-1,y+13+(q%2?-4:1.5)-Math.abs(q-3)*.9);f.fill();f.strokeStyle='#8fa9d655';f.lineWidth=1.5;f.beginPath();f.moveTo(35-w*.85,y+8);f.quadraticCurveTo(35-w*.3,y+2,35,y-7);f.stroke()}}
+function shrink(cv,src,div){const w=max(2,Math.round(W/div)),h=max(2,Math.round(H/div));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}const d=cv.getContext('2d');d.globalCompositeOperation='copy';d.imageSmoothingQuality='high';d.drawImage(src,0,0,w,h);return d}
+function bloom(a){if(!rich||a<=.01)return;shrink(small,stage,4);const d=shrink(tiny,small,11);d.globalCompositeOperation='multiply';d.fillStyle='#ffe2b4';d.fillRect(0,0,tiny.width,tiny.height);d.drawImage(tiny,0,0);d.globalCompositeOperation='source-over'
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=a;c.imageSmoothingQuality='high';c.drawImage(tiny,0,0,W,H);c.restore()}
+function defocus(a){if(!rich||a<=.01)return;shrink(small,stage,4);shrink(tiny,small,15);shrink(small,tiny,5);c.save();c.globalAlpha=min(1,a);c.imageSmoothingQuality='high';c.drawImage(small,0,0,W,H);c.restore()}
+function bokeh(a,t){if(a<=.01||!rich)return;const R=min(W,H);c.save();c.globalCompositeOperation='lighter';for(let i=0;i<17;i++){const z=R*(.035+.06*(i*.7548%1)),X=((i*.618+t*.006*(1+i%3))%1.1-.05)*W,Y=(.1+.55*(i*.3819%1))*H+sin(t*.5+i)*R*.012;c.globalAlpha=a*(.20+.16*sin(t*1.3+i*2));c.drawImage(disc,X-z,Y-z,2*z,2*z)}c.restore()}
+function flare(x,y,a,z=1){if(a<=.01)return;const L=max(W*.8,H*.5)*z;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=min(1,a);for(const [w,h] of [[L,H*.008*z],[L*.5,H*.022*z]])c.drawImage(ember,x-w,y-h,2*w,2*h);const e=min(W,H)*.3*z;c.drawImage(ember,x-e,y-e,2*e,2*e)
+ for(const [m,q,o] of [[.45,.035,.16],[.8,.06,.10],[1.35,.045,.13]]){const X=x+(W*.5-x)*2*m,Y=y+(H*.42-y)*2*m,R=min(W,H)*q*z;c.globalAlpha=min(1,a)*o;c.drawImage(disc,X-R,Y-R,2*R,2*R)}c.restore()}
+const titleArt=new Image(),firArt=new Image(),cloudArt=new Image(),moonArt=new Image(),shine=document.createElement('canvas'),blurFir=document.createElement('canvas');let titled=false
+const cloudAt=(x,y,w,a)=>{if(a<=.01)return;c.globalAlpha=min(1,a);cloudArt.naturalWidth?c.drawImage(cloudArt,x-w*.5,y-w*.155,w,w*.311):c.drawImage(flake,x-w*.5,y-w*.08,w,w*.16)}
+function mist(a,t,y){if(a<=.01||!rich)return;c.save();for(let i=0;i<7;i++){const w=max(W*(.55+.3*(i%3)),H*.5),X=((i*.37+t*.012*(1+i%2*.7))%1.7-.35)*W,Y=y+H*(.05*(i%3)-.04);cloudAt(X,Y,w,a*(cloudArt.naturalWidth?.17+.05*(i%2):.10+.04*(i%2)))}c.restore()}
+// trăng và mây dựng bằng Blender, đứng yên trên bầu trời của ngôi làng
+function heaven(s,ox,oy,portrait,t,crane){
+ const X=ox+s*(portrait?600:1370),Y=oy+s*(portrait?-40:66),R=s*(portrait?104:70)
+ if(Y<-3*R)return
+ c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.62;const g=c.createRadialGradient(X,Y,R*.8,X,Y,R*4.2);g.addColorStop(0,'#c9d6ff66');g.addColorStop(.3,'#8fa8e82e');g.addColorStop(1,'#6d8fe000');c.fillStyle=g;c.fillRect(X-R*4.2,Y-R*4.2,R*8.4,R*8.4);c.globalCompositeOperation='source-over';c.globalAlpha=1
+ if(moonArt.naturalWidth)c.drawImage(moonArt,X-R*1.07,Y-R*1.07,R*2.14,R*2.14)
+ for(const [x,y,w,a,v] of portrait?[[.56,40,520,.42,5],[.16,-70,640,.34,3],[1.02,-150,600,.30,4]]:[[.86,95,420,.42,7],[.24,40,640,.30,5],[.55,-30,560,.24,4]])cloudAt(ox+s*(((portrait?978:1660)*x)+t*v),oy+s*y,s*w,a)
+ c.restore()}
+// máy quay hạ qua các tầng mây
+function descend(crane,t){if(crane<=.01||!rich)return;c.save();for(let i=0;i<6;i++){const d=1.25+.35*(i%3),w=max(W*1.25,H*.7)*(.7+.25*(i%3));cloudAt(W*((i*.618+.12)%1)+t*W*.008*(i%2?1:-1),H*(.62+.24*i)+H*(crane-1)*d*1.35,w,(.30+.16*(i%3))*ease(crane/.3))}c.restore()}
+function firs(push,a){if(a<=.01)return;const R=max(W*.62,H*.42),ok=firArt.naturalWidth;c.save();c.globalAlpha=a;for(const [d,x,y,z] of [[-1,.10,1.06,.62],[1,.92,1.08,.58],[-1,-.04,1.04,.98],[1,1.05,1.03,1.08]]){const k=z*R*(1+push*1.5),X=W*x+d*push*W*.75,Y=H*y+k*.1+push*H*.22;ok?c.drawImage(firArt,X-k*.5,Y-k*1.42,k,k*1.42):c.drawImage(fir,X-k*.5,Y-k*1.7,k,k*1.86)}c.restore()}
+// cành thông sát ống kính nên nhoè và tối
+function nearFir(X,k){let im=fir,h=1.86;if(firArt.naturalWidth){if(!blurFir.width||blurFir.width!==84){blurFir.width=84;blurFir.height=119;const d=blurFir.getContext('2d');d.imageSmoothingQuality='high';d.drawImage(firArt,0,0,84,119);d.globalCompositeOperation='source-atop';d.fillStyle='#040d2299';d.fillRect(0,0,84,119)}im=blurFir;h=1.42}c.imageSmoothingQuality='high';c.drawImage(im,X-k*.5,H*1.2-k*h*.62,k,k*h)}
+// tên phim chữ vàng 3D, có vệt sáng lướt qua
+function drawTitle(sec){if(!titled)return;const a=ease((sec+3.15)/.9)*(1-ease((sec+.75)/.6));if(a<=.01)return
+ const w=min(W*.88,H*.72)*(.96+.07*clamp((sec+3.2)/3)),q=titleArt.naturalHeight/titleArt.naturalWidth,h=w*q,x=W*.5-w*.5,y=H*(W<=H?.40:.47)-h*.5
+ const iw=shine.width=titleArt.naturalWidth,ih=shine.height=titleArt.naturalHeight,d=shine.getContext('2d');d.drawImage(titleArt,0,0);d.globalCompositeOperation='source-atop';const p=mix(-.35,1.35,clamp((sec+2.6)/1.7))*iw,g=d.createLinearGradient(p-130,0,p+130,70);g.addColorStop(0,'#fff6d800');g.addColorStop(.5,'#fffbeae6');g.addColorStop(1,'#fff6d800');d.fillStyle=g;d.fillRect(0,0,iw,ih)
+ c.save();c.globalAlpha=a*.55;const v=c.createRadialGradient(0,0,0,0,0,1);v.addColorStop(0,'#010616');v.addColorStop(1,'#01061600');c.save();c.translate(W*.5,y+h*.5);c.scale(w*.72,h*.85);c.fillStyle=v;c.fillRect(-1,-1,2,2);c.restore()
+ c.globalAlpha=a;c.imageSmoothingQuality='high';c.drawImage(shine,x,y,w,h);c.restore();const f=clamp((sec+2.6)/1.7);if(f>0&&f<1)flare(x+w*mix(.03,.97,f),y+h*mix(.2,.42,f),a*sin(f*pi)*.5,.45)}
+function stars(a,t,oy){if(a<=.01)return;c.save();for(let i=0;i<90;i++){const X=(i*.618%1)*W,Y=(i*.3819%1)*H*.8+oy*.25;c.globalAlpha=a*(.35+.35*sin(t*1.6+i*3))*(1-clamp((Y-H*.45)/(H*.3)));if(c.globalAlpha>0)dot(X,Y,.5+(i%5)*.28,'#e9f2ff')}c.restore()}
 function tell(sec){
  const el=$('story').firstElementChild,i=STORY.findIndex(l=>sec>=l[0]&&sec<l[1]);if(i===told)return
- told=i;$('story').className=i<0&&sec>11.5?'quiet':'';if(i<0){el.style.opacity=0;return}
+ told=i;if(i===4)titled=!reduce&&!!titleArt.naturalWidth;$('story').className=i===4||i<0&&sec<.5?titled?'title art':'title':i<0&&sec>11.5?'quiet':'';if(i<0){el.style.opacity=0;return}
  el.textContent='';el.style.opacity=1;const [text,name]=STORY[i][2]();let d=0
  const say=(box,t)=>t.split(/ |(?=\n)/).forEach(w=>{if(w[0]==='\n'){box.append(document.createElement('br'));w=w.slice(1)}const e=document.createElement('span');e.textContent=w;e.style.animationDelay=(d+=.085)+'s';box.append(e,' ')})
- say(el,text);if(name){const b=document.createElement('b');d+=.45;say(b,name);el.append(b);[523,659,784].forEach((f,k)=>tone(f,.75+k*.16))}
- if(i===1){tone(220);tone(196,.35)}
+ say(el,text);if(name){const b=document.createElement('b');d+=.45;say(b,name);el.append(b);if(i===4)boom();else [523,659,784].forEach((f,k)=>tone(f,.75+k*.16))}
+ if(i===1){tone(220);tone(196,.35);whoosh(2.6,0,.10,320,140)}
  if(i===3)[392,523,659,784,1047].forEach((f,k)=>tone(f,.5+k*.13))
+ if(i===0)whoosh(3.2,0,.07,240,520)
 }
 // màn đêm phủ lên làng: nhà nào đã thắp đèn thì sáng, nhà của người chơi còn tối
 const night=document.createElement('canvas')
@@ -517,8 +579,11 @@ function drawSanta(sec,t){
   c.drawImage(lantern,cx-w/2,ly,w,h);if(w<W){c.drawImage(lantern,0,lantern.naturalHeight*.7,40,lantern.naturalHeight*.3,0,ly+h*.7,cx-w/2+1,h*.3);c.drawImage(lantern,lantern.naturalWidth-40,lantern.naturalHeight*.7,40,lantern.naturalHeight*.3,cx+w/2-1,ly+h*.7,W-cx-w/2+1,h*.3)}
   c.globalAlpha=a*(1-glowing)*.72;c.globalCompositeOperation='source-over';c.fillStyle='#04102a';g=c.createRadialGradient(fx,fy,0,fx,fy,w*.2);g.addColorStop(0,'#050f26');g.addColorStop(.7,'#050f26e0');g.addColorStop(1,'#050f2600');c.fillStyle=g;c.fillRect(fx-w*.2,fy-w*.2,w*.4,w*.4)
   c.globalCompositeOperation='lighter';c.globalAlpha=a*glowing*beat;R=w*.17;g=c.createRadialGradient(fx,fy,0,fx,fy,R);g.addColorStop(0,'#ffdc9a88');g.addColorStop(1,'#ffa83a00');c.fillStyle=g;c.fillRect(fx-R,fy-R,2*R,2*R)
+  if(!reduce){c.save();const R=(i,k)=>Math.abs(sin(i*127.1+k*311.7)*4375.85)%1;for(let i=0;i<22;i++){const q=(R(i,1)+t*(.05+.07*R(i,2)))%1,X=fx+((R(i,3)-.5)*w*(.25+.6*q))+sin(t*.9+i*2.4)*w*.03,Y=fy+w*.12-q*H*.55,z=w*(.002+.005*R(i,4));c.globalAlpha=a*glowing*sin(q*pi)*(.35+.45*R(i,5));c.drawImage(ember,X-3*z,Y-3*z,6*z,6*z)}c.restore()}
   for(const [a,b,q] of [[.5,.528,1],[.457,.573,.75],[.54,.588,.72]]){const e=w*.05*q*(1+.08*sin(t*9+a*90)),X=cx-w/2+a*w+w*.0015*sin(t*6+b*50);c.drawImage(ember,X-e*.62,ly+b*h-e*1.25,e*1.24,e*2.1)}
+  c.globalCompositeOperation='source-over';c.globalAlpha=1;const pop=clamp((sec-12.5)/.35)*(.28+.72*(1-ease((sec-12.8)/1.5)));if(!reduce)flare(fx,fy-w*.03,a*pop*.95)
  }
+ c.restore();c.save();if(!reduce){const f=1-ease((sec-11.5)/.95);defocus(f*a);bokeh(f*a*.8,t)}
  c.restore()
 }
 let testBag=[]
@@ -579,7 +644,7 @@ async function openCard(){
 }
 $('help').onclick=()=>show('<small>PTSPBL • Noel 2026</small><h2>Cách chơi</h2><p>'+(live?'Nhập mã cán bộ hoặc họ tên đầy đủ trên điện thoại hoặc máy tính của bạn. Mỗi người nhận một phần quà.':'Nhấn Bay thử ngay để khám phá ngôi làng. Chế độ này chỉ mô phỏng các lượt chơi trên máy bạn.')+'</p><p>Xe tuần lộc bay quanh cây thông giữa làng, qua 11 ngôi nhà. Ông già Noel dừng xe và thả quà xuống ống khói nhà bạn. '+(live?'Quà đã được xếp ngẫu nhiên cho từng người.':'Mỗi phần quà còn lại có cơ hội được chọn như nhau.')+'</p><button class="cta" onclick="box.close()">Đã hiểu</button>')
 $('go').onclick=openPlay
-$('sound').onclick=()=>{music=!music;$('sound').style.opacity=music?1:.5;$('sound').setAttribute('aria-pressed',music);audio();tone(660)}
+$('sound').onclick=()=>{music=!music;if(fx)fx.gain.value=music?1:0;$('sound').style.opacity=music?1:.5;$('sound').setAttribute('aria-pressed',music);audio();tone(660)}
 async function sync(){return;try{let v=await rpc('noel_count',{});if(Number.isInteger(v)&&v>=n)progress(v);$('mode').textContent='Một lượt cho mỗi mã và trình duyệt'}catch{$('mode').textContent='Đang kết nối lại với làng Noel…'}}
 async function boot(){
  const up=innerWidth<=innerHeight,first=up?[tall,'media/lang-doc-02e88fe9.webp']:[bg,'media/lang-ngang-99d48553.webp'],other=up?[bg,'media/lang-ngang-99d48553.webp']:[tall,'media/lang-doc-02e88fe9.webp']
