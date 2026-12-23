@@ -4,7 +4,11 @@
 *{box-sizing:border-box}body{margin:0;color:#fff8e6;background:#031c2e;font:15px Text,Arial;text-align:center}main{position:relative;height:100svh;min-height:390px;overflow:hidden}canvas,.shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.shade{background:linear-gradient(#00162b70,transparent 38%,transparent 65%,#02132c94 81%,#02162ef5)}
 nav,.group,.meter{display:flex;align-items:center;gap:10px}nav{position:absolute;top:max(15px,env(safe-area-inset-top));left:3%;right:3%;justify-content:space-between}strong{letter-spacing:3px;font:bold 16px Text;color:#ffe6a8}button,input{font:inherit;color:inherit;border:1px solid #ffe7ad50;border-radius:40px;padding:11px 19px;background:#041f33aa;cursor:pointer}button:hover{filter:brightness(1.18)}button:disabled{opacity:.65}#sound{width:42px;height:42px;padding:8px}#sound svg{width:22px;vertical-align:middle}header,section{position:absolute;width:100%;transition:opacity .4s,transform .55s}header{top:8%;text-shadow:0 3px 16px #001220}small{font: bold clamp(10px,1.5vh,16px) Text;letter-spacing:.25em;color:#ffdc8d;text-transform:uppercase}h1,h2{font:normal min(8vh,6vw) Fest;margin:.15em 0;color:#fff2cb;line-height:1.2}section{bottom:max(4%,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:1.9vh}
 .cta{background:linear-gradient(#da3c37,#9c0a20);box-shadow:inset 0 0 0 3px #ab2025, inset 0 0 0 4px #ffd48888,0 5px 0 #680c18,0 0 35px #ef9e422f;border:2px solid #ffda8b;font:bold clamp(16px,2.45vh,28px) Text;padding:.78em 2em;letter-spacing:.02em;color:#fff1d5}
-.meter{font-size:14px;text-shadow:0 1px 5px black}.bar{width:clamp(90px,14vw,240px);background:#ffffff35;height:5px;border-radius:10px}#fill{height:100%;background:#ffda8b;box-shadow:0 0 12px #ffc54a;border-radius:10px}#mode{font-size:12px;color:#fbe7bb}#sub{font-size:clamp(13px,2vh,20px)}.fly header,.fly section,.fly nav{opacity:0;pointer-events:none}.fly header{transform:translateY(-20px)}.fly section{transform:translateY(20px)}
+.meter{font-size:14px;text-shadow:0 1px 5px black}.bar{width:clamp(90px,14vw,240px);background:#ffffff35;height:5px;border-radius:10px}#fill{height:100%;background:#ffda8b;box-shadow:0 0 12px #ffc54a;border-radius:10px}#mode{font-size:12px;color:#fbe7bb}#sub{font-size:clamp(13px,2vh,20px)}.fly header,.fly section,.fly nav{opacity:0;pointer-events:none}.fly header{transform:translateY(-20px)}
+#app:before,#app:after{content:'';position:absolute;left:0;right:0;height:7dvh;background:#000;z-index:1;pointer-events:none;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+#app:before{top:0;transform:translateY(-101%)}#app:after{bottom:0;transform:translateY(101%)}
+.fly #caption:not(:empty){bottom:calc(7dvh + 16px);z-index:2}
+.fly#app:before,.fly#app:after{transform:none}.fly section{transform:translateY(20px)}
 #caption{position:absolute;bottom:7%;width:100%;font:clamp(22px,4vh,54px) Fest;color:#ffecbc;text-shadow:0 2px 16px black}
 dialog{color:inherit;background:radial-gradient(ellipse at top,#104957,#03182e 85%);border:1px solid #efc476;padding:32px 24px;width:min(440px,92%);border-radius:26px;max-height:94svh;box-shadow:0 16px 90px #0009}dialog::backdrop{background:#00142688;backdrop-filter:blur(4px)}dialog[open]{animation:appear .45s ease-out}h2{font-size:clamp(30px,5vh,48px)}p{line-height:1.55}input{display:block;width:100%;text-align:center;margin:18px auto;text-transform:uppercase;letter-spacing:2px;font-size:18px;cursor:text}.link{border:none;background:none;text-decoration:underline;font-size:14px;display:block;margin:auto;padding-bottom:0}#msg{color:#ffd294}#code{letter-spacing:1px;color:#ffde9b;margin-bottom:20px;font-size:13px}
 @keyframes appear{from{opacity:0;transform:translateY(26px)}}
@@ -156,10 +160,10 @@ const $=s=>document.getElementById(s), gifts=[
 ['Đáng yêu',6],
 ['An nhiên',6]];
 const WISHES=[["Chúc một mùa Giáng sinh ngọt ngào như chiếc kẹo gậy treo trên cây thông, và một năm mới ngày nào cũng có chuyện để mỉm cười.","Mong những điều ngọt ngào nhất của mùa Noel sẽ ở lại thật lâu, cả khi cây thông đã cất và đèn đã tắt.","Chúc đêm Noel có bánh ngon, có người thương bên cạnh và thật nhiều tiếng cười."],["Hạnh phúc đôi khi chỉ là một bữa cơm đủ mặt cả nhà. Chúc mùa Giáng sinh này có thật nhiều bữa cơm như thế.","Chúc Giáng sinh hạnh phúc, năm mới đủ đầy, đi đâu cũng có nơi để mong trở về.","Mong hạnh phúc gõ cửa đúng đêm Noel này và ở lại suốt cả năm sau."],["Chúc Giáng sinh an lành, cả nhà mạnh khỏe, mọi việc trong năm mới đều thuận buồm xuôi gió.","Đêm Noel yên bình, lòng người ấm lại. Chúc những điều lành luôn ở bên bạn và gia đình.","Chúc một mùa Noel an lành và một năm mới nhiều sức khỏe, nhiều niềm tin, nhiều may mắn."],["Món quà quý nhất mùa Noel là được yêu thương và có người để yêu thương. Chúc bạn luôn có cả hai.","Chúc Giáng sinh ngập tràn yêu thương, từ gia đình, bạn bè và cả những đồng nghiệp ngồi cạnh mỗi ngày.","Mong mọi yêu thương bạn trao đi trong năm qua sẽ quay về đủ đầy trong mùa Giáng sinh này."],["Ngoài trời càng lạnh, mong trong nhà càng ấm. Chúc một mùa Giáng sinh quây quần bên những người thân yêu.","Chúc bạn một mùa Noel ấm áp như ly ca cao nóng giữa đêm đông Hà Nội.","Mong mùa đông này luôn có một bàn tay để nắm và một mái nhà sáng đèn chờ bạn về."],["Chúc Giáng sinh rộn ràng, năm mới tưng bừng, công việc trôi chảy và ngày nào cũng có lý do để cười.","Ông già Noel nhắn rằng: năm nay bạn rất ngoan, xứng đáng được vui trọn mùa lễ hội!","Chúc mùa Noel vui như ngày nhận lương, năm mới vui như ngày nhận thưởng!"],["Chúc đêm Giáng sinh thật bình yên, gác lại mọi bộn bề để lắng nghe tiếng chuông và lòng mình.","Mong năm cũ khép lại nhẹ nhàng, năm mới mở ra bình yên và nhiều điều tốt đẹp.","Giữa phố đông rực rỡ ánh đèn, chúc bạn luôn giữ được một góc bình yên cho riêng mình."],["Chúc mùa Noel thảnh thơi: việc xong sớm, hộp thư trống và những ngày nghỉ thật trọn vẹn.","Một năm chăm chỉ đã qua, chúc bạn một mùa Giáng sinh được nghỉ ngơi đúng nghĩa.","Chúc năm mới việc nhẹ như tuyết rơi, đi làm về vẫn còn thời gian ngắm phố."],["Chúc Giáng sinh dịu dàng như bông tuyết đầu mùa, và năm mới đối xử với bạn thật dịu dàng.","Mong mỗi ngày sắp tới đều nhẹ nhàng, gặp người dễ mến, nghe lời dễ thương.","Chúc bạn một mùa Noel dịu êm, có nhạc hay, có đèn vàng và có người cùng trò chuyện."],["Cảm ơn bạn đã làm cho nơi này thêm đáng yêu. Chúc Giáng sinh vui vẻ và luôn được mọi người yêu quý!","Chúc bạn cứ mãi đáng yêu như thế, còn mọi điều ước đêm Noel cứ lần lượt thành thật.","Chúc mùa Noel có thật nhiều quà, ảnh đẹp và những khoảnh khắc đáng yêu để nhớ mãi."],["Chúc Giáng sinh an nhiên, năm mới tự tại, việc khó hóa dễ, điều mong thành thật.","Mong bạn bước qua năm cũ bằng lòng biết ơn, đón năm mới bằng một tâm thế an nhiên.","Chúc bạn giữa những ngày bận rộn vẫn an nhiên, khỏe mạnh và luôn thấy cuộc sống đáng yêu."]];
-const originalSled=new Image();const views=[new Image(),new Image(),new Image()];
+const originalSled=new Image();
 const wait=t=>new Promise(r=>setTimeout(r,t));
 async function pic(im,src){for(let k=0;;k++){try{im.src=k?src+'?'+k:src;await im.decode();return im}catch(e){if(k>2)throw e;await wait(700*(k+1))}}}
-let fleet;const loadFleet=()=>fleet??=Promise.all([pic(views[0],'media/bay1-0a4143b1.webp'),pic(views[1],'media/bay2-93dd20c0.webp'),pic(views[2],'media/bay3-1a1b2218.webp'),pic(parcel,'media/hop-3ec49f5a.webp')]).catch(e=>{fleet=null;throw e});
+let fleet;const loadFleet=()=>fleet??=Promise.all([pic(parcel,'media/hop-3ec49f5a.webp')]).catch(e=>{fleet=null;throw e});
 const live=GO_LIVE&&location.hash!=='#thu',box=$('box'),stage=$('stage'),c=stage.getContext('2d'),bg=new Image(),pi=Math.PI,T=2*pi,{sin,cos,min,max}=Math,homes=[96,252,398,545,695,837,985,1132,1281,1427,1583],reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
 const tall=new Image();let W,H,dpr,start=null,mode='idle',answer,n=0,ac,music=true,last=-1,previous=0,finishAt=-10000
 function size(){W=stage.clientWidth;H=stage.clientHeight;dpr=min(2,devicePixelRatio,2160/W,Math.sqrt(2450000/(W*H)));stage.width=W*dpr;stage.height=H*dpr}
@@ -190,8 +194,23 @@ function twinkle(now){
 }
 const oldpipes=[[129,385],[292,399],[438,414],[584,401],[727,394],[880,392],[1006,395],[1167,396],[1306,389],[1389,411],[1540,404]]
 const parcel=new Image();let way={};
+const flake=document.createElement('canvas');flake.width=flake.height=64;{const f=flake.getContext('2d'),g=f.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.45,'#eaf3ffb8');g.addColorStop(1,'#dcebff00');f.fillStyle=g;f.fillRect(0,0,64,64)}
+// Một bức tranh duy nhất, chia dải dọc để đoàn tuần lộc uốn theo đường bay và nhún theo nhịp phi
+function drawTeam(t,bow,pace){
+ if(!originalSled.naturalWidth)return
+ const N=56,sw=originalSled.naturalWidth/N,w=228.26/N,sh=originalSled.naturalHeight,beat=t*9.5
+ const lift=X=>{const f=clamp((X+8)/60);return bow*max(0,X-4)**2/200+pace*(f*2.6*sin(beat-X*.042)+.5*sin(t*4.7))}
+ const reach=X=>pace*clamp((X-2)/22)*1.25*sin(beat+1.1-X*.115)
+ for(let i=0;i<N;i++){
+  const X=-114.13+i*w,a=X+reach(X),b=X+w+reach(X+w),ya=lift(X),yb=lift(X+w),over=i<N-1?.5:0
+  c.save();c.transform((b-a)/w,(yb-ya)/w,0,1,a,ya);c.drawImage(originalSled,i*sw,0,sw+over*sw/w,sh,0,-43.91,w+over,87.82);c.restore()
+ }
+ // mũi đỏ của tuần lộc dẫn đầu toả sáng
+ const X=109.5,nx=X+reach(X),ny=-22.6+lift(X),R=9+1.6*sin(t*6),g=c.createRadialGradient(nx,ny,0,nx,ny,R)
+ g.addColorStop(0,'#ff6a4acc');g.addColorStop(.35,'#ff301f66');g.addColorStop(1,'#ff200000');c.save();c.globalCompositeOperation='lighter';dot(nx,ny,R,g);c.restore()
+}
 function paint(now){if(mode==='result'){twinkle(now);return}
-let t=now/1000,u=start===null?0:(now-start)/1000,fly=mode==='flight',id=answer?.house??5,mobile=W/H<1.25
+let t=now/1000,u=start===null?0:max(0,(now-start)/1000),fly=mode==='flight',id=answer?.house??5,mobile=W/H<1.25
 const seconds=u
 u=seconds<5.50?seconds*4.18/5.50:seconds<7.65?4.18+(seconds-5.50)*1.37/2.15:seconds-2.10
 if(reduce&&fly)u=8
@@ -208,7 +227,9 @@ function camera(ar,ne){
  return [s,mix((W-aw*s)*.5,max(W-aw*s,min(0,W*.5-mix(px+dir*17,doorX,ne)*s)),ar),mix(originY-mid*s,max(H-ah*s,min(0,H*.5-mix(py+21,doorY-24,ne)*s)),ar)]
 }
 const rx=portrait?W*.262:W*.33,ry=H*(portrait?.187:.177),centerY=portrait?H*.478:H*.466
-// Cả chuyến bay là một đường liền: lượn quanh làng rồi rời vòng, ôm cua tới mái nhà. Đầu xe luôn quay theo hướng bay.
+// Ba lượt bay, xe chỉ quay đầu ở ngoài khung hình nên ông già Noel luôn là một hình duy nhất:
+// bay đi sang phải, sà ngang qua làng, rồi trở lại lượn xuống mái nhà được chọn.
+const k0=portrait?min(W/555,H/1050):min(W/930,H/870),homeX=W*.5-(portrait?0:base*257),homeY=centerY-ry
 const kEnd=(s,ox)=>{const bx=px*s+ox;return min((dir>0?bx:W-bx)/119,(dir>0?W-bx:bx)/148,s*1.09,W/270)}
 const sec=reduce?99:seconds
 let flight,craft
@@ -216,15 +237,21 @@ if(fly){
  const key=[id,W,H,aw].join()
  if(way.key!==key)way=plan(key)
  flight=sec=>{
-  const {S0,D,f0,P}=way
-  if(sec<S0){const f=f0*sec/S0,[wx,wy]=orbit(f);return [wx,wy,f,0]}
-  const t=min(1,(sec-S0)/D);return [...bend(P,t+t*t-t*t*t),ease(t)]
+  const leg=way.legs[sec>=way.legs[2].a?2:sec>=way.legs[1].a?1:0],t=clamp((sec-leg.a)/(leg.b-leg.a)),a=leg.go(t),b=1-a,P=leg.P
+  const at=i=>b*b*b*P[0][i]+3*b*b*a*P[1][i]+3*b*a*a*P[2][i]+a*a*a*P[3][i],v=i=>b*b*(P[1][i]-P[0][i])+2*a*b*(P[2][i]-P[1][i])+a*a*(P[3][i]-P[2][i])
+  return {x:at(0),y:at(1),face:leg.face,pitch:max(-.42,min(.42,Math.atan2(v(1),Math.abs(v(0)))*.62)),size:mix(leg.k[0],leg.k[1],t),q:leg.land?ease(t):0}
  }
-  craft=flight(sec)
+ craft=flight(sec)
 }
-let [s,ox,oy]=camera(arrive,near)
+let [s,ox,oy]=camera(arrive,near),zoom=1
+if(fly&&!reduce&&sec<4.5){
+ const bell=(a,b)=>sin(pi*clamp((sec-a)/(b-a)))**2,push=.13*bell(.1,2.1)+.24*bell(2.15,4.5)
+ const sx=craft.x*s+ox,sy=craft.y*s+oy;zoom=1+push;s*=zoom
+ const tx=mix(sx,W*.5,push*1.6)-craft.x*s,ty=mix(sy,H*.46,push*1.2)-craft.y*s
+ ox=aw*s>W?min(0,max(W-aw*s,tx)):tx;oy=min(max(oy,0),max(H-ah*s,ty))
+}
 if(fly&&sec<7.66){ // máy quay bám theo xe, không để xe ra khỏi khung hình
- const soft=d=>d>0?d*d/(d+.05):0,hold=1-ease((sec-7)/.66),sx=(craft[0]*s+ox)/W,sy=(craft[1]*s+oy)/H
+ const soft=d=>d>0?d*d/(d+.05):0,hold=1-ease((sec-7)/.66),sx=(craft.x*s+ox)/W,sy=(craft.y*s+oy)/H
  ox=min(max(ox,0),max(min(ox,W-aw*s),ox+hold*W*(soft(.24-sx)-soft(sx-.76))))
  oy=min(max(oy,0),max(min(oy,H-ah*s),oy+hold*H*(soft(.3-sy)-soft(sy-.7))))
 }
@@ -244,39 +271,26 @@ if(ox>1||ox+iw<W){
  for(const [at,color] of [[0,'#021329f2'],[lo,'#041935ed'],[min(.5,lo+.047),'#00112200'],[max(.5,hi-.047),'#00112200'],[hi,'#041935ed'],[1,'#021329f2']])a.addColorStop(at,color)
  c.fillStyle=a;c.fillRect(0,0,W,H)
 }
-let k=portrait?min(W/555,H/1050):min(W/930,H/870)
-let x=W*.5-(portrait?0:base*257)+.025*W*sin(t*.65),y=centerY-ry+sin(t*1.65)*H*.006,r=.034*sin(t*2),trail=1,heading=0
+let k=k0,x=homeX+.025*W*sin(t*.65),y=homeY+sin(t*1.65)*H*.006,r=.034*sin(t*2),trail=1,face=1,bow=0
 if(fly){
- const [wx,wy,f,q]=craft
- heading=f
- const fade=ease(sec/.9),size=f=>k*(.95-.19*cos(f)),end=sec<way.S0+way.D?way.ke*s:kEnd(s,ox)
- r=mix(r,(.21*sin(f+.14)+.055*sin(2*f))*(1-q)+.021*sin(u*4)*q,fade)
- k=mix(k,mix(size(min(f,way.f0)),end,q),fade)
- if(sec>=way.S0+way.D){x=px*s+ox+dir*17*k;y=py*s+oy-110*k}
- else{x=mix(x,wx*s+ox,fade);y=mix(y,wy*s+oy,fade)}
+ const fade=ease(sec/.9),q=craft.q,end=sec<7.68?way.ke*s:kEnd(s,ox)
+ face=craft.face
+ r=mix(r,face*craft.pitch*(1-q)+.021*sin(u*4)*q,fade)
+ bow=max(-.3,min(.3,flight(sec+.34).pitch-craft.pitch))*fade
+ if(flight(sec+.34).face!==face)bow=0
+ k=mix(k,mix(k0*craft.size*zoom,end,q),fade)
+ if(sec>=7.68){x=px*s+ox+dir*17*k;y=py*s+oy-110*k}
+ else{x=mix(x,craft.x*s+ox,fade);y=mix(y,craft.y*s+oy,fade)}
  y-=2*sin(u*5)*k*q;trail=1-.97*q
 }
-function orbit(f){const [s,ox,oy]=camera(0,0);return [(W*.5+rx*sin(f)-ox)/s,(centerY-ry*cos(f)-oy)/s]}
-function bend(P,a){
- const b=1-a,at=i=>b**4*P[0][i]+4*b**3*a*P[1][i]+6*b*b*a*a*P[2][i]+4*b*a**3*P[3][i]+a**4*P[4][i],v=i=>b**3*(P[1][i]-P[0][i])+3*b*b*a*(P[2][i]-P[1][i])+3*b*a*a*(P[3][i]-P[2][i])+a**3*(P[4][i]-P[3][i])
- return [at(0),at(1),Math.atan2(v(1)*rx/ry,v(0))]
-}
-// thử nhiều chỗ rời vòng lượn, chọn đường ôm cua êm nhất và không ra ngoài màn hình
 function plan(key){
- const S1=7.68,[s1,ox1]=camera(1,0),[s0,,oy0]=camera(0,0),ke=kEnd(s1,ox1)/s1,end=[px+dir*17*ke,py-110*ke]
- let best={cost:1/0}
- const D=3.1,S0=S1-D,N=26,U=W/s0,V=H/s0
- for(let f0=(dir>0?.8:1.4)*pi;f0<(dir>0?1.75:2.45)*pi;f0+=.1*pi)for(const L of[.12,.2,.3])for(const X of[-.1,.05,.2,.35,.5])for(const Y of[-.3,-.18,-.08,0,.1,.22]){
-  const w=f0/S0,p=orbit(f0),P=[p,[p[0]+w*rx*cos(f0)/s0*D/4,p[1]+w*ry*sin(f0)/s0*D/4],[end[0]-dir*X*U,end[1]+Y*V],[end[0]-dir*L*U,end[1]],end]
-  let old=f0,turn=0,sum=0,out=0
-  for(let i=1;i<=N;i++){
-   const t=i/N,[x,y,g]=bend(P,t+t*t-t*t*t),d=Math.abs(Math.atan2(sin(g-old),cos(g-old))),sx=x/aw,sy=(y*s0+oy0)/H
-   old=g;sum+=d;turn=max(turn,d*N/D*(t>.72?1+4*(t-.72):1));out=max(out,.03-sx,sx-.97,.16-sy,sy-.8)
-  }
-  const cost=turn+max(0,out)*14+sum*.25+Math.abs(w-1.2)*.8
-  if(cost<best.cost)best={key,cost,S0,D,f0,P,ke}
- }
- return best
+ const [s1,ox1]=camera(1,0),[s0,ox0,oy0]=camera(0,0),ke=kEnd(s1,ox1)/s1,ex=px+dir*17*ke,ey=py-110*ke
+ const w=(X,Y)=>[(X-ox0)/s0,(Y-oy0)/s0],m=176*k0,side=dir>0?-m:W+m,far=Math.abs(ex*s0+ox0-side)
+ const sy=max(H*(portrait?.25:.2),ey*s0+oy0-H*.15)
+ return {key,ke,legs:[
+  {a:0,b:2.05,face:1,k:[1,1.12],go:t=>t*t*(2-t),P:[w(homeX,homeY),w(homeX+W*.2,homeY+H*(portrait?.015:.05)),w(W*.82,homeY+H*(portrait?.075:.12)),w(W+m,homeY-H*.05)]},
+  {a:2.2,b:4.5,face:-1,k:[1.25,1.45],go:t=>t,P:[w(W+m,centerY-H*.1),w(W*.68,centerY+H*.1),w(W*.32,centerY+H*.1),w(-m,centerY-H*.13)]},
+  {a:4.55,b:7.68,face:dir,land:1,k:[1.05,1.05],go:t=>1-(1-t)**2.7,P:[w(side,sy),w(side+dir*far*.62,sy+H*.02),[ex-dir*far*.3/s0,ey+H*.012/s0],[ex,ey]]}]}
 }
 for(let j=0;j<cottages.length;j++){
  let [ax,ay,hx,hy]=cottages[j],dx=ox+hx*s,dy=oy+hy*s
@@ -285,28 +299,35 @@ for(let j=0;j<cottages.length;j++){
  if(n===63)a=max(a,.65)
  if(a>.01)glow(dx,dy,s*85,.82*a)
 }
-const h=cos(heading),z=sin(heading)
-const tailX=x-k*100*h,tailY=y+k*(15-30*z-90*h*r)
+const tailX=x-k*100*face*cos(r),tailY=y+k*(15-100*face*sin(r))
 if(fly&&trail>.05&&!reduce){
  for(let m=1;m<74;m++){
   const sec=seconds-m*.0105;if(sec<0)break
-  const [wx,wy,q]=flight(sec),fx=wx*s+ox-k*100*cos(q),fy=wy*s+oy+k*(15-30*sin(q)-90*cos(q)*r)
+  const p=flight(sec),fx=p.x*s+ox-k*100*p.face,fy=p.y*s+oy+k*(15-100*sin(p.pitch))
+  if(p.face!==face)break
   c.globalAlpha=(1-m/74)*ease(u/.68)*.88*trail;dot(fx+sin(m*3)*m*.09,fy+cos(m*5)*m*.09,1.35,gold);if(m%16===0)spark(fx,fy,.50)
  }
  c.globalAlpha=1
 }
 for(let i=1;i<52;i++){
  let a=(i/52+t*.54)%1;c.globalAlpha=(1-a)*trail
- let xx=tailX-k*a*h*(fly?43:152),yy=tailY+k*(sin(7*a+t*4)*7+sin(i*74)*a*26-a*z*45)
+ let xx=tailX-k*a*face*(fly?43:152),yy=tailY+k*(sin(7*a+t*4)*7+sin(i*74)*a*26)
  dot(xx,yy,k*(1+i%3*.5),gold);if(i%14===0)spark(xx,yy,k*.72)
 }
 c.globalAlpha=1
+if(fly&&!reduce&&trail>.05){
+ const gy=y+k*(118+20*sin(t*.8)),low=clamp((gy-H*.42)/(H*.12))*(1-craft.q)
+ if(low>0){c.save();c.translate(x,gy);c.scale(k*1.1,k*.13);const g=c.createRadialGradient(0,0,10,0,0,100);g.addColorStop(0,'rgba(3,10,30,'+.55*low+')');g.addColorStop(1,'rgba(3,10,30,0)');dot(0,0,100,g);c.restore()}
+ const pts=[];for(let m=0;m<26;m++){const p=flight(max(0,seconds-m*.03));if(p.face!==face||seconds-m*.03<0)break;pts.push([p.x*s+ox-k*96*p.face*cos(p.pitch),p.y*s+oy+k*(27-96*sin(p.pitch))+sin(m*.42-t*7)*m*.13*k])}
+ if(pts.length>2){pts[0]=[x-k*96*face*cos(r),y+k*27-k*96*face*sin(r)];c.save();c.globalCompositeOperation='lighter'
+  for(const [w,col,al] of [[17,'#ff9a2e',.10],[7,'#ffc65c',.22],[1.8,'#fff1c4',.6]])for(let i=1;i<pts.length;i++){const f=1-i/pts.length;c.globalAlpha=al*f*trail*ease(u/.68);c.strokeStyle=col;c.lineWidth=max(.3,w*k*f);c.beginPath();c.moveTo(...pts[i-1]);c.lineTo(...pts[i]);c.stroke()}
+  c.restore()}
+}
+// quầng sáng ấm phía sau để xe nổi bật trên nền mái nhà
+if(fly){c.save();c.translate(x,y);c.rotate(r);c.scale(k*1.5,k*.72);const g=c.createRadialGradient(0,0,0,0,0,100);g.addColorStop(0,'#0a143070');g.addColorStop(.55,'#0a143034');g.addColorStop(1,'#0a143000');dot(0,0,100,g)
+ c.globalCompositeOperation='lighter';const h=c.createRadialGradient(0,0,0,0,0,100);h.addColorStop(0,'#ffb84a38');h.addColorStop(.5,'#ff9a2e18');h.addColorStop(1,'#ff9a2e00');dot(0,0,100,h);c.restore()}
 pose(x,y,k,r)
-const frame=(Math.round(heading*180/T)+180)%180,local=frame%60
-if(frame===0||frame===90){
-if(frame===90)c.scale(-1,1)
-c.drawImage(originalSled,-114.13,-43.91,228.26,87.82)
-}else c.drawImage(views[Math.floor(frame/60)],(local%6)*368,Math.floor(local/6)*230,368,230,-128,-80,256,160)
+c.scale(face,1);drawTeam(t,bow,fly?1-.75*(craft.q):.45)
 c.restore()
 if(fly&&u>5.38&&u<7.42){
  const cx=px*s+ox,cy=py*s+oy+2*s,q=drop
@@ -327,6 +348,13 @@ if(fly&&u>5.38&&u<7.42){
  pose(xx,yy,1,dir*.3*sin(q*T)*(1-q));glow(0,0,width,.5);c.drawImage(parcel,-width/2,-width/2,width,width);c.restore();c.restore()
  if(q>.83){let a=clamp((u-6.55)/.75);c.globalAlpha=sin(pi*a);for(let i=0;i<31;i++){spark(sin(i*3.4)*34*a,-a*(17+i)+32*a*a,.34)}glow(0,-1,55,1)}
  c.restore()
+}
+if(fly){
+ const cine=ease(u/.8),v=c.createRadialGradient(W*.5,H*.5,min(W,H)*.36,W*.5,H*.5,Math.hypot(W,H)*.56);v.addColorStop(0,'rgba(1,6,20,0)');v.addColorStop(1,'rgba(1,6,20,'+.5*cine+')');c.fillStyle=v;c.fillRect(0,0,W,H)
+ if(!reduce){const R=min(W,H),px=ox*.55,py=oy*.35
+  for(let i=0;i<15;i++){const d=.45+(i*.618%1),q=((i*.3819+t*(.13+.12*d))%1),X=(((i*.7548%1)*1.3*W+px*d+sin(t*.7+i*2)*R*.05)%(W*1.3)+W*1.3)%(W*1.3)-W*.15,Y=(q*1.3-.15)*H+py*d*.2,z=R*.014*d*(1+i%3*.55)
+   c.globalAlpha=cine*(.30-.12*(i%3)*.6);c.drawImage(flake,X-z,Y-z,2*z,2*z)}
+  c.globalAlpha=1}
 }
 for(let i=1;i<(mobile?68:120);i++){let b=(i%7+1)/8;dot(((i*.618%1)*W+sin(t*.58+i)*22+W)%W,((i*.3819%1)*H+t*(10+24*b))%H,.4+b*1.7,'rgba(255,255,255,'+(.16+b*.6)+')')}
 if(n===63||now-finishAt<2900){for(let i=0;i<5;i++){let v=(t*.61+i*.37)%1;for(let j=0;j<40;j++){let a=j*2.4,b=(1-(1-v)**3)*H*(.09+.05*sin(j*9));c.globalAlpha=(1-v)**1.5;dot(W*(.14+i*.18)+b*cos(a),H*(.16+.09*(i%3))+b*sin(a)+v*v*60,2,i%2?white:gold)}}c.globalAlpha=1}
@@ -352,7 +380,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden){leftAt=performance.now();if(ac)ac.suspend();if(mode==='result'&&!noVideo)film.pause()}
  else{if(leftAt!==null&&mode==='flight')start+=performance.now()-leftAt;leftAt=null;if(ac&&music)ac.resume().catch(()=>{});if(mode==='result'&&!reduce&&!noVideo&&film.isConnected)film.play().catch(()=>film.remove())}
 })
-function loop(now){const fps=reduce?8:mode==='flight'?60:30;if(!document.hidden&&now-previous>=1000/fps-1){previous=now;paint(now)}requestAnimationFrame(loop)}
+function loop(now){const fps=reduce?8:mode==='flight'?60:30;if(!document.hidden&&now-previous>=1000/fps-1){previous=now;try{paint(now)}catch(e){console.error(e)}}requestAnimationFrame(loop)}
 function tone(f,t=0){if(!music||!ac)return;let a=ac.createOscillator(),g=ac.createGain(),s=ac.currentTime+t;a.frequency.value=f;g.gain.setValueAtTime(.046,s);g.gain.exponentialRampToValueAtTime(.0001,s+.75);a.connect(g).connect(ac.destination);a.start(s);a.stop(s+.75)}
 function progress(v){n=v;$('fill').style.width=n/63*100+'%';$('count').textContent=n+' / 63 đèn';$('chapter').textContent=n===63?'Làng đã sáng đèn':['Đón tuyết đầu mùa','Gửi trao hơi ấm','Đêm hội ánh sáng'][Math.floor(n/21)]}
 function show(html){box.innerHTML=html;if(!box.open)box.showModal()}
