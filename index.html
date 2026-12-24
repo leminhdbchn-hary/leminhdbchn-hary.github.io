@@ -10,23 +10,23 @@
 <meta name="theme-color" content="#0e0d0c">
 <link rel="manifest" href="manifest.json">
 <meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=104">
-<link rel="icon" type="image/png" href="favicon.png?v=104">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=105">
+<link rel="icon" type="image/png" href="favicon.png?v=105">
 <title>Sổ Thu Chi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="cloud.js?v=104">
+<link rel="modulepreload" href="cloud.js?v=105">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app.css?v=104">
-<script src="skin.js?v=104"></script>
+<link rel="stylesheet" href="app.css?v=105">
+<script src="skin.js?v=105"></script>
 <script>try{var _f=localStorage.getItem('tc_fs');if(_f)document.documentElement.style.setProperty('--fs',_f+'px');if(localStorage.getItem('tc_ls_partial')==='1')document.documentElement.classList.add('idb-wait');}catch(e){}</script>
 </head>
 <body>
-<div id="splash" class="splash" aria-hidden="true"><img src="icon-192.png?v=104" alt=""><b>Sổ Thu Chi</b></div>
+<div id="splash" class="splash" aria-hidden="true"><img src="icon-192.png?v=105" alt=""><b>Sổ Thu Chi</b></div>
 <div id="lockScreen" class="lock-screen">
-  <img class="lock-pet tt-only" src="pets/stage1.jpg" alt=""><img class="lock-pet lock-logo normal-only" src="icon-192.png?v=104" alt="">
+  <img class="lock-pet tt-only" src="pets/stage1.jpg" alt=""><img class="lock-pet lock-logo normal-only" src="icon-192.png?v=105" alt="">
   <div class="lock-title" id="lockTitle">Nhập mật khẩu</div>
   <div class="lock-sub" id="lockSub">Nhập mật khẩu để mở sổ thu chi</div>
   <input id="lockUser" class="lock-user" type="text" placeholder="Tên đăng nhập" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="display:none" onkeydown="if(event.key==='Enter'){if(pinMode==='setUser')pinUserNext();else this.blur();}">
@@ -38,7 +38,7 @@
 <script>try{if(localStorage.getItem('tc_pin_hash')||localStorage.getItem('tc_bio_id'))document.documentElement.classList.add('is-locked');}catch(e){}</script>
 
 <div id="cloudGateScreen" class="cloud-gate">
-  <img class="lock-pet tt-only" src="pets/stage1.jpg" alt=""><img class="lock-pet lock-logo normal-only" src="icon-192.png?v=104" alt="">
+  <img class="lock-pet tt-only" src="pets/stage1.jpg" alt=""><img class="lock-pet lock-logo normal-only" src="icon-192.png?v=105" alt="">
   <div class="lock-title">Sổ Thu Chi</div>
   <div class="lock-sub" id="gateSub">Đang kiểm tra đăng nhập...</div>
   <div id="gateBtnWrap" style="display:none;width:100%;max-width:300px;">
@@ -391,6 +391,11 @@
     <label class="fl" id="loanDayLabel">Ngày trả lãi cố định hàng tháng (1–31)</label>
     <input id="loanInterestDay" type="number" min="1" max="31" inputmode="numeric" placeholder="" title="Ví dụ: 25" oninput="updateLoanPreview()">
     <div class="loan-hint">Nếu ngày này rơi vào Thứ 7, Chủ nhật hoặc ngày nghỉ lễ theo lịch nhà nước thì tự dời sang ngày làm việc tiếp theo.</div>
+    <label class="fl">Ngày trả lãi đầu tiên (tuỳ chọn)</label>
+    <input id="loanFirstIDate" type="date" onchange="onLoanFirstIDate()" title="Ngày ngân hàng thu lãi lần đầu">
+    <div id="loanFirstPWrap"><label class="fl">Ngày trả gốc đầu tiên (tuỳ chọn)</label>
+    <input id="loanFirstPDate" type="date" onchange="updateLoanPreview()" title="Ngày ngân hàng thu gốc lần đầu"></div>
+    <div class="loan-hint">Theo hợp đồng / lịch trả nợ của ngân hàng. Các kỳ sau tính tiếp mỗi tháng một lần từ ngày này (kỳ cuối là ngày đáo hạn). Để trống thì kỳ đầu là tháng sau ngày giải ngân, gốc trả cùng ngày với lãi.</div>
     <div class="loan-preview" id="loanPreview"></div>
     <div id="loanDisburseWrap"><label class="fl">Nhận tiền giải ngân vào ví (tuỳ chọn)</label>
     <select id="loanDisburseWallet"><option value="">-- Không chọn --</option></select></div>
@@ -606,16 +611,16 @@
   <button class="tab" data-s="more" onclick="showScreen('more')"><span class="tab-icon" id="nav-more"></span><span class="tab-label">Cài đặt</span></button>
 </div>
 
-<script type="module" src="cloud.js?v=104"></script>
-<script src="store.js?v=104"></script>
-<script src="icons.js?v=104"></script>
-<script src="app.js?v=104"></script>
-<script src="features.js?v=104"></script>
-<script src="ux.js?v=104"></script>
-<script src="more.js?v=104"></script>
-<script src="ux2.js?v=104"></script>
-<script src="ux3.js?v=104"></script>
-<script src="pro.js?v=104"></script>
-<script src="mascot.js?v=104"></script>
+<script type="module" src="cloud.js?v=105"></script>
+<script src="store.js?v=105"></script>
+<script src="icons.js?v=105"></script>
+<script src="app.js?v=105"></script>
+<script src="features.js?v=105"></script>
+<script src="ux.js?v=105"></script>
+<script src="more.js?v=105"></script>
+<script src="ux2.js?v=105"></script>
+<script src="ux3.js?v=105"></script>
+<script src="pro.js?v=105"></script>
+<script src="mascot.js?v=105"></script>
 </body>
 </html>
