@@ -6,7 +6,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 1,
-   "fee": true
+   "fee": true,
+   "birthday": "26/07",
+   "birthYear": "1993",
+   "email": "ngaclm.ho@vietcombank.com.vn"
   },
   {
    "id": "m02",
@@ -14,7 +17,10 @@
    "gender": "Nam",
    "status": "active",
    "order": 2,
-   "fee": true
+   "fee": true,
+   "birthday": "15/08",
+   "birthYear": "1994",
+   "email": "thanhnh4.ho@vietcombank.com.vn"
   },
   {
    "id": "m03",
@@ -22,7 +28,10 @@
    "gender": "Nam",
    "status": "active",
    "order": 3,
-   "fee": true
+   "fee": true,
+   "birthday": "12/07",
+   "birthYear": "1994",
+   "email": "minhlv.ho@vietcombank.com.vn"
   },
   {
    "id": "m04",
@@ -30,7 +39,10 @@
    "gender": "Nam",
    "status": "active",
    "order": 4,
-   "fee": true
+   "fee": true,
+   "birthday": "08/10",
+   "birthYear": "1996",
+   "email": "hunghq.ho@vietcombank.com.vn"
   },
   {
    "id": "m05",
@@ -38,7 +50,10 @@
    "gender": "Nam",
    "status": "active",
    "order": 5,
-   "fee": true
+   "fee": true,
+   "birthday": "29/07",
+   "birthYear": "1995",
+   "email": "phith.ho@vietcombank.com.vn"
   },
   {
    "id": "m06",
@@ -46,7 +61,10 @@
    "gender": "Nam",
    "status": "active",
    "order": 6,
-   "fee": true
+   "fee": true,
+   "birthday": "31/08",
+   "birthYear": "2000",
+   "email": "anhndt.ho@vietcombank.com.vn"
   },
   {
    "id": "m07",
@@ -54,7 +72,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 7,
-   "fee": true
+   "fee": true,
+   "birthday": "01/12",
+   "birthYear": "1991",
+   "email": "anhdm.ho@vietcombank.com.vn"
   },
   {
    "id": "m08",
@@ -62,7 +83,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 8,
-   "fee": true
+   "fee": true,
+   "birthday": "19/03",
+   "birthYear": "1992",
+   "email": "ngocnm1.ho@vietcombank.com.vn"
   },
   {
    "id": "m09",
@@ -70,7 +94,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 9,
-   "fee": true
+   "fee": true,
+   "birthday": "10/02",
+   "birthYear": "1997",
+   "email": "linhmtt.ho@vietcombank.com.vn"
   },
   {
    "id": "m10",
@@ -78,7 +105,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 10,
-   "fee": true
+   "fee": true,
+   "birthday": "08/09",
+   "birthYear": "1992",
+   "email": "hienlt1.ho@vietcombank.com.vn"
   },
   {
    "id": "m11",
@@ -86,7 +116,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 11,
-   "fee": true
+   "fee": true,
+   "birthday": "06/06",
+   "birthYear": "1995",
+   "email": "giangntn.ho@vietcombank.com.vn"
   },
   {
    "id": "m12",
@@ -94,7 +127,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 12,
-   "fee": true
+   "fee": true,
+   "birthday": "15/12",
+   "birthYear": "1996",
+   "email": "anhnt21.ho@vietcombank.com.vn"
   },
   {
    "id": "m13",
@@ -102,15 +138,21 @@
    "gender": "Nữ",
    "status": "active",
    "order": 13,
-   "fee": true
+   "fee": true,
+   "birthday": "02/12",
+   "birthYear": "1991",
+   "email": "huongptl1.ho@vietcombank.com.vn"
   },
   {
    "id": "m14",
    "name": "Vũ Thị Hà Phương",
    "gender": "Nữ",
-   "status": "leave",
-   "order": 14,
-   "fee": true
+   "birthYear": "1998",
+   "birthday": "25/12",
+   "email": "phuongvth.ho@vietcombank.com.vn",
+   "status": "active",
+   "fee": true,
+   "order": 14
   },
   {
    "id": "m15",
@@ -118,7 +160,10 @@
    "gender": "Nam",
    "status": "active",
    "order": 15,
-   "fee": true
+   "fee": true,
+   "birthday": "13/11",
+   "birthYear": "1992",
+   "email": "quyetnv.ho@vietcombank.com.vn"
   },
   {
    "id": "m16",
@@ -126,7 +171,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 16,
-   "fee": true
+   "fee": true,
+   "birthday": "30/03",
+   "birthYear": "1992",
+   "email": "duongnt1.ho@vietcombank.com.vn"
   },
   {
    "id": "m17",
@@ -134,7 +182,10 @@
    "gender": "Nữ",
    "status": "active",
    "order": 17,
-   "fee": true
+   "fee": true,
+   "birthday": "27/11",
+   "birthYear": "1997",
+   "email": "linhnvp.ho@vietcombank.com.vn"
   },
   {
    "id": "m18",
@@ -142,7 +193,21 @@
    "gender": "Nữ",
    "status": "active",
    "order": 18,
-   "fee": true
+   "fee": true,
+   "birthday": "15/10",
+   "birthYear": "1991",
+   "email": "huyendtt1.ho@vietcombank.com.vn"
+  },
+  {
+   "id": "amxhfx89u89ts",
+   "name": "Nguyễn Thùy Linh",
+   "gender": "Nữ",
+   "birthYear": "",
+   "birthday": "",
+   "email": "",
+   "status": "active",
+   "fee": true,
+   "order": 19
   }
  ],
  "activities": [
@@ -295,6 +360,52 @@
     "m03"
    ],
    "order": 11
+  },
+  {
+   "id": "amxpx1hhcc1t8",
+   "name": "Lễ Tân Kết nạp đảng tập trung",
+   "type": "",
+   "date": "2026-12-18",
+   "stars": 1,
+   "status": "done",
+   "slots": 0,
+   "participants": [
+    "m13"
+   ],
+   "order": 12
+  },
+  {
+   "id": "amxpx9an7k1z0",
+   "name": "Trang trí noel",
+   "type": "",
+   "date": "2026-12-16",
+   "stars": 1,
+   "status": "done",
+   "slots": 0,
+   "participants": [
+    "amxhfx89u89ts",
+    "m13",
+    "m17",
+    "m11",
+    "m06",
+    "m01",
+    "m18",
+    "m12"
+   ],
+   "order": 13
+  },
+  {
+   "id": "amxpxalh0l5o6",
+   "name": "Đầu mối trang trí noel",
+   "type": "",
+   "date": "2026-12-16",
+   "stars": 2,
+   "status": "done",
+   "slots": 0,
+   "participants": [
+    "m07"
+   ],
+   "order": 14
   }
  ]
 }
