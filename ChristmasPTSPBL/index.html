@@ -610,7 +610,6 @@ catch{$('msg').textContent='Mạng yếu hoặc trình duyệt chưa hỗ trợ.
 finally{if(mode==='waiting'){mode='idle';$('send').disabled=false}}}}
 box.oncancel=e=>{if(mode==='waiting')e.preventDefault()}
 box.addEventListener('click',e=>{if(mode==='waiting')e.stopImmediatePropagation()},true)
-let cardURL
 async function drawCard(){
  const w=1080,h=1540,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=w;cv.height=h
  const prize=gifts[answer.house][0],who=answer.ticket||'Tên của bạn',wish=document.getElementById('wish').textContent
@@ -647,12 +646,13 @@ async function openCard(){
  try{
   const blob=await drawCard(),file=new File([blob],'Qua-Giang-sinh-PTSPBL.jpg',{type:'image/jpeg'})
   const data=await new Promise(r=>{const k=new FileReader();k.onload=()=>r(k.result);k.readAsDataURL(blob)})
-  if(cardURL)URL.revokeObjectURL(cardURL);cardURL=URL.createObjectURL(blob)
-  card.innerHTML='<img alt="Thiệp quà Giáng sinh"><p>Trên điện thoại: chạm giữ vào ảnh để lưu.</p><div class="row"><a class="main" download="Qua-Giang-sinh-PTSPBL.jpg">Tải ảnh</a><button class="main" hidden>Chia sẻ</button><button>Đóng</button></div>'
-  card.querySelector('img').src=data;card.querySelector('a').href=cardURL
+  card.innerHTML='<img alt="Thiệp quà Giáng sinh"><p>Trên điện thoại: chạm giữ vào ảnh để lưu.</p><div class="row"><button class="main">Chia sẻ</button><button>Đóng</button></div>'
+  const im=card.querySelector('img'),tip=card.querySelector('p');im.src=data
   const [sh,cl]=card.querySelectorAll('button');cl.onclick=()=>card.close()
   let can=false;try{can=!!navigator.canShare&&navigator.canShare({files:[file]})}catch{}
-  if(can){sh.hidden=false;sh.onclick=()=>navigator.share({files:[file]}).catch(()=>{})}
+  // Máy không gửi thẳng ảnh được: chép ảnh để dán, không chép được thì nhắc chạm giữ
+  const copy=async()=>{tip.textContent='Đang chép ảnh…';try{await Promise.race([new Promise((_,no)=>setTimeout(no,4000)),navigator.clipboard.write([new ClipboardItem({'image/png':new Promise((ok,no)=>{const v=document.createElement('canvas');v.width=im.naturalWidth;v.height=im.naturalHeight;v.getContext('2d').drawImage(im,0,0);v.toBlob(b=>b?ok(b):no(Error()),'image/png')})})])]);tip.textContent='Đã chép ảnh. Mở Zalo hoặc nơi muốn gửi rồi dán vào nhé.'}catch{tip.textContent='Máy chưa cho gửi thẳng. Bạn chạm giữ vào ảnh, hoặc chụp màn hình để gửi nhé.'}}
+  sh.onclick=()=>can?navigator.share({files:[file]}).catch(e=>{if(e.name!=='AbortError')copy()}):copy()
  }catch{card.innerHTML='<p>Chưa tạo được ảnh. Hãy thử lại.</p><button>Đóng</button>';card.querySelector('button').onclick=()=>card.close()}
 }
 $('help').onclick=()=>show('<small>PTSPBL • Noel 2026</small><h2>Cách chơi</h2><p>'+(live?'Nhập mã cán bộ hoặc họ tên đầy đủ trên điện thoại hoặc máy tính của bạn. Mỗi người nhận một phần quà.':'Nhấn Bay thử ngay để khám phá ngôi làng. Chế độ này chỉ mô phỏng các lượt chơi trên máy bạn.')+'</p><p>Xe tuần lộc bay quanh cây thông giữa làng, qua 11 ngôi nhà. Ông già Noel dừng xe và thả quà xuống ống khói nhà bạn. '+(live?'Quà đã được xếp ngẫu nhiên cho từng người.':'Mỗi phần quà còn lại có cơ hội được chọn như nhau.')+'</p><button class="cta" onclick="box.close()">Đã hiểu</button>')
