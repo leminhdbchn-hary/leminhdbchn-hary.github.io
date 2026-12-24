@@ -610,11 +610,12 @@ catch{$('msg').textContent='Mạng yếu hoặc trình duyệt chưa hỗ trợ.
 finally{if(mode==='waiting'){mode='idle';$('send').disabled=false}}}}
 box.oncancel=e=>{if(mode==='waiting')e.preventDefault()}
 box.addEventListener('click',e=>{if(mode==='waiting')e.stopImmediatePropagation()},true)
+const scenery=new Image() // cảnh chân thiệp, tải sẵn để mạng yếu lúc mở thiệp vẫn đủ hình
 async function drawCard(){
  const w=1080,h=1540,cv=document.createElement('canvas'),g=cv.getContext('2d');cv.width=w;cv.height=h
  const prize=gifts[answer.house][0],who=answer.ticket||'Tên của bạn',wish=document.getElementById('wish').textContent
- const santa=new Image(),holly=new Image(),scene=new Image(),hu=/url\(["']?([^"')]+)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--holly'))
- await Promise.all([pic(santa,'media/nen-qua-711bb6e9.webp'),pic(scene,'media/trang-tri-ca2726c7.webp').catch(()=>{}),hu?pic(holly,hu[1]).catch(()=>{}):0,document.fonts.load('150px great-vibes',prize),document.fonts.load('150px Fest',prize),document.fonts.load('40px Text',who+wish)])
+ const santa=new Image(),holly=new Image(),scene=scenery,hu=/url\(["']?([^"')]+)/.exec(getComputedStyle(document.documentElement).getPropertyValue('--holly'))
+ await Promise.all([pic(santa,'media/nen-qua-711bb6e9.webp'),scene.naturalWidth||pic(scene,'media/trang-tri-ca2726c7.webp').catch(()=>pic(scene,'media/trang-tri-nho-8e2f0bce.webp')).catch(()=>{}),hu?pic(holly,hu[1]).catch(()=>{}):0,document.fonts.load('150px great-vibes',prize),document.fonts.load('150px Fest',prize),document.fonts.load('40px Text',who+wish)])
  g.fillStyle='#031728';g.fillRect(0,0,w,h)
  const ih=800,sw=santa.naturalHeight*w/ih,sx=(santa.naturalWidth-sw)*.29;g.drawImage(santa,sx,0,sw,santa.naturalHeight,0,0,w,ih)
  let f=g.createLinearGradient(0,430,0,ih);f.addColorStop(0,'#03172800');f.addColorStop(.75,'#031728e8');f.addColorStop(1,'#031728');g.fillStyle=f;g.fillRect(0,430,w,ih-429)
@@ -665,7 +666,7 @@ async function boot(){
  catch{$('go').textContent='Mạng yếu, chạm để thử lại';$('go').disabled=false;$('go').onclick=()=>location.reload();return}
  progress(0);idle();sync();if(live)document.querySelector('.meter').style.display='none';requestAnimationFrame(loop)
  await loadFleet().catch(()=>{})
- pic(new Image(),'media/cua-b60b5342.webp').catch(()=>{});pic(new Image(),innerHeight<820?'media/trang-tri-nho-8e2f0bce.webp':'media/trang-tri-ca2726c7.webp').catch(()=>{});await storyArt()
+ pic(new Image(),'media/cua-b60b5342.webp').catch(()=>{});if(innerHeight<820)pic(new Image(),'media/trang-tri-nho-8e2f0bce.webp').catch(()=>{});await storyArt();pic(scenery,'media/trang-tri-ca2726c7.webp').catch(()=>{})
  if(!reduce&&noVideo)loadMoving().catch(()=>{});else if(!reduce)try{const b=await (await fetch('media/phim-ff0a6336.mp4')).blob();if(mode!=='result')film.src=URL.createObjectURL(b)}catch{}
  pic(...other).catch(()=>{})
 }
