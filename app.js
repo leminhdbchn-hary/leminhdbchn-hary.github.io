@@ -1669,7 +1669,7 @@ function toggleLoanForm(forceOpen){
   }
   if(!open){editingLoanId=null;clearLoanForm();}
 }
-function clearLoanForm(){formRateChanges=[];try{renderRateChgList();}catch(e){}['loanName','loanPrincipal','loanPaid','loanRate','loanTerm','loanInterestDay','loanFirstIDate','loanFirstPDate','loanNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const p=document.getElementById('loanPreview');if(p)p.innerHTML='';}
+function clearLoanForm(){formRateChanges=[];try{renderRateChgList();}catch(e){}['loanName','loanPrincipal','loanPaid','loanRate','loanTerm','loanInterestDay','loanFirstIDate','loanFirstPDate','loanPrincipalDay','loanNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const p=document.getElementById('loanPreview');if(p)p.innerHTML='';}
 
 /* Ngày danh nghĩa kỳ k: ngày D của tháng (tháng giải ngân + k); tháng thiếu ngày thì lấy ngày cuối tháng */
 function nominalDate(startDate,k,day){
@@ -1690,7 +1690,9 @@ function monthlyFrom(first,day,matNom){
   out.push({nominal:matNom,due:nextWorkday(matNom)});
   return out;
 }
-function loanSchKey(l){return l.startDate+'|'+l.termMonths+'|'+l.interestDay+'|'+l.type+'|'+(l.firstIDate||'')+'|'+(l.firstPDate||'');}
+function loanSchKey(l){return l.startDate+'|'+l.termMonths+'|'+l.interestDay+'|'+l.type+'|'+(l.firstIDate||'')+'|'+(l.firstPDate||'')+'|'+(l.pDayM||'');}
+/* v107: ngày trả gốc hàng tháng (pDayM, tên mới để không lẫn trường cũ principalDay): ô riêng, nếu trống thì lấy ngày của "ngày trả gốc đầu tiên", rồi tới ngày trả lãi */
+function loanPDay(l){return l.pDayM||(l.firstPDate?parseYmd(l.firstPDate).getDate():l.interestDay);}
 function loanSchedule(l){
   if(!l.startDate||!l.termMonths||!l.interestDay)return [];
   if(l._sch&&l._schKey===loanSchKey(l))return l._sch;
@@ -1712,9 +1714,10 @@ function loanSchedule(l){
 function loanPSchedule(l){
   const sch=loanSchedule(l);if(!sch.length)return [];
   if(l.type==='overdraft')return [sch[sch.length-1]];
-  if(!(l.firstPDate&&l.firstPDate>l.startDate))return sch;
+  const hasFirst=l.firstPDate&&l.firstPDate>l.startDate,pDay=loanPDay(l);
+  if(!hasFirst&&pDay===l.interestDay)return sch;
   if(l._psch&&l._pschKey===loanSchKey(l))return l._psch;
-  const out=monthlyFrom(l.firstPDate,parseYmd(l.firstPDate).getDate(),loanMatNominal(l));
+  const out=monthlyFrom(hasFirst?l.firstPDate:nominalDate(l.startDate,1,pDay),pDay,loanMatNominal(l));
   Object.defineProperty(l,'_psch',{value:out,writable:true,configurable:true,enumerable:false});
   Object.defineProperty(l,'_pschKey',{value:loanSchKey(l),writable:true,configurable:true,enumerable:false});
   return out;
@@ -1832,7 +1835,7 @@ function updateLoanPreview(){
   const start=document.getElementById('loanStartDate').value;
   if(!principal||!term||!day||!start){box.innerHTML='';return;}
   const tmp={type:formLoanType,principal,termMonths:term,interestDay:day,startDate:start,paidBefore:num('loanPaid'),history:[],iPaid:0,rate:parseFloat(document.getElementById('loanRate').value)||0,
-    firstIDate:loanFirstVal('loanFirstIDate',start),firstPDate:formLoanType==='consumer'?loanFirstVal('loanFirstPDate',start):''};
+    firstIDate:loanFirstVal('loanFirstIDate',start),firstPDate:formLoanType==='consumer'?loanFirstVal('loanFirstPDate',start):'',pDayM:formLoanType==='consumer'?readDay('loanPrincipalDay'):null};
   recalcLoan(tmp);
   const sch=loanSchedule(tmp),first=sch[0],mat=loanMaturity(tmp);
   const sh=s=>s.due!==s.nominal?' <span class="shift">(dời từ '+dmy(s.nominal)+')</span>':'';
@@ -1847,6 +1850,11 @@ function updateLoanPreview(){
 function loanFirstVal(id,start){const e=document.getElementById(id);const v=e?e.value:'';return v&&(!start||v>start)?v:'';}
 function onLoanFirstIDate(){
   const v=document.getElementById('loanFirstIDate').value,d=document.getElementById('loanInterestDay');
+  if(v&&d&&!d.value)d.value=String(parseYmd(v).getDate());
+  updateLoanPreview();
+}
+function onLoanFirstPDate(){
+  const v=document.getElementById('loanFirstPDate').value,d=document.getElementById('loanPrincipalDay');
   if(v&&d&&!d.value)d.value=String(parseYmd(v).getDate());
   updateLoanPreview();
 }
@@ -1874,7 +1882,9 @@ function saveLoan(){
   if(fP&&fP<=startDate){alert('Ngày trả gốc đầu tiên phải sau ngày giải ngân ('+dmy(startDate)+')');return;}
   if(fI&&fI>matN){alert('Ngày trả lãi đầu tiên phải trước ngày đáo hạn ('+dmy(matN)+')');return;}
   if(fP&&fP>matN){alert('Ngày trả gốc đầu tiên phải trước ngày đáo hạn ('+dmy(matN)+')');return;}
-  const firstSet=l=>{if(fI)l.firstIDate=fI;else delete l.firstIDate;if(fP)l.firstPDate=fP;else delete l.firstPDate;};
+  const pDayRaw=formLoanType==='consumer'?((document.getElementById('loanPrincipalDay')||{}).value||'').trim():'',pDay=pDayRaw?readDay('loanPrincipalDay'):null;
+  if(pDayRaw&&!pDay){alert('Ngày trả gốc hàng tháng phải từ 1 đến 31 (hoặc để trống)');return;}
+  const firstSet=l=>{if(fI)l.firstIDate=fI;else delete l.firstIDate;if(fP)l.firstPDate=fP;else delete l.firstPDate;if(pDay)l.pDayM=pDay;else delete l.pDayM;};
   const setBank=l=>{if(bankIdx!==''){const b=BANKS[parseInt(bankIdx)];l.bankCode=b.code;l.bankName=b.name;l.bankColor=b.color;}else{delete l.bankCode;delete l.bankName;delete l.bankColor;}};
   if(editingLoanId){
     const l=loans.find(x=>x.id===editingLoanId);if(!l)return;
@@ -1910,7 +1920,7 @@ function openEditLoan(id){
   document.getElementById('loanTerm').value=l.termMonths||'';
   document.getElementById('loanRate').value=l.rate||'';
   document.getElementById('loanInterestDay').value=l.interestDay||'';
-  {const a=document.getElementById('loanFirstIDate'),b=document.getElementById('loanFirstPDate');if(a)a.value=l.firstIDate||'';if(b)b.value=l.firstPDate||'';}
+  {const a=document.getElementById('loanFirstIDate'),b=document.getElementById('loanFirstPDate'),c=document.getElementById('loanPrincipalDay');if(a)a.value=l.firstIDate||'';if(b)b.value=l.firstPDate||'';if(c)c.value=l.pDayM||'';}
   document.getElementById('loanNote').value=l.note||'';
   formRateChanges=(l.rateChanges||[]).map(c=>({date:c.date,rate:c.rate}));renderRateChgList();
   document.getElementById('loanDisburseWrap').style.display='none';
@@ -3191,7 +3201,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='106';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='107';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
