@@ -1684,9 +1684,12 @@ function loanMaturity(l){
 /* v105: ngày đáo hạn danh nghĩa (chưa dời ngày nghỉ) */
 function loanMatNominal(l){return l.type==='overdraft'?addMonths(l.startDate,l.termMonths):nominalDate(l.startDate,l.termMonths,l.interestDay);}
 /* v105: chuỗi ngày hàng tháng bắt đầu từ ngày `first`, các kỳ sau vào ngày `day` của tháng kế tiếp; kỳ cuối luôn là ngày đáo hạn */
-function monthlyFrom(first,day,matNom){
+function monthlyFrom(first,day,matNom,mergeLast){
   const out=[];
-  for(let k=0;k<700;k++){const n=k===0?first:nominalDate(first,k,day);if(n>=matNom)break;out.push({nominal:n,due:nextWorkday(n)});}
+  for(let k=0;k<700;k++){const n=k===0?first:nominalDate(first,k,day);if(n>=matNom)break;
+    /* v108 (lịch gốc): kỳ thường rơi cùng tháng với ngày đáo hạn thì gộp vào kỳ đáo hạn */
+    if(mergeLast&&k>0&&n.slice(0,7)===matNom.slice(0,7))break;
+    out.push({nominal:n,due:nextWorkday(n)});}
   out.push({nominal:matNom,due:nextWorkday(matNom)});
   return out;
 }
@@ -1717,7 +1720,7 @@ function loanPSchedule(l){
   const hasFirst=l.firstPDate&&l.firstPDate>l.startDate,pDay=loanPDay(l);
   if(!hasFirst&&pDay===l.interestDay)return sch;
   if(l._psch&&l._pschKey===loanSchKey(l))return l._psch;
-  const out=monthlyFrom(hasFirst?l.firstPDate:nominalDate(l.startDate,1,pDay),pDay,loanMatNominal(l));
+  const out=monthlyFrom(hasFirst?l.firstPDate:nominalDate(l.startDate,1,pDay),pDay,loanMatNominal(l),true);
   Object.defineProperty(l,'_psch',{value:out,writable:true,configurable:true,enumerable:false});
   Object.defineProperty(l,'_pschKey',{value:loanSchKey(l),writable:true,configurable:true,enumerable:false});
   return out;
@@ -3201,7 +3204,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='107';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='108';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
