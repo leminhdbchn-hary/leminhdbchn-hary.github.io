@@ -342,6 +342,8 @@ input[type=date]::-webkit-date-and-time-value{text-align:left;}
 .ls-row{display:flex;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px dashed rgba(255,255,255,.06);align-items:baseline;}
 .ls-row .d{color:#e2c28b;font-weight:600;min-width:44px;}.ls-row .n{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}.ls-row .v{color:var(--text);white-space:nowrap;}
 .ls-row.od .d{color:var(--red);}
+.ls-row{align-items:center;}
+.ls-paid{flex:0 0 auto;padding:4px 10px;border-radius:999px;border:1px solid rgba(34,167,101,.55);background:transparent;color:var(--green);font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;}
 .loan-type-tabs{display:flex;gap:8px;margin-bottom:8px;}
 .loan-type-tabs button{flex:1;padding:11px 6px;border-radius:10px;border:1px solid rgba(194,154,92,.3);background:#0e0d0c;color:var(--sub);font-weight:600;font-size:13.5px;font-family:inherit;}
 .loan-type-tabs button.active{background:rgba(194,154,92,.18);border-color:#c29a5c;color:#e2c28b;}

@@ -1,0 +1,66 @@
+/* Kiểm thử v109: lãi tính theo ngày hợp đồng (khớp ngân hàng), ngày đáo hạn theo hợp đồng, lãi cộng dồn, nút "Đã trả".
+   Chạy: python3 -m http.server 8765  rồi  node tests/loanpaid.js */
+const { chromium } = require('playwright');
+const BASE = process.env.BASE || 'http://localhost:8765/index.html';
+let pass = 0, fail = 0; const fails = [];
+function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undefined ? ' → ' + JSON.stringify(x).slice(0, 700) : '')); } }
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const p = await ctx.newPage(); const errs = [], dialogs = []; p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => { dialogs.push(d.message()); d.accept(); });
+  await p.addInitScript(() => { if (!sessionStorage.getItem('s')) { sessionStorage.setItem('s', '1'); localStorage.clear(); ['tc_cloud_gate_skip', 'tc_onboarded', 'tc_swipe_hint'].forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('tc_last_backup', String(Date.now()));
+    localStorage.setItem('tc_wallets', JSON.stringify([{ id: 1, name: 'VCB', type: 'bank', balance: 50000000 }])); localStorage.setItem('tc_txs', '[]'); localStorage.setItem('tc_loans', '[]'); } });
+  await p.goto(BASE); await p.waitForTimeout(1500);
+  /* 1. khoản vay 1 tỷ như ảnh ngân hàng: giải ngân 15/04/2026, 5,4%/năm, lãi ngày 1, đáo hạn 09/04/2027 */
+  const b = await p.evaluate(() => {
+    const l = { v: 2, id: 1, type: 'overdraft', name: 'Vay 1 tỷ', principal: 1e9, paidBefore: 0, startDate: '2026-04-15', termMonths: 12, rate: 5.4, rateChanges: [], interestDay: 1, matDate: '2027-04-09', history: [], status: 'active' };
+    recalcLoan(l); const sch = loanSchedule(l); l.iPaid = sch.filter(s => s.nominal <= '2026-12-01').length; loans.push(l);
+    const ni = nextInterestDue(l), np = nextPrincipalDue(l), mat = loanMaturity(l), acc = loanAccrued(l);
+    const today = todayStr(), accDays = daysBetween('2026-12-01', today);
+    return { first: sch[0].nominal, last: sch[sch.length - 1].nominal, ni, np: np && { nominal: np.nominal, amount: np.amount }, mat, acc, accExp: Math.round(1e9 * 0.054 * accDays / 365), today };
+  });
+  ok(b.first === '2026-05-01' && b.last === '2027-04-09' && b.mat === '2027-04-09', '1 lịch: kỳ lãi đầu 01/05/2026, đáo hạn đúng 09/04/2027 theo hợp đồng', b);
+  ok(b.ni.nominal === '2027-01-01' && b.ni.days === 31 && b.ni.amount === 4586301, '2 lãi kỳ 01/01/2027 = 4.586.301 đ (31 ngày) – khớp ngân hàng, dù 01/01 là ngày lễ', b.ni);
+  ok(b.ni.due > b.ni.nominal, '2b ngày thu tiền vẫn lùi sang ngày làm việc (sau 01/01/2027)', b.ni.due);
+  ok(b.np.nominal === '2027-04-09' && b.np.amount === 1e9, '3 kỳ trả gốc tiếp theo 09/04/2027, 1.000.000.000 đ', b.np);
+  ok(b.today < '2026-12-01' || b.today > '2027-01-01' || (b.acc.from === '2026-12-01' && b.acc.amount === b.accExp), '4 lãi cộng dồn từ 01/12 đến hôm nay khớp công thức ngân hàng (25/12: 3.550.685 đ)', b);
+  /* 5. thẻ khoản vay hiện lãi cộng dồn + kỳ lãi tiếp theo */
+  const card = await p.evaluate(() => { showScreen('loans'); renderLoans(); return document.querySelector('.loan-item').innerText; });
+  ok(/Lãi cộng dồn đến hôm nay/.test(card) && /4\.586\.301/.test(card) && /01\/01\/2027/.test(card), '5 thẻ khoản vay hiện "Lãi cộng dồn" và "Kỳ trả lãi tiếp theo 4.586.301"', card.slice(0, 400));
+  /* 6. nút "Đã trả" ở ô Tổng gốc lãi kỳ tiếp theo – khoản thấu chi còn nợ kỳ 01/11 (dời 02/11) */
+  const od = await p.evaluate(() => {
+    const l = { v: 2, id: 2, type: 'overdraft', name: 'Thấu chi', principal: 100000000, paidBefore: 0, startDate: '2026-08-01', termMonths: 12, rate: 10, rateChanges: [], interestDay: 1, history: [], status: 'active' };
+    recalcLoan(l); l.iPaid = loanSchedule(l).filter(s => s.nominal < '2026-11-01').length; loans.push(l); renderLoans();
+    const rows = [...document.querySelectorAll('#loanMonthBox .ls-row')].filter(r => /Thấu chi/.test(r.innerText));
+    return { n: rows.length, txt: rows.map(r => r.innerText), btn: rows.every(r => r.querySelector('.ls-paid')), iPaid: l.iPaid, first: rows[0] && rows[0].innerText };
+  });
+  ok(od.n >= 1 && od.btn && /02\/11/.test(od.first), '6 kỳ 01/11 (dời 02/11, Chủ nhật) chưa trả hiện ở ô tổng, có nút "Đã trả"', od);
+  /* 7. bấm "Đã trả" → chọn "chỉ đánh dấu" → kỳ đó thành ✓, không trừ ví, không tạo giao dịch */
+  const m = await p.evaluate(async () => {
+    const l = loans.find(x => x.id === 2), w0 = wallets[0].balance, t0 = txs.length, ip0 = l.iPaid;
+    const row = [...document.querySelectorAll('#loanMonthBox .ls-row')].find(r => /Thấu chi/.test(r.innerText) && /02\/11/.test(r.innerText));
+    row.querySelector('.ls-paid').click(); await new Promise(r => setTimeout(r, 200));
+    const title = document.querySelector('#appModal h3').innerText, preI = document.getElementById('ldpI').value;
+    document.getElementById('ldpW').value = '__mark'; saveLoanDuePay(2, row.querySelector('.ls-paid').getAttribute('onclick').match(/'([\d-]+)'/)[1]);
+    const sch = loanSchedule(l);
+    return { title, preI, ip: l.iPaid - ip0, wallet: wallets[0].balance === w0, tx: txs.length === t0, hist: l.history[0] && l.history[0].markOnly, novStillOverdue: [...document.querySelectorAll('#loanMonthBox .ls-row')].some(r => /Thấu chi/.test(r.innerText) && /02\/11/.test(r.innerText)) };
+  });
+  ok(/Đã trả kỳ/.test(m.title) && m.preI && m.ip >= 1 && m.wallet && m.tx && m.hist && !m.novStillOverdue, '7 "Đã trả" + "chỉ đánh dấu": kỳ 02/11 hết quá hạn, không trừ ví, không tạo giao dịch', m);
+  /* 8. bảng lịch trả nợ: kỳ đã đến hạn mà chưa trả có nút "Đã trả"; trả bằng ví → trừ ví, có giao dịch */
+  const w = await p.evaluate(async () => {
+    const l = loans.find(x => x.id === 2); renderLoans(); toggleLoanSched(l.id);
+    const btns = [...document.querySelectorAll('#loanSched_' + l.id + ' .ls-paid')];
+    if (!btns.length) return { none: true };
+    const date = btns[0].getAttribute('onclick').match(/'([\d-]+)'/)[1];
+    openLoanDuePay(l.id, date); const w0 = wallets[0].balance, t0 = txs.length, amt = num('ldpI');
+    document.getElementById('ldpW').value = '1'; saveLoanDuePay(l.id, date);
+    return { date, amt, paid: w0 - wallets[0].balance, tx: txs.length - t0, item: txs[0].item };
+  });
+  ok(w.none || (w.amt > 0 && w.paid === w.amt && w.tx === 1 && w.item === 'Trả lãi vay'), '8 nút "Đã trả" trong lịch trả nợ: trả từ ví → trừ ví đúng số lãi, tạo giao dịch "Trả lãi vay"', w);
+  /* 9. biểu mẫu: ô ngày đáo hạn lưu & mở lại được */
+  const f = await p.evaluate(() => { openEditLoan(1); const v = document.getElementById('loanMatDate').value; saveLoan(); return { v, mat: loans.find(x => x.id === 1).matDate }; });
+  ok(f.v === '2027-04-09' && f.mat === '2027-04-09', '9 sửa khoản vay: ô "Ngày đáo hạn theo hợp đồng" hiện lại và giữ nguyên', f);
+  ok(errs.length === 0, '10 không lỗi JS', errs);
+  await browser.close();
+  console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);
+})();

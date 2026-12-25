@@ -55,7 +55,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   ok(L && L.rate === 10 && L.rateChanges.length === 2 && L.rateChanges[0].date === '2026-02-01' && L.rateChanges[1].rate === 9, 'lưu khoản vay kèm các lần điều chỉnh (từ chối ngày trước giải ngân)', L && L.rateChanges);
   ok(await p.evaluate(() => loanRateAt(loans[0], '2026-01-31')) === 10 && await p.evaluate(() => loanRateAt(loans[0], '2026-02-01')) === 12 && await p.evaluate(() => loanRateAt(loans[0], '2026-06-01')) === 9, 'lãi suất theo ngày: 31/1 = 10%, 1/2 = 12%, 1/6 = 9%');
   const ni = await p.evaluate(() => { const l = loans[0]; l.iPaid = 0; return nextInterestDue(l); });
-  const exp = await p.evaluate(() => { const l = loans[0]; const ni = nextInterestDue(l); return loanInterestFor(l, l.balance, ni.from, ni.due).amount; });
+  const exp = await p.evaluate(() => { const l = loans[0]; const ni = nextInterestDue(l); return loanInterestFor(l, l.balance, ni.from, ni.nominal).amount; }); /* v109: lãi tính đến ngày hợp đồng, không phải ngày thu đã dời */
   ok(ni.amount === exp && ni.segs.length >= 1, 'nextInterestDue dùng lãi suất theo đoạn', ni);
   const sumPeriods = await p.evaluate(() => { const l = loans[0]; let a = 0, b = 0; const n = loanSchedule(l).length; for (let j = 0; j < n; j++) { a += loanPeriodInterest(l, j).amount; } const l2 = JSON.parse(JSON.stringify(l)); l2.rateChanges = []; for (let j = 0; j < n; j++) { b += loanPeriodInterest(l2, j).amount; } return { a, b }; });
   ok(sumPeriods.a !== sumPeriods.b, 'có điều chỉnh thì tổng lãi các kỳ khác khi không điều chỉnh', sumPeriods);
