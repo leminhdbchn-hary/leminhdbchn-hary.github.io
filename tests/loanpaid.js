@@ -82,6 +82,20 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   /* 14. biểu mẫu có lựa chọn tự thu; chọn "Không" thì không tự đánh dấu */
   const fm = await p.evaluate(() => { openEditLoan(3); const sel = document.getElementById('loanAutoPay'); const opts = [...sel.options].map(o => o.value); const v = sel.value; sel.value = ''; saveLoan(); return { opts, v, ap: loans.find(x => x.id === 3).autoPay }; });
   ok(fm.v === '__mark' && fm.opts.includes('') && fm.opts.includes('1') && fm.ap === '', '14 biểu mẫu: chọn tự thu (mặc định "tự đánh dấu"), có thể tắt', fm);
+  /* 15. v111: tự sửa tiền lãi kỳ tiếp theo theo số ngân hàng */
+  const ov = await p.evaluate(() => {
+    const l = { v: 2, id: 5, type: 'overdraft', name: 'Vay 2,45 tỷ', principal: 2450000000, paidBefore: 0, startDate: '2026-11-30', termMonths: 12, rate: 4.8, rateChanges: [], interestDay: 1, firstIDate: '2027-01-01', history: [], status: 'active', iPaid: 0, autoPay: '' };
+    recalcLoan(l); loans.push(l); const auto32 = nextInterestDue(l);
+    renderLoans(); const card = [...document.querySelectorAll('.loan-item')].find(c => /Vay 2,45 tỷ/.test(c.innerText));
+    const btn = [...card.querySelectorAll('button')].find(b => b.innerText === 'Sửa' && /editLoanInterest/.test(b.getAttribute('onclick')));
+    btn.click(); document.getElementById('lioAmt').value = '10.300.000'; saveLoanInterest(5, '2027-01-01');
+    const ni = nextInterestDue(l), sum = loanDueUntil(l, '2027-01-05').i;
+    const card2 = [...document.querySelectorAll('.loan-item')].find(c => /Vay 2,45 tỷ/.test(c.innerText)).innerText;
+    editLoanInterest(5, '2027-01-01'); document.getElementById('lioAmt').value = ''; saveLoanInterest(5, '2027-01-01');
+    return { a32: auto32.amount, d32: auto32.days, man: ni.amount, manual: ni.manual, sum, card2: /10\.300\.000/.test(card2) && /số bạn nhập/.test(card2), back: nextInterestDue(l).amount, stored: !!JSON.parse(localStorage.getItem('tc_loans')).find(x => x.id === 5) };
+  });
+  ok(ov.a32 === 10310137 && ov.d32 === 32, '15 giải ngân 30/11, lãi đầu tiên 01/01/2027: app tự tính 32 ngày = 10.310.137 đ (khớp ngân hàng)', ov);
+  ok(ov.man === 10300000 && ov.manual && ov.sum === 10300000 && ov.card2 && ov.back === 10310137 && ov.stored, '16 nút "Sửa" tiền lãi: dùng số bạn nhập ở thẻ + ô tổng; để trống thì quay lại số tự tính', ov);
   ok(errs.length === 0, '10 không lỗi JS', errs);
   await browser.close();
   console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);

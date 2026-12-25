@@ -1791,14 +1791,32 @@ function nextInterestDue(l){
   /* v109: số ngày tính lãi theo NGÀY HỢP ĐỒNG (chưa dời), như ngân hàng; ngày thu tiền (due) vẫn dời sang ngày làm việc */
   const from=i===0?l.startDate:sch[i-1].nominal;const s=sch[i];
   const days=Math.max(0,daysBetween(from,s.nominal));
-  const calc=loanInterestFor(l,l.balance||0,from,s.nominal);
-  return {due:s.due,nominal:s.nominal,from,days,idx:i+1,amount:calc.amount,segs:calc.segs};
+  const calc=loanInterestFor(l,l.balance||0,from,s.nominal);const ov=loanIOver(l,s.nominal);
+  return {due:s.due,nominal:s.nominal,from,days,idx:i+1,amount:ov!=null?ov:calc.amount,auto:calc.amount,manual:ov!=null,segs:calc.segs};
+}
+/* v111: tiền lãi người dùng tự sửa cho một kỳ (theo số ngân hàng báo): l.iOver = {ngày hợp đồng: số tiền} */
+function loanIOver(l,nominal){const o=l.iOver;return o&&o[nominal]!=null&&o[nominal]>=0?o[nominal]:null;}
+function editLoanInterest(id,nominal){
+  const l=loans.find(x=>x.id===id);if(!l)return;
+  const ni=nextInterestDue(l);const cur=loanIOver(l,nominal);
+  openModal('<h3>Sửa tiền lãi kỳ '+dmy(nominal)+'</h3><div class="we-form">'+
+    '<label>Khoản vay</label><div class="we-in" style="opacity:.8">'+escH(l.name)+'</div>'+
+    '<label>Tiền lãi kỳ này (VND)</label><input id="lioAmt" class="we-in" type="tel" inputmode="numeric" value="'+(cur!=null?fmtShort(cur):'')+'" placeholder="'+(ni?fmtShort(ni.auto):'')+'" oninput="fmtInput(this)">'+
+    '<div class="we-hint">Nhập đúng số ngân hàng báo. App tự tính: <b>'+(ni?fmt(ni.auto):'—')+'</b>'+(ni?' ('+ni.days+' ngày từ '+dmy(ni.from)+')':'')+'. Để trống rồi Lưu để dùng lại số app tự tính.</div>'+
+    '</div><div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal()">Huỷ</button><button class="edit-modal-save" onclick="saveLoanInterest('+id+',\''+nominal+'\')">Lưu</button></div>');
+}
+function saveLoanInterest(id,nominal){
+  const l=loans.find(x=>x.id===id);if(!l)return closeAppModal();
+  const raw=(document.getElementById('lioAmt').value||'').replace(/\D/g,'');
+  l.iOver=l.iOver||{};if(raw)l.iOver[nominal]=parseInt(raw,10);else delete l.iOver[nominal];
+  saveAll();closeAppModal();renderLoans();renderHome();
+  showMiniToast(raw?'✓ Đã sửa tiền lãi kỳ '+dmy(nominal)+': '+fmt(parseInt(raw,10)):'Đã dùng lại số app tự tính');
 }
 function loanAccruedHtml(l){
   if(l.status==='closed'||!l.termMonths)return '';
   const a=loanAccrued(l),ni=nextInterestDue(l);
   return '<div><span>Lãi cộng dồn đến hôm nay</span><b>'+fmt(a.amount)+'</b>'+(a.days?'<small style="display:block">'+a.days+' ngày từ '+dmy(a.from)+'</small>':'')+'</div>'+
-    '<div><span>Kỳ trả lãi tiếp theo</span><b>'+(ni?fmt(ni.amount):'—')+'</b>'+(ni?'<small style="display:block">'+dmy(ni.nominal)+(ni.due!==ni.nominal?' (thu '+dmy(ni.due)+')':'')+' · '+ni.days+' ngày</small>':'')+'</div>';
+    '<div><span>Kỳ trả lãi tiếp theo</span><b>'+(ni?fmt(ni.amount):'—')+'</b>'+(ni?' <button type="button" class="ls-paid" onclick="editLoanInterest('+l.id+',\''+ni.nominal+'\')">Sửa</button><small style="display:block">'+dmy(ni.nominal)+(ni.due!==ni.nominal?' (thu '+dmy(ni.due)+')':'')+' · '+(ni.manual?'số bạn nhập theo ngân hàng':ni.days+' ngày')+'</small>':'')+'</div>';
 }
 /* v109: lãi cộng dồn đến hôm nay (từ kỳ trả lãi gần nhất theo ngày hợp đồng, hoặc từ ngày giải ngân) */
 function loanAccrued(l){
@@ -1813,7 +1831,8 @@ function loanPeriodInterest(l,j){
   const sch=loanSchedule(l);const from=j===0?l.startDate:sch[j-1].nominal;const days=Math.max(0,daysBetween(from,sch[j].nominal));
   let bal=l.balance||0;
   if(j>(l.iPaid||0)&&l.type==='consumer'){const k=loanPSchedule(l).filter(s=>s.nominal<=from).length;bal=Math.max(0,l.principal-Math.max(loanPaidPrincipal(l),cumPrincipal(l,k)));}
-  return {days,from,amount:loanInterestFor(l,bal,from,sch[j].nominal).amount};
+  const ov=loanIOver(l,sch[j].nominal);
+  return {days,from,amount:ov!=null?ov:loanInterestFor(l,bal,from,sch[j].nominal).amount};
 }
 /* Các khoản gốc/lãi chưa trả có hạn đến ngày `until` (gồm cả khoản quá hạn) */
 function loanDueUntil(l,until){
@@ -3274,7 +3293,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='110';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='111';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
