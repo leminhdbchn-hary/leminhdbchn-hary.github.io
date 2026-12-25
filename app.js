@@ -2377,15 +2377,14 @@ function showMilestoneModal(a){
 }
 function closeMilestoneModal(){document.getElementById('rwMilestoneModal').classList.remove('show');}
 
-const PET_IMGS=[];for(let i=1;i<=14;i++)PET_IMGS.push('pets/stage'+i+'.jpg');
+/* v115: đã xoá ảnh/video linh thú (chế độ Tu tiên bỏ từ v102) – mã cũ trỏ sang ảnh Mèo Xu để không gọi tệp không còn */
+const PET_IMGS=[];for(let i=1;i<=14;i++)PET_IMGS.push('icon-192.png');
 const PET_TALK={
   1:['Linh khí đang tụ lại quanh ta~ ✨','Chủ nhân ghi chép chi tiêu để ta tu luyện nhé!','Chi tiêu hợp lý, linh lực gấp đôi đó~','Meo~ hôm nay chủ nhân tiết kiệm chưa?'],
   2:['Tâm cảnh thanh tịnh, tiền tài tự đến 🌙','Buông bỏ chi tiêu thừa, tu vi tăng tiến~','Ta cảm nhận được niết bàn đang đến gần!'],
   3:['Không kiếp vô biên, cùng chủ nhân đồng hành 💫','Thần thú hộ mệnh túi tiền của người!','Đạo tiết kiệm, vạn pháp quy nhất~']
 };
-// Video động theo cảnh giới (index 0 = Ngưng Khí). Thêm video khác: PET_VIDEOS[1]='data:video/mp4;base64,...'
-// Video mỗi cảnh giới: pets/1.mp4 ... pets/14.mp4. Muốn đổi video chỉ cần thay file cùng tên.
-const PET_VIDEOS={};for(let i=0;i<14;i++)PET_VIDEOS[i]='pets/'+(i+1)+'.mp4';
+const PET_VIDEOS={}; /* v115: không còn video linh thú */
 let petPreviewSt=null; // xem lại cảnh giới đã đạt
 function petStageIndex(){const p=rewardProfile.total_points||0;let i=0;PET_STAGES.forEach((a,k)=>{if(p>=a.required)i=k;});return i;}
 function renderPet(){
@@ -3083,7 +3082,7 @@ function quickAdd(i){
 /* ---------- BỘ SƯU TẬP NHÂN VẬT ---------- */
 /* Thêm nhân vật mới: tải video + ảnh vào thư mục characters rồi thêm 1 dòng vào danh sách này */
 const CHARACTERS=[
-  {id:'c1',name:'Ngân Thương Tiểu Tướng',rarity:'Hiếm',need:0,video:'characters/char1.mp4',poster:'characters/char1.jpg',desc:'Người bạn đồng hành đầu tiên. Tay cầm ngân thương, luôn canh giữ túi tiền của bạn.'}
+  {id:'c1',name:'Ngân Thương Tiểu Tướng',rarity:'Hiếm',need:0,video:'',poster:'icon-192.png',desc:'Người bạn đồng hành đầu tiên. Tay cầm ngân thương, luôn canh giữ túi tiền của bạn.'}
 ];
 const RARITY_COLOR={'Thường':'#a99d8d','Hiếm':'#4fa3ff','Sử thi':'#b67cff','Huyền thoại':'#f0c24b'};
 const CHAR_SLOTS=6;
@@ -3305,7 +3304,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='114';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='115';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
