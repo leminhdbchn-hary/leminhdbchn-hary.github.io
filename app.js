@@ -2023,7 +2023,9 @@ function loanScheduleHtml(l){
     if(r.p){const k=r.p;
       if(l.type==='consumer'){const need=cumPrincipal(l,k)-cumPrincipal(l,k-1);const covered=Math.min(need,Math.max(0,paid-cumPrincipal(l,k-1)));g=covered>=need?'<span style="color:var(--green)">✓ đã trả</span>':(covered>0?'còn '+fmtShort(need-covered):fmtShort(need));}
       else g=l.balance>0?fmtShort(l.balance):'<span style="color:var(--green)">✓</span>';}
-    const iCell=r.i?(r.i<=(l.iPaid||0)?'<span style="color:var(--green)">✓</span>':(s.due<=todayStr()&&l.status!=='closed'?'chưa <button type="button" class="ls-paid" onclick="openLoanDuePay('+l.id+',\''+s.due+'\')">Đã trả</button>':'chưa')):'—';
+    /* v113: kỳ chưa trả hiện kèm tiền lãi dự tính */
+    const iAmt=r.i&&r.i>(l.iPaid||0)&&l.status!=='closed'?loanPeriodInterest(l,r.i-1).amount:0;
+    const iCell=r.i?(r.i<=(l.iPaid||0)?'<span style="color:var(--green)">✓</span>':'chưa'+(iAmt?' <small style="color:var(--sub)">~'+fmtShort(iAmt)+'</small>':'')+(s.due<=todayStr()&&l.status!=='closed'?' <button type="button" class="ls-paid" onclick="openLoanDuePay('+l.id+',\''+s.due+'\')">Đã trả</button>':'')):'—';
     return '<tr><td>'+(ix+1)+'</td><td>'+dmy(s.due)+(s.due!==s.nominal?'<span class="shift">*</span>':'')+'</td><td>'+g+'</td><td>'+iCell+'</td></tr>';
   }).join('');
   return '<div class="loan-sched" id="loanSched_'+l.id+'" style="display:none;"><table><tr><th>Kỳ</th><th>Ngày trả</th><th>Gốc</th><th>Lãi</th></tr>'+rows+'</table>'+
@@ -3303,7 +3305,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='112';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='113';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
@@ -3556,7 +3558,9 @@ function profileSetLoginName(u){pfSet('tc_user_name',u?String(u).slice(0,40):'')
 function pfEsc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function pfInitialHtml(name){
   const ch=(String(name).trim()[0]||'U').toUpperCase();let h=0;for(const c of String(name))h=(h*31+c.charCodeAt(0))%360;
-  return '<span class="pf-ini" style="background:hsl('+h+',55%,45%)">'+pfEsc(ch)+'</span>';
+  /* v113: tông vàng/xanh lá/xanh ngọc sáng hơn → hạ độ sáng để chữ trắng luôn đủ rõ */
+  const L=h>=20&&h<=200?30:40; /* chữ trắng ≥ 4,75:1 với mọi tông */
+  return '<span class="pf-ini" style="background:hsl('+h+',55%,'+L+'%)">'+pfEsc(ch)+'</span>';
 }
 function pfAvatarHtml(){
   const src=profileAvatar(),name=profileName();

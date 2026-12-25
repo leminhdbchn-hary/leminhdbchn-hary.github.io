@@ -125,7 +125,11 @@ function renderDebtCard(){
   if(adv.length)rows.push({ic:'🍻',lb:'Tạm ứng chờ thu',v:adv.reduce((s,o)=>s+o.t.amount-o.back,0),sub:adv.length+' khoản ăn chung chưa được trả',go:'openAdvances()',sign:1});
   const al=loans.filter(l=>{try{ensureLoanV2(l);}catch(e){}return l.status!=='closed';});
   if(al.length){const ms=loanNextSummary(),nx=ms.rows[0];
-    rows.push({ic:'🏦',lb:'Dư nợ vay ngân hàng',v:al.reduce((s,l)=>s+(l.balance||0),0),sub:(al.length>1?al.length+' khoản · ':'')+(nx?(ms.overdue?'Quá hạn, cần trả ':'Kỳ tới '+dmy(nx.date).slice(0,5)+': ')+fmtShort(ms.p+ms.i):'Không có kỳ sắp đến hạn'),od:ms.overdue||(nx&&daysBetween(today,nx.date)<=1),go:"showScreen('loans')",sign:-1});}
+    /* v113: số tiền của NGÀY gần nhất (không cộng gộp mọi khoản), kèm tổng kỳ tới nếu có nhiều ngày */
+    let sub='Không có kỳ sắp đến hạn';
+    if(nx){const odRows=ms.rows.filter(r=>r.date<today),sameDay=ms.rows.filter(r=>r.date===nx.date),amt=(ms.overdue?odRows:sameDay).reduce((s,r)=>s+r.p+r.i,0),tot=ms.p+ms.i;
+      sub=(ms.overdue?'Quá hạn, cần trả '+fmtShort(amt):'Kỳ tới '+dmy(nx.nominal||nx.date).slice(0,5)+': '+fmtShort(amt))+(tot>amt?' · tổng kỳ tới '+fmtShort(tot):'');}
+    rows.push({ic:'🏦',lb:'Dư nợ vay ngân hàng',v:al.reduce((s,l)=>s+(l.balance||0),0),sub:(al.length>1?al.length+' khoản · ':'')+sub,od:ms.overdue||(nx&&daysBetween(today,nx.date)<=1),go:"showScreen('loans')",sign:-1});}
   if(inn.length){const s=soon(inn);rows.push({ic:'💳',lb:'Đang nợ người khác',v:sum(inn),sub:inn.length+' người'+(s?' · '+s.t:''),od:s&&s.od,go:"openDebts('in')",sign:-1});}
   if(!rows.length){el.style.display='none';el.innerHTML='';return;}
   const net=rows.reduce((s,r)=>s+r.sign*r.v,0);

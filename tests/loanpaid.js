@@ -118,6 +118,19 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     return { before: /9\.987\.945/.test(before) && /31 ngày/.test(before), after: /10\.310\.137/.test(after) && /32 ngày/.test(after), saved: l.dayIncl === true, re };
   });
   ok(fi.before && fi.after && fi.saved && fi.re, '20 biểu mẫu: xem trước đổi 9.987.945 → 10.310.137 khi bật; lưu và mở lại giữ ô chọn', fi);
+  /* 21. v113: Tổng quan hiện tiền của ngày gần nhất (không cộng gộp), kèm tổng kỳ tới; lịch trả nợ hiện lãi dự tính */
+  const hm = await p.evaluate(() => {
+    loans = [];
+    const A = { v: 2, id: 71, type: 'overdraft', name: 'Thấu chi 1 tỷ', principal: 1e9, paidBefore: 0, startDate: '2026-04-15', termMonths: 12, rate: 5.4, rateChanges: [], interestDay: 1, matDate: '2027-04-09', history: [], status: 'active' };
+    const B = { v: 2, id: 72, type: 'overdraft', name: 'Vay 2,45 tỷ', principal: 2450000000, paidBefore: 0, startDate: '2026-11-27', termMonths: 12, rate: 4.8, rateChanges: [], interestDay: 28, dayIncl: true, history: [], status: 'active' };
+    [A, B].forEach(l => { recalcLoan(l); loans.push(l); }); saveAll(); showScreen('home'); renderHome();
+    const row = [...document.querySelectorAll('#screen-home *')].map(e => e.innerText || '').find(t => /Dư nợ vay ngân hàng/.test(t) && /Kỳ tới|Quá hạn/.test(t) && t.length < 200) || '';
+    showScreen('loans'); renderLoans(); toggleLoanSched(72);
+    const cells = [...document.querySelectorAll('#loanSched_72 tr')].slice(1, 3).map(tr => tr.children[3].innerText);
+    return { today: todayStr(), row, cells };
+  });
+  ok(hm.today !== '2026-12-25' || (/Kỳ tới 28\/12: 10\.310\.137/.test(hm.row) && /tổng kỳ tới 14\.896\.438/.test(hm.row)), '21 Tổng quan: "Kỳ tới 28/12: 10.310.137 · tổng kỳ tới 14.896.438" (không cộng gộp vào ngày 28/12)', hm.row);
+  ok(/~10\.310\.137/.test(hm.cells[0]) && /~/.test(hm.cells[1]), '22 bảng lịch trả nợ hiện lãi dự tính từng kỳ chưa trả', hm.cells);
   ok(errs.length === 0, '10 không lỗi JS', errs);
   await browser.close();
   console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);

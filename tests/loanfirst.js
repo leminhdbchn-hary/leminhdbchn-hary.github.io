@@ -28,7 +28,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   const due = await p.evaluate(() => { const l = loans[loans.length - 1]; const a = loanDueUntil(l, '2027-05-31'), b = loanDueUntil(l, '2027-06-30'); return { p1: a.p, i1: a.iCount, p2: b.p, i2: b.iCount }; });
   ok(due.p1 === 0 && due.i1 === 3 && due.p2 === 12000000 && due.i2 === 4, '6 đến 31/05 chỉ có 3 kỳ lãi, chưa có gốc; đến 30/06 có thêm kỳ gốc đầu', due);
   const html = await p.evaluate(() => { renderLoans(); const l = loans[loans.length - 1]; toggleLoanSched(l.id); const rows = [...document.querySelectorAll('#loanSched_' + l.id + ' tr')].slice(1).map(tr => [...tr.children].map(td => td.innerText)); return rows; });
-  ok(html.length === 13 && html[0][2] === '—' && html[3][2] !== '—' && html[0][3] === 'chưa', '7 bảng lịch trả nợ: 3 kỳ đầu chỉ trả lãi (gốc "—"), từ kỳ 4 có gốc', html.slice(0, 5));
+  ok(html.length === 13 && html[0][2] === '—' && html[3][2] !== '—' && /^chưa/.test(html[0][3]), '7 bảng lịch trả nợ: 3 kỳ đầu chỉ trả lãi (gốc "—"), từ kỳ 4 có gốc', html.slice(0, 5));
   /* 8. sửa khoản vay: mở lại thấy 2 ngày; xoá ngày gốc → gốc trả cùng ngày lãi */
   const e = await p.evaluate(() => { const l = loans[loans.length - 1]; openEditLoan(l.id); const a = document.getElementById('loanFirstIDate').value, b = document.getElementById('loanFirstPDate').value;
     document.getElementById('loanFirstPDate').value = ''; saveLoan(); return { a, b, fp: l.firstPDate, n: loanPSchedule(l).length, mp: loanMonthlyPrincipal(l), first: loanPSchedule(l)[0].nominal }; });
