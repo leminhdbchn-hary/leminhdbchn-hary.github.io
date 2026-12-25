@@ -158,16 +158,48 @@ function qeParse(text){
   /* ghi chú = phần chữ còn lại (bỏ số tiền, ngày) */
   let note=orig;cut.sort((x,y)=>y[0]-x[0]).forEach(([s,e])=>{note=note.slice(0,s)+' '+note.slice(e);});
   note=note.replace(/\s+/g,' ').trim();
+  res.core=qeClean(note); /* v114: phần chữ còn lại (đã bỏ số tiền, ngày, ví) – dùng để học thói quen */
   if(kwHit&&normKeepLen(note).replace(/[^a-z0-9]/g,'')===kwHit.k.replace(/[^a-z0-9]/g,''))note='';
   res.note=note;
   return res;
+}
+/* v114: NHẬP NHANH TỰ HỌC – dựa vào các giao dịch đã ghi (180 ngày gần nhất):
+   • hạng mục: từ chưa có trong từ điển → hạng mục bạn từng xếp cho từ đó (suggestCat)
+   • số tiền: cùng nội dung, ít nhất 3/5 lần gần nhất cùng một số tiền → điền sẵn
+   • ví: không nhắc tên ví → ví bạn hay dùng nhất cho nội dung/hạng mục đó (≥2 lần, ≥50%, hơn hẳn ví thứ hai)
+   • cùng nội dung ≥2 lần xếp vào hạng mục khác từ điển → theo thói quen của bạn */
+function qeTxKey(t){return qeClean(t.note)||qeClean(t.item);}
+function qeAnalyze(txt){
+  const r=qeParse(txt);r.learned=[];
+  const type=r.type||(currentType==='thu'?'thu':'chi');
+  if(!r.item&&r.core&&typeof suggestCat==='function'){try{const s=suggestCat(r.note||txt,type);if(s&&s.learned){r.type=type;r.group=s.g;r.item=s.it;r.learned.push('item');}}catch(e){}}
+  const ty=r.type||type,since=addDays(todayStr(),-180);
+  const hist=(typeof txs!=='undefined'?txs:[]).filter(t=>t&&t.type===ty&&!t.loanId&&!t.debtId&&!t.advOf&&!t.split&&!t.bankAuto&&(t.date||'')>=since);
+  const same=r.core?hist.filter(t=>qeTxKey(t)===r.core):[];
+  /* thói quen của bạn ưu tiên hơn từ điển: cùng nội dung ≥2 lần, đa số xếp vào một hạng mục khác → dùng hạng mục đó */
+  if(same.length>=2){const c={};same.slice(0,10).forEach(t=>{const k=t.group+'|'+t.item;c[k]=(c[k]||0)+1;});
+    const top=Object.keys(c).sort((a,b)=>c[b]-c[a])[0],n=Math.min(10,same.length);
+    if(top&&c[top]>=2&&c[top]/n>=0.6){const [g,it]=top.split('|');if(it!==r.item&&catValid(ty,g,it)){r.type=ty;r.group=g;r.item=it;if(!r.learned.includes('item'))r.learned.push('item');}}}
+  if(!r.amount&&!r.fx&&same.length>=3){
+    const cnt={};same.slice(0,5).forEach(t=>{cnt[t.amount]=(cnt[t.amount]||0)+1;});
+    const top=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0];
+    if(top&&cnt[top]>=3&&+top>0){r.amount=+top;r.learned.push('amount');}
+  }
+  if(!r.walletId){
+    const pool=(same.length>=2?same:(r.item?hist.filter(t=>t.item===r.item&&t.group===r.group):[])).slice(0,20);
+    const acc=document.getElementById('accSelect'),okW=id=>!acc||!acc.options.length||[...acc.options].some(o=>o.value===String(id));
+    const cnt={};pool.forEach(t=>{if(t.walletId!=null&&okW(t.walletId))cnt[t.walletId]=(cnt[t.walletId]||0)+1;});
+    const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+    if(ids.length&&cnt[ids[0]]>=2&&cnt[ids[0]]/pool.length>=0.5&&cnt[ids[0]]>(cnt[ids[1]]||0)){const w=wallets.find(x=>String(x.id)===ids[0]);if(w){r.walletId=w.id;r.walletName=w.name;r.learned.push('wallet');}}
+  }
+  return r;
 }
 let qeTimer=null,qeSetNote='';
 function qeRun(){
   const inp=document.getElementById('qeInput'),hint=document.getElementById('qeHint');if(!inp)return;
   const txt=inp.value.trim();
   if(!txt){if(hint)hint.textContent='';return;}
-  const r=qeParse(txt);
+  const r=qeAnalyze(txt),L=k=>r.learned.includes(k)?' (thói quen)':'';
   if(r.type&&r.type!==currentType&&(currentType==='chi'||currentType==='thu'))setType(r.type);
   if(r.fx){fxSet(r.fx.cur,r.fx.amt);}
   else if(r.amount){fxSet('VND');document.getElementById('amountInput').value=fmtShort(r.amount);}
@@ -177,9 +209,9 @@ function qeRun(){
   const noteEl=document.getElementById('noteInput');
   if(noteEl&&(noteEl.value===''||noteEl.value===qeSetNote)){noteEl.value=r.note;qeSetNote=r.note;}
   const parts=[];
-  if(r.item)parts.push((r.type==='thu'?'Thu · ':'Chi · ')+r.item);
-  if(r.fx)parts.push(r.fx.amt+' '+r.fx.cur+' ≈ '+document.getElementById('amountInput').value+' đ');else if(r.amount)parts.push(fmtShort(r.amount)+' đ');
-  if(r.walletName)parts.push('ví '+r.walletName);
+  if(r.item)parts.push((r.type==='thu'?'Thu · ':'Chi · ')+r.item+L('item'));
+  if(r.fx)parts.push(r.fx.amt+' '+r.fx.cur+' ≈ '+document.getElementById('amountInput').value+' đ');else if(r.amount)parts.push(fmtShort(r.amount)+' đ'+L('amount'));
+  if(r.walletName)parts.push('ví '+r.walletName+L('wallet'));
   if(r.dateLabel)parts.push(r.dateLabel);
   if(hint)hint.innerHTML=parts.length?('✓ '+escH(parts.join(' · '))+(r.amount||r.fx?'':' · <span class="qe-warn">chưa có số tiền</span>')):'<span class="qe-warn">Chưa nhận ra nội dung, hãy nhập thêm số tiền (vd 35k)</span>';
 }
@@ -205,7 +237,7 @@ function qeReset(){const i=document.getElementById('qeInput');if(i)i.value='';co
   /* v104: bấm Xong/Enter – nếu đã đủ số tiền + hạng mục thì LƯU LUÔN (có nút Hoàn tác), thiếu thì chỉ điền sẵn */
   inp.addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();clearTimeout(qeTimer);
     const txt=inp.value.trim();qeRun();
-    const r=txt?qeParse(txt):null;
+    const r=txt?qeAnalyze(txt):null;
     const ok=r&&(r.amount>0||r.fx)&&r.item&&(currentType==='chi'||currentType==='thu')&&selectedItem&&!editingTxId&&typeof window.saveAndNext==='function';
     if(!ok){inp.blur();return;}
     const n=txs.length;window.saveAndNext();
