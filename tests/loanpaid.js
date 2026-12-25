@@ -96,6 +96,28 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   });
   ok(ov.a32 === 10310137 && ov.d32 === 32, '15 giải ngân 30/11, lãi đầu tiên 01/01/2027: app tự tính 32 ngày = 10.310.137 đ (khớp ngân hàng)', ov);
   ok(ov.man === 10300000 && ov.manual && ov.sum === 10300000 && ov.card2 && ov.back === 10310137 && ov.stored, '16 nút "Sửa" tiền lãi: dùng số bạn nhập ở thẻ + ô tổng; để trống thì quay lại số tự tính', ov);
+  /* 17. v112: "tính lãi gồm cả ngày trả lãi": 27/11/2026 → 28/12/2026 = 32 ngày = 10.310.137 đ (khoản 2,45 tỷ, 4,8%) */
+  const inc = await p.evaluate(() => {
+    const base = { v: 2, type: 'overdraft', name: 'Vay 2,45 tỷ', principal: 2450000000, paidBefore: 0, startDate: '2026-11-27', termMonths: 12, rate: 4.8, rateChanges: [], interestDay: 28, history: [], status: 'active', iPaid: 0, autoPay: '' };
+    const a = Object.assign({ id: 61 }, base), b = Object.assign({ id: 62, dayIncl: true }, base); recalcLoan(a); recalcLoan(b);
+    const na = nextInterestDue(a), nb = nextInterestDue(b);
+    /* kỳ 2 (28/12 → 28/01): không tính trùng ngày 28/12 */
+    b.iPaid = 1; const nb2 = nextInterestDue(b); a.iPaid = 1; const na2 = nextInterestDue(a);
+    return { a: [na.nominal, na.days, na.amount], b: [nb.nominal, nb.days, nb.amount, nb.from], b2: [nb2.days, nb2.amount, nb2.from], a2: [na2.days, na2.amount] };
+  });
+  ok(inc.a[0] === '2026-12-28' && inc.a[1] === 31 && inc.a[2] === 9987945, '17 mặc định: 27/11 → 28/12 = 31 ngày = 9.987.945 đ', inc.a);
+  ok(inc.b[1] === 32 && inc.b[2] === 10310137 && inc.b[3] === '2026-11-27', '18 bật "gồm cả ngày trả lãi": 32 ngày = 10.310.137 đ (khớp ngân hàng)', inc.b);
+  ok(inc.b2[0] === 31 && inc.b2[2] === '2026-12-29' && inc.b2[1] === inc.a2[1], '19 kỳ sau tính từ 29/12 → hết 28/01 (31 ngày), không tính trùng ngày 28/12', { b2: inc.b2, a2: inc.a2 });
+  /* 20. biểu mẫu: ô chọn lưu, mở lại, xem trước hiện lãi kỳ đầu */
+  const fi = await p.evaluate(() => { showScreen('loans'); toggleLoanForm(true); setLoanType('overdraft');
+    const set = (id, v) => { const e = document.getElementById(id); e.value = v; e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); };
+    set('loanName', 'Vay 2,45 tỷ'); set('loanPrincipal', '2450000000'); set('loanStartDate', '2026-11-27'); set('loanTerm', '12'); set('loanRate', '4.8'); set('loanInterestDay', '28');
+    const before = document.getElementById('loanPreview').innerText; const cb = document.getElementById('loanDayIncl'); cb.checked = true; cb.dispatchEvent(new Event('change'));
+    const after = document.getElementById('loanPreview').innerText; document.getElementById('loanAutoPay').value = ''; saveLoan();
+    const l = loans[loans.length - 1]; openEditLoan(l.id); const re = document.getElementById('loanDayIncl').checked; toggleLoanForm(false);
+    return { before: /9\.987\.945/.test(before) && /31 ngày/.test(before), after: /10\.310\.137/.test(after) && /32 ngày/.test(after), saved: l.dayIncl === true, re };
+  });
+  ok(fi.before && fi.after && fi.saved && fi.re, '20 biểu mẫu: xem trước đổi 9.987.945 → 10.310.137 khi bật; lưu và mở lại giữ ô chọn', fi);
   ok(errs.length === 0, '10 không lỗi JS', errs);
   await browser.close();
   console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);

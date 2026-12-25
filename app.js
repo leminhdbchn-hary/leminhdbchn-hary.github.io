@@ -1674,7 +1674,7 @@ function toggleLoanForm(forceOpen){
   }
   if(!open){editingLoanId=null;clearLoanForm();}
 }
-function clearLoanForm(){formRateChanges=[];try{renderRateChgList();}catch(e){}['loanName','loanPrincipal','loanPaid','loanRate','loanTerm','loanInterestDay','loanFirstIDate','loanFirstPDate','loanPrincipalDay','loanMatDate','loanNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const p=document.getElementById('loanPreview');if(p)p.innerHTML='';}
+function clearLoanForm(){formRateChanges=[];try{renderRateChgList();}catch(e){}{const di=document.getElementById('loanDayIncl');if(di)di.checked=false;}['loanName','loanPrincipal','loanPaid','loanRate','loanTerm','loanInterestDay','loanFirstIDate','loanFirstPDate','loanPrincipalDay','loanMatDate','loanNote'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});const p=document.getElementById('loanPreview');if(p)p.innerHTML='';}
 
 /* Ngày danh nghĩa kỳ k: ngày D của tháng (tháng giải ngân + k); tháng thiếu ngày thì lấy ngày cuối tháng */
 function nominalDate(startDate,k,day){
@@ -1789,10 +1789,17 @@ function nextInterestDue(l){
   if(l.status==='closed')return null;
   const sch=loanSchedule(l);const i=l.iPaid||0;if(i>=sch.length)return null;
   /* v109: số ngày tính lãi theo NGÀY HỢP ĐỒNG (chưa dời), như ngân hàng; ngày thu tiền (due) vẫn dời sang ngày làm việc */
-  const from=i===0?l.startDate:sch[i-1].nominal;const s=sch[i];
-  const days=Math.max(0,daysBetween(from,s.nominal));
-  const calc=loanInterestFor(l,l.balance||0,from,s.nominal);const ov=loanIOver(l,s.nominal);
-  return {due:s.due,nominal:s.nominal,from,days,idx:i+1,amount:ov!=null?ov:calc.amount,auto:calc.amount,manual:ov!=null,segs:calc.segs};
+  const s=sch[i],rg=loanPeriodRange(l,i);
+  const calc=loanInterestFor(l,l.balance||0,rg.from,rg.to);const ov=loanIOver(l,s.nominal);
+  return {due:s.due,nominal:s.nominal,from:rg.from,days:calc.days,idx:i+1,amount:ov!=null?ov:calc.amount,auto:calc.amount,manual:ov!=null,segs:calc.segs};
+}
+/* v112: khoảng ngày tính lãi của kỳ j: [from, to) – to không tính.
+   Mặc định: từ ngày trả kỳ trước (hoặc ngày giải ngân) đến trước ngày trả kỳ này.
+   l.dayIncl (tính GỒM CẢ ngày trả lãi): kỳ đầu từ ngày giải ngân đến hết ngày trả; kỳ sau từ ngày kế tiếp ngày trả kỳ trước đến hết ngày trả → không ngày nào bị tính 2 lần. */
+function loanPeriodRange(l,j){
+  const sch=loanSchedule(l),cur=sch[j].nominal,prev=j===0?null:sch[j-1].nominal;
+  if(l.dayIncl)return {from:j===0?l.startDate:addDays(prev,1),to:addDays(cur,1)};
+  return {from:j===0?l.startDate:prev,to:cur};
 }
 /* v111: tiền lãi người dùng tự sửa cho một kỳ (theo số ngân hàng báo): l.iOver = {ngày hợp đồng: số tiền} */
 function loanIOver(l,nominal){const o=l.iOver;return o&&o[nominal]!=null&&o[nominal]>=0?o[nominal]:null;}
@@ -1822,17 +1829,19 @@ function loanAccruedHtml(l){
 function loanAccrued(l){
   if(l.status==='closed'||!l.balance)return {days:0,amount:0,from:''};
   const today=todayStr();const sch=loanSchedule(l);let from=l.startDate;
-  sch.forEach(s=>{if(s.nominal<=today)from=s.nominal;});
-  if(from>=today)return {days:0,amount:0,from};
-  const c=loanInterestFor(l,l.balance,from,today);return {days:c.days,amount:c.amount,from};
+  let last=null;sch.forEach(s=>{if(s.nominal<=today)last=s.nominal;});
+  if(last)from=l.dayIncl?addDays(last,1):last;
+  const to=l.dayIncl?addDays(today,1):today;
+  if(from>=to)return {days:0,amount:0,from};
+  const c=loanInterestFor(l,l.balance,from,to);return {days:c.days,amount:c.amount,from};
 }
 /* Lãi ước tính của kỳ j (0-based) */
 function loanPeriodInterest(l,j){
-  const sch=loanSchedule(l);const from=j===0?l.startDate:sch[j-1].nominal;const days=Math.max(0,daysBetween(from,sch[j].nominal));
+  const sch=loanSchedule(l),rg=loanPeriodRange(l,j);const from=rg.from;const days=Math.max(0,daysBetween(rg.from,rg.to));
   let bal=l.balance||0;
   if(j>(l.iPaid||0)&&l.type==='consumer'){const k=loanPSchedule(l).filter(s=>s.nominal<=from).length;bal=Math.max(0,l.principal-Math.max(loanPaidPrincipal(l),cumPrincipal(l,k)));}
   const ov=loanIOver(l,sch[j].nominal);
-  return {days,from,amount:ov!=null?ov:loanInterestFor(l,bal,from,sch[j].nominal).amount};
+  return {days,from,amount:ov!=null?ov:loanInterestFor(l,bal,rg.from,rg.to).amount};
 }
 /* Các khoản gốc/lãi chưa trả có hạn đến ngày `until` (gồm cả khoản quá hạn) */
 function loanDueUntil(l,until){
@@ -1898,7 +1907,7 @@ function updateLoanPreview(){
   const start=document.getElementById('loanStartDate').value;
   if(!principal||!term||!day||!start){box.innerHTML='';return;}
   const tmp={type:formLoanType,principal,termMonths:term,interestDay:day,startDate:start,paidBefore:num('loanPaid'),history:[],iPaid:0,rate:parseFloat(document.getElementById('loanRate').value)||0,
-    firstIDate:loanFirstVal('loanFirstIDate',start),firstPDate:formLoanType==='consumer'?loanFirstVal('loanFirstPDate',start):'',pDayM:formLoanType==='consumer'?readDay('loanPrincipalDay'):null,matDate:loanFirstVal('loanMatDate',start)};
+    firstIDate:loanFirstVal('loanFirstIDate',start),firstPDate:formLoanType==='consumer'?loanFirstVal('loanFirstPDate',start):'',pDayM:formLoanType==='consumer'?readDay('loanPrincipalDay'):null,matDate:loanFirstVal('loanMatDate',start),dayIncl:!!(document.getElementById('loanDayIncl')||{}).checked};
   recalcLoan(tmp);
   const sch=loanSchedule(tmp),first=sch[0],mat=loanMaturity(tmp);
   const sh=s=>s.due!==s.nominal?' <span class="shift">(dời từ '+dmy(s.nominal)+')</span>':'';
@@ -1906,6 +1915,7 @@ function updateLoanPreview(){
   if(formLoanType==='consumer'){const ps=loanPSchedule(tmp),np=nextPrincipalDue(tmp);
     h+='<br>Kỳ trả gốc đầu tiên: <b>'+dmy(ps[0].due)+'</b>'+sh(ps[0])+(ps[1]?' · kỳ sau: '+dmy(ps[1].due):'')+' · <b>'+ps.length+'</b> kỳ gốc';
     h+='<br>Gốc mỗi kỳ: <b>'+fmt(loanMonthlyPrincipal(tmp))+'</b>'+(np&&np.idx>1?'<br>Đã trả trước → kỳ gốc tiếp theo: kỳ '+np.idx+' ('+dmy(np.due)+')':'');}
+  if(tmp.rate>0){const f=nextInterestDue(tmp);if(f)h+='<br>Lãi kỳ đầu ước tính: <b>'+fmt(f.amount)+'</b> ('+f.days+' ngày, '+dmy(f.from)+' → '+dmy(f.nominal)+(tmp.dayIncl?' gồm cả ngày trả':'')+')';}
   h+='<br>Đáo hạn / trả hết gốc: <b>'+dmy(mat)+'</b>';
   box.innerHTML=h;
 }
@@ -1949,7 +1959,7 @@ function saveLoan(){
   if(fP&&fP>matN){alert('Ngày trả gốc đầu tiên phải trước ngày đáo hạn ('+dmy(matN)+')');return;}
   const pDayRaw=formLoanType==='consumer'?((document.getElementById('loanPrincipalDay')||{}).value||'').trim():'',pDay=pDayRaw?readDay('loanPrincipalDay'):null;
   if(pDayRaw&&!pDay){alert('Ngày trả gốc hàng tháng phải từ 1 đến 31 (hoặc để trống)');return;}
-  const firstSet=l=>{if(fI)l.firstIDate=fI;else delete l.firstIDate;if(fP)l.firstPDate=fP;else delete l.firstPDate;if(pDay)l.pDayM=pDay;else delete l.pDayM;if(mD)l.matDate=mD;else delete l.matDate;const ap=document.getElementById('loanAutoPay');if(ap){l.autoPay=ap.value;if(l._ac)l._ac='';}};
+  const firstSet=l=>{if(fI)l.firstIDate=fI;else delete l.firstIDate;if(fP)l.firstPDate=fP;else delete l.firstPDate;if(pDay)l.pDayM=pDay;else delete l.pDayM;if(mD)l.matDate=mD;else delete l.matDate;const ap=document.getElementById('loanAutoPay');if(ap){l.autoPay=ap.value;if(l._ac)l._ac='';}const di=document.getElementById('loanDayIncl');if(di&&di.checked)l.dayIncl=true;else delete l.dayIncl;};
   const setBank=l=>{if(bankIdx!==''){const b=BANKS[parseInt(bankIdx)];l.bankCode=b.code;l.bankName=b.name;l.bankColor=b.color;}else{delete l.bankCode;delete l.bankName;delete l.bankColor;}};
   if(editingLoanId){
     const l=loans.find(x=>x.id===editingLoanId);if(!l)return;
@@ -1985,7 +1995,7 @@ function openEditLoan(id){
   document.getElementById('loanTerm').value=l.termMonths||'';
   document.getElementById('loanRate').value=l.rate||'';
   document.getElementById('loanInterestDay').value=l.interestDay||'';
-  {const a=document.getElementById('loanFirstIDate'),b=document.getElementById('loanFirstPDate'),c=document.getElementById('loanPrincipalDay');if(a)a.value=l.firstIDate||'';if(b)b.value=l.firstPDate||'';if(c)c.value=l.pDayM||'';const m=document.getElementById('loanMatDate');if(m)m.value=l.matDate||'';renderLoanAutoPaySelect(l.autoPay);}
+  {const a=document.getElementById('loanFirstIDate'),b=document.getElementById('loanFirstPDate'),c=document.getElementById('loanPrincipalDay');if(a)a.value=l.firstIDate||'';if(b)b.value=l.firstPDate||'';if(c)c.value=l.pDayM||'';const m=document.getElementById('loanMatDate');if(m)m.value=l.matDate||'';renderLoanAutoPaySelect(l.autoPay);const di=document.getElementById('loanDayIncl');if(di)di.checked=!!l.dayIncl;}
   document.getElementById('loanNote').value=l.note||'';
   formRateChanges=(l.rateChanges||[]).map(c=>({date:c.date,rate:c.rate}));renderRateChgList();
   document.getElementById('loanDisburseWrap').style.display='none';
@@ -3293,7 +3303,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='111';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='112';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
