@@ -55,7 +55,7 @@ async function page(browser, seed) {
   await p.close();
 
   /* 6. Sửa tiền lãi vay + không tính vào chi phí */
-  p = await page(browser, { tc_wallets: [bank], tc_loans: [{ v: 2, id: 9, type: 'consumer', name: 'Vay nhà', principal: 120000000, paidBefore: 0, balance: 120000000, startDate: D(-2), termMonths: 24, rate: 10, interestDay: new Date().getDate(), iPaid: 0, status: 'active', history: [] }] });
+  p = await page(browser, { tc_wallets: [bank], tc_loans: [{ v: 2, id: 9, type: 'consumer', name: 'Vay nhà', principal: 120000000, paidBefore: 0, balance: 120000000, startDate: D(-2), termMonths: 24, rate: 10, interestDay: new Date().getDate(), iPaid: 0, status: 'active', history: [], autoPay: '' }] });
   r = await p.evaluate(async () => {
     const out = {}; const l = loans[0]; payLoanCore(l, 5000000, 1000000, '1', todayStr()); saveAll(); renderHome();
     const ti = txs.find(t => t.item === 'Trả lãi vay'); const b0 = wallets[0].balance; const chi0 = document.getElementById('mChi').textContent;

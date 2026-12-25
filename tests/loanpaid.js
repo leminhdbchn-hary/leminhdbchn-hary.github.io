@@ -29,7 +29,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   ok(/Lãi cộng dồn đến hôm nay/.test(card) && /4\.586\.301/.test(card) && /01\/01\/2027/.test(card), '5 thẻ khoản vay hiện "Lãi cộng dồn" và "Kỳ trả lãi tiếp theo 4.586.301"', card.slice(0, 400));
   /* 6. nút "Đã trả" ở ô Tổng gốc lãi kỳ tiếp theo – khoản thấu chi còn nợ kỳ 01/11 (dời 02/11) */
   const od = await p.evaluate(() => {
-    const l = { v: 2, id: 2, type: 'overdraft', name: 'Thấu chi', principal: 100000000, paidBefore: 0, startDate: '2026-08-01', termMonths: 12, rate: 10, rateChanges: [], interestDay: 1, history: [], status: 'active' };
+    const l = { v: 2, id: 2, type: 'overdraft', name: 'Thấu chi', principal: 100000000, paidBefore: 0, startDate: '2026-08-01', termMonths: 12, rate: 10, rateChanges: [], interestDay: 1, history: [], status: 'active', autoPay: '' };
     recalcLoan(l); l.iPaid = loanSchedule(l).filter(s => s.nominal < '2026-11-01').length; loans.push(l); renderLoans();
     const rows = [...document.querySelectorAll('#loanMonthBox .ls-row')].filter(r => /Thấu chi/.test(r.innerText));
     return { n: rows.length, txt: rows.map(r => r.innerText), btn: rows.every(r => r.querySelector('.ls-paid')), iPaid: l.iPaid, first: rows[0] && rows[0].innerText };
@@ -60,6 +60,28 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   /* 9. biểu mẫu: ô ngày đáo hạn lưu & mở lại được */
   const f = await p.evaluate(() => { openEditLoan(1); const v = document.getElementById('loanMatDate').value; saveLoan(); return { v, mat: loans.find(x => x.id === 1).matDate }; });
   ok(f.v === '2027-04-09' && f.mat === '2027-04-09', '9 sửa khoản vay: ô "Ngày đáo hạn theo hợp đồng" hiện lại và giữ nguyên', f);
+  /* 11. v110: mặc định "ngân hàng tự thu": kỳ đã qua ngày thu tự coi là đã trả → kỳ tiếp theo là kỳ sắp tới (01/01/2027) */
+  const au = await p.evaluate(() => {
+    const today = todayStr();
+    const l = { v: 2, id: 3, type: 'overdraft', name: 'Thấu chi tự thu', principal: 200000000, paidBefore: 0, startDate: '2026-04-15', termMonths: 12, rate: 6, rateChanges: [], interestDay: 1, history: [], status: 'active', iPaid: 0 };
+    recalcLoan(l); loans.push(l); const w0 = wallets[0].balance, t0 = txs.length; renderLoans();
+    const ni = nextInterestDue(l), past = loanSchedule(l).filter(s => s.due < today).length;
+    const row = [...document.querySelectorAll('#loanMonthBox .ls-row')].find(r => /Thấu chi tự thu/.test(r.innerText));
+    return { today, iPaid: l.iPaid, past, ni: ni && ni.nominal, nDue: ni && ni.due, row: row && row.innerText, overdue: !!(row && row.classList.contains('od')), wallet: wallets[0].balance === w0, tx: txs.length === t0, hist: l.history.length, auto: l.history.every(h => h.auto && h.markOnly), stored: JSON.parse(localStorage.getItem('tc_loans')).find(x => x.id === 3).iPaid };
+  });
+  ok(au.iPaid === au.past && !au.overdue && au.wallet && au.tx && au.auto && au.stored === au.past, '11 tự thu (mặc định): các kỳ đã qua tự đánh dấu đã trả, không quá hạn, không trừ ví, lưu lại', au);
+  ok(au.today < '2026-12-02' || au.today > '2027-01-01' || (au.ni === '2027-01-01' && /01\/01\/2027/.test(au.row) && /thu 04\/01/.test(au.row)), '12 ô kỳ tiếp theo hiện 01/01/2027 (ngày hợp đồng), kèm "thu 04/01" (dời do lễ + cuối tuần)', au);
+  /* 13. tự thu bằng ví: tạo giao dịch Trả lãi vay, trừ ví */
+  const aw = await p.evaluate(() => {
+    const l = { v: 2, id: 4, type: 'overdraft', name: 'Tự trừ ví', principal: 10000000, paidBefore: 0, startDate: addMonths(todayStr(), -3), termMonths: 12, rate: 12, rateChanges: [], interestDay: new Date(addDays(todayStr(), -40) + 'T00:00:00').getDate(), history: [], status: 'active', iPaid: 0, autoPay: '1' };
+    recalcLoan(l); loans.push(l); const w0 = wallets[0].balance, t0 = txs.length; renderLoans();
+    const n = loanSchedule(l).filter(s => s.due < todayStr()).length;
+    return { n, iPaid: l.iPaid, paid: w0 - wallets[0].balance, tx: txs.length - t0, items: txs.slice(0, txs.length - t0).every(t => t.item === 'Trả lãi vay' && String(t.walletId) === '1') };
+  });
+  ok(aw.n >= 1 && aw.iPaid === aw.n && aw.paid > 0 && aw.tx === aw.n && aw.items, '13 tự thu từ ví: mỗi kỳ đã qua tạo giao dịch "Trả lãi vay" và trừ ví', aw);
+  /* 14. biểu mẫu có lựa chọn tự thu; chọn "Không" thì không tự đánh dấu */
+  const fm = await p.evaluate(() => { openEditLoan(3); const sel = document.getElementById('loanAutoPay'); const opts = [...sel.options].map(o => o.value); const v = sel.value; sel.value = ''; saveLoan(); return { opts, v, ap: loans.find(x => x.id === 3).autoPay }; });
+  ok(fm.v === '__mark' && fm.opts.includes('') && fm.opts.includes('1') && fm.ap === '', '14 biểu mẫu: chọn tự thu (mặc định "tự đánh dấu"), có thể tắt', fm);
   ok(errs.length === 0, '10 không lỗi JS', errs);
   await browser.close();
   console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);

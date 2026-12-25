@@ -16,7 +16,7 @@ async function page(browser, seed, opts) {
   const W = [{ id: 1, name: 'Tiền mặt', type: 'cash', balance: 3000000 }, { id: 2, name: 'VCB & "Co"', type: 'bank', balance: 20000000 }, { id: 3, name: 'Thẻ', type: 'credit', balance: 0, limit: 5000000 }];
   const TX = [{ id: 1, type: 'chi', amount: 100000, group: 'Ăn uống', item: 'Ăn trưa', walletId: 1, date: D(0), time: '12:00' }, { id: 2, type: 'chi', amount: 200000, group: 'Ăn uống', item: 'Cafe', walletId: 2, date: D(0) },
     { id: 3, type: 'thu', amount: 9000000, group: 'Lương', item: 'Lương', walletId: 2, date: D(0) }, { id: 4, type: 'chi', amount: 50000, group: 'Đi lại', item: 'Xăng xe', walletId: 1, date: D(-1), loanId: 0 }];
-  let p = await page(browser, { tc_wallets: W, tc_txs: TX, tc_loans: [{ v: 2, id: 9, type: 'consumer', name: 'Vay', principal: 10000000, paidBefore: 0, balance: 10000000, startDate: D(-40), termMonths: 12, rate: 10, interestDay: 15, iPaid: 0, status: 'active', history: [] }] });
+  let p = await page(browser, { tc_wallets: W, tc_txs: TX, tc_loans: [{ v: 2, id: 9, type: 'consumer', name: 'Vay', principal: 10000000, paidBefore: 0, balance: 10000000, startDate: D(-40), termMonths: 12, rate: 10, interestDay: 15, iPaid: 0, status: 'active', history: [], autoPay: '' }] });
   const r = await p.evaluate(() => { const o = {};
     /* chế độ chọn + đang vuốt: chọn vẫn đúng, không mở sửa, không xoá */
     closeAppModal(); showScreen('history'); const row = document.querySelector('#historyList .tx-item'); row.classList.add('swiped'); setSelMode(true); row.click(); o.selSwipe = currentScreen() === 'history' && txs.length === 4 && document.getElementById('selCount').textContent === 'Đã chọn 1';
