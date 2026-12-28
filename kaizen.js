@@ -36,6 +36,9 @@ window.loanCostData=function(){
   const manual=list.filter(x=>!x.loanId).reduce((s,x)=>s+x.amount,0);
   return {month,year,all,months,per,manual,remain:per.reduce((s,x)=>s+x.remain,0),yr};
 };
+/* Thẻ mặc định thu gọn (2 số chính); bấm "Xem chi tiết" mới hiện bảng số, biểu đồ, từng khoản. Trạng thái giữ khi vẽ lại */
+let lcOpen=false;
+window.toggleLoanCost=function(){lcOpen=!lcOpen;renderLoanCost();};
 function renderLoanCost(){
   const scr=$('screen-loans');if(!scr)return;
   let box=$('loanCost');
@@ -50,13 +53,15 @@ function renderLoanCost(){
     if(x.remain){const mo=x.mat?Math.max(1,Math.round(daysBetween(todayStr(),x.mat)/30.44)):0;
       more='<small>Lãi còn phải trả'+(x.mat?' đến '+dmy(x.mat)+' (còn '+(mo>=12?Math.floor(mo/12)+' năm'+(mo%12?' '+mo%12+' tháng':''):mo+' tháng')+')':'')+': khoảng <b>'+kw(x.remain)+'</b>'+(mo?' · TB '+kw(x.remain/mo)+'/tháng':'')+'</small>';}
     return '<div class="lc-row lc2"><span class="n">'+esc(x.name)+(x.closed?' <small>(đã tất toán)</small>':'')+'</span><span class="v">Lãi đã trả <b>'+kw(x.paid)+'</b>'+more+'</span></div>';}).join('');
-  box.innerHTML='<div class="lc-head">📊 Chi phí lãi vay</div>'+
+  box.innerHTML='<div class="lc-head"><span>📊 Chi phí lãi vay</span><button type="button" class="lc-tog" aria-expanded="'+lcOpen+'" aria-controls="lcMore" onclick="toggleLoanCost()">'+(lcOpen?'Thu gọn ▴':'Xem chi tiết ▾')+'</button></div>'+
+    (lcOpen?'':'<div class="lc-mini"><div>Lãi đã trả tháng này: <b>'+fmtShort(d.month)+'</b></div>'+(d.remain?'<div>Lãi còn phải trả đến đáo hạn: khoảng <b>'+kw(d.remain)+'</b></div>':'')+'</div>')+
+    '<div class="lc-more" id="lcMore"'+(lcOpen?'':' hidden')+'>'+
     '<div class="lc-grid"><div><span>Tháng này đã trả</span><b>'+fmtShort(d.month)+'</b></div><div><span>Năm '+d.yr+' đã trả</span><b>'+fmtShort(d.year)+'</b></div>'+
     '<div class="lc-wide"><span>Tổng lãi còn phải trả từ nay đến đáo hạn (mọi khoản, dự báo)</span><b class="lc-red">'+fmtShort(d.remain)+' VND</b></div></div>'+
     '<div class="lc-chart" aria-label="Lãi đã trả 12 tháng gần nhất">'+bars+'</div><div class="lc-cap">Lãi đã trả 12 tháng gần nhất</div>'+
     (rows?'<div class="lc-rows">'+rows+'</div>':'')+
     (d.manual?'<div class="loan-hint" style="margin:6px 0 0">Gồm '+fmtShort(d.manual)+' VND bạn tự ghi "Trả lãi vay" ở màn Thêm.</div>':'')+
-    '<div class="loan-hint" style="margin:6px 0 0">Đây là tiền LÃI dự kiến (không phải dư nợ), tính theo dư nợ giảm dần nếu trả đúng lịch và giữ lãi suất hiện tại; trả bớt gốc hoặc đổi lãi suất thì số này tự tính lại.</div>';
+    '<div class="loan-hint" style="margin:6px 0 0">Đây là tiền LÃI dự kiến (không phải dư nợ), tính theo dư nợ giảm dần nếu trả đúng lịch và giữ lãi suất hiện tại; trả bớt gốc hoặc đổi lãi suất thì số này tự tính lại.</div></div>';
 }
 window.renderLoanCost=renderLoanCost;
 const _rl=window.renderLoans;

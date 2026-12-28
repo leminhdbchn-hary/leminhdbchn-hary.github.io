@@ -67,7 +67,7 @@ const VIS = `e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility
   ok(r.c && r.m && !r.pay3, '6 nhãn Đã tất toán / Thiếu kỳ hạn hiện ngay; khoản tất toán không có nút trả nợ', r);
 
   /* 7. thẻ Chi phí lãi vay ghi rõ */
-  r = await p.evaluate(() => { const box = document.getElementById('loanCost'), d = loanCostData(), x = d.per.find(y => y.id === 1);
+  r = await p.evaluate(() => { document.querySelector('#loanCost .lc-tog').click(); const box = document.getElementById('loanCost'), d = loanCostData(), x = d.per.find(y => y.id === 1);
     const row = [...box.querySelectorAll('.lc-row')].find(e => /Masteri A/.test(e.innerText));
     return { wide: box.querySelector('.lc-wide span').textContent, row: row && row.innerText, mat: x && dmy(x.mat), txt: box.innerText }; });
   ok(r.wide === 'Tổng lãi còn phải trả từ nay đến đáo hạn (mọi khoản, dự báo)', '7 tiêu đề tổng ghi rõ "từ nay đến đáo hạn"', r.wide);
