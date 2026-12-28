@@ -1372,3 +1372,30 @@ html:not([class*="skin-"]) .loan-badge.overdue,html.skin-mono .loan-badge.overdu
 .er-ic.er-mx{width:auto;height:auto;background:none!important;font-size:0;}
 .mx-empty{display:block;height:120px;width:auto;margin:0 auto;}
 @media (prefers-reduced-motion:reduce){.mx-head{animation:none}}
+
+/* v116: chi phí lãi vay (màn Vay ngân hàng) */
+.loan-cost{background:var(--card);color:var(--text);border-radius:16px;padding:14px 16px;margin:0 0 14px;}
+.lc-head{font-weight:700;font-size:14.5px;margin-bottom:10px;}
+.lc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;}
+.lc-grid span{display:block;font-size:11.5px;color:var(--sub);}
+.lc-grid b{font-size:15px;}
+.lc-wide{grid-column:1 / -1;}
+.lc-red{color:var(--red);}
+.lc-chart{display:flex;align-items:flex-end;gap:4px;height:74px;margin-top:12px;padding-bottom:16px;position:relative;}
+.lc-bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative;}
+.lc-bar i{display:block;width:100%;max-width:18px;border-radius:4px 4px 2px 2px;background:var(--blue);min-height:0;}
+.lc-bar span{position:absolute;bottom:-16px;font-size:10px;color:var(--sub);}
+.lc-cap{font-size:11px;color:var(--sub);text-align:center;margin-top:4px;}
+.lc-rows{margin-top:10px;border-top:1px dashed rgba(127,127,127,.3);}
+.lc-row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(127,127,127,.18);font-size:12.5px;}
+.lc-row .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+.lc-row .v{text-align:right;white-space:nowrap;}
+.lc-row .v small{display:block;color:var(--sub);font-size:11px;}
+/* v116: cảnh báo chi bất thường (Tổng quan) */
+.anom-card{background:var(--card);color:var(--text);border-radius:16px;padding:12px 14px;margin:0 0 14px;border-left:4px solid var(--red);}
+.an-title{font-weight:700;font-size:13.5px;margin-bottom:6px;}
+.an-row{display:flex;align-items:center;gap:10px;padding:5px 0;font-size:12.5px;line-height:1.4;}
+.an-txt{flex:1;cursor:pointer;}
+.an-ok{flex:0 0 auto;padding:4px 10px;border-radius:999px;border:1px solid rgba(127,127,127,.4);background:transparent;color:var(--text);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;}
+/* v116: nhắc hạn – từng khoản vay một dòng, ghi định kỳ một chạm */
+.rc-line .rc-sub{display:block;font-size:11px;opacity:.75;}

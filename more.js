@@ -250,10 +250,13 @@ function checkLoanNotify(){
   loans.forEach(l=>{try{ensureLoanV2(l);}catch(e){}if(l.status==='closed'||!l.termMonths)return;
     const d=loanDueUntil(l,lim);
     Object.keys(d.items).forEach(dt=>{if(dt<today)return;const it=d.items[dt];if(!it.p&&!it.i)return;
-      const key=l.id+'|'+dt+(dt===today?'|0':'');if(sent[key])return;msgs.push({key,name:l.name,dt,p:it.p,i:it.i});});});
+      const key=l.id+'|'+dt+(dt===today?'|0':'');if(sent[key])return;let nom=dt;try{nom=loanNominalOf(l,dt);}catch(e){}msgs.push({key,name:l.name,dt,nom,p:it.p,i:it.i});});});
   if(!msgs.length)return;
+  msgs.sort((a,b)=>a.dt.localeCompare(b.dt));
   const when=dt=>{const k=daysBetween(today,dt);return k===0?'hôm nay':k===1?'ngày mai':'còn '+k+' ngày';};
-  const lines=msgs.map(m=>m.name+': '+[m.p?'gốc '+fmtShort(m.p):'',m.i?'lãi '+fmtShort(m.i):''].filter(Boolean).join(' + ')+' – '+when(m.dt)+' ('+dmy(m.dt)+')');
+  /* v116: mỗi khoản một dòng – "28/12 · Vay 2,45 tỷ: lãi 10.310.137 đ (ngày mai)" */
+  const lines=msgs.map(m=>dmy(m.nom).slice(0,5)+(m.nom!==m.dt?' (thu '+dmy(m.dt).slice(0,5)+')':'')+' · '+m.name+': '+[m.p?'gốc '+fmtShort(m.p)+' đ':'',m.i?'lãi '+fmtShort(m.i)+' đ':''].filter(Boolean).join(' + ')+' – '+when(m.dt));
+  if(msgs.length>1)lines.push('Tổng: '+fmtShort(msgs.reduce((s,m)=>s+(m.p||0)+(m.i||0),0))+' đ');
   const title=msgs.some(m=>m.dt===today)?'🏦 Hôm nay đến hạn trả nợ vay':'🏦 Sắp đến hạn trả nợ vay';
   showNotif(title,lines.join('\n')).then(ok=>{
     if(!ok)showMiniToast(title.replace('🏦 ','🏦 ')+': '+lines.join(' · '),true);

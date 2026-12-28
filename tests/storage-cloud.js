@@ -16,7 +16,10 @@ const MOCK = {
     export function getFirestore(){return {};}
     export function doc(db,...p){return {path:p.join('/')};}
     export async function getDoc(r){const d=S[r.path];return {exists:()=>!!d,data:()=>d};}
-    export function writeBatch(){const ops=[];return {set(r,d){ops.push([r,d]);},async commit(){ops.forEach(([r,d])=>{S[r.path]=JSON.parse(JSON.stringify(d));});}};}`
+    export function writeBatch(){const ops=[];return {set(r,d){ops.push([r,d]);},async commit(){ops.forEach(([r,d])=>{S[r.path]=JSON.parse(JSON.stringify(d));});}};}
+    export async function setDoc(r,d,o){S[r.path]=Object.assign(o&&o.merge?(S[r.path]||{}):{},JSON.parse(JSON.stringify(d)));}
+    export function collection(db,...p){return {path:p.join('/')};}
+    export async function getDocs(c){const pre=c.path+'/';const ds=Object.keys(S).filter(k=>k.startsWith(pre)&&!k.slice(pre.length).includes('/')).map(k=>({id:k.slice(pre.length),data:()=>S[k]}));return {forEach:f=>ds.forEach(f),docs:ds};}`
 };
 (async () => {
   const browser = await chromium.launch();

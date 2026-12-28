@@ -22,7 +22,7 @@ async function page(browser, seed) {
     tc_debts: [{ id: 1, dir: 'out', person: 'Nam', amount: 2000000, date: D(-10), dueDate: D(-1), status: 'pending' }, { id: 2, dir: 'out', person: 'Lan', amount: 1000000, date: D(-3), dueDate: D(5), status: 'pending' },
       { id: 3, dir: 'in', person: 'Anh Tuấn', amount: 500000, date: D(-3), dueDate: D(3), status: 'pending' }],
     tc_txs: [{ id: 5, type: 'chi', amount: 600000, group: 'Khác', item: 'Tạm ứng ăn chung', walletId: 1, date: D(0), note: 'lẩu' }, { id: 6, type: 'thu', amount: 15000000, group: 'Lương', item: 'Lương', walletId: 1, date: D(0) }],
-    tc_loans: [{ v: 2, id: 9, type: 'consumer', name: 'Vay xe', principal: 120000000, paidBefore: 0, balance: 120000000, startDate: D(-40), termMonths: 24, rate: 10, interestDay: new Date(D(4) + 'T00:00:00').getDate(), iPaid: 1, status: 'active', history: [] }] });
+    tc_loans: [{ v: 2, id: 9, type: 'consumer', name: 'Vay xe', principal: 120000000, paidBefore: 0, balance: 120000000, startDate: D(-40), termMonths: 24, rate: 10, interestDay: new Date(D(4) + 'T00:00:00').getDate(), iPaid: 1, status: 'active', history: [], autoPay: '' }] });
   const r = await p.evaluate(() => { const c = document.getElementById('debtCard'); return { shown: c.style.display, rows: c.querySelectorAll('.dc-row').length, txt: c.innerText, od: c.querySelector('.dc-row.od') && c.querySelector('.dc-row.od').innerText }; });
   ok(r.shown === 'block' && r.rows === 4, 'thẻ có 4 dòng: cho vay, tạm ứng, vay ngân hàng, nợ người khác', r);
   ok(/3\.000\.000/.test(r.txt) && /Nam quá hạn 1 ngày/.test(r.txt) && /600\.000/.test(r.txt) && /120\.000\.000/.test(r.txt) && /Kỳ tới|Quá hạn, cần trả/.test(r.txt) && /Anh Tuấn/.test(r.txt), 'số tiền, người quá hạn, kỳ trả vay tới', r.txt);

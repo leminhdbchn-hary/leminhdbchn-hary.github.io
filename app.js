@@ -1480,14 +1480,26 @@ function checkDueRecurring(){
   if(!due.length)return;
   const names=due.map(r=>r.name+' ('+fmt(r.amount)+')').join(', ');
   if(confirm('Có '+due.length+' khoản định kỳ đến hạn: '+names+'.\nThêm vào sổ thu chi ngay?')){
-    due.forEach(r=>{
-      const g=GROUPS[r.type].find(x=>x.name===r.group)||GROUPS[r.type][0];
-      txs.unshift({id:Date.now()+Math.random(),type:r.type,amount:r.amount,group:r.group,item:r.item,icon:'e:'+itemEmoji(r.type,r.group,r.item),accent:g.accent,bg:itemTint(r.type,r.group,r.item),walletId:r.walletId||null,note:'Tự động: '+r.name,date:todayStr(),time:nowTime(),recurringId:r.id});
-      if(r.walletId){const w=wallets.find(x=>String(x.id)===String(r.walletId));if(w)w.balance+=(r.type==='thu'?r.amount:-r.amount);}
-      r.lastLoggedYm=curYm;
-    });
+    due.forEach(r=>logRecurring(r,todayStr(),curYm));
     saveAll();renderHome();
   }
+}
+/* Ghi 1 khoản định kỳ vào sổ (dùng chung cho hộp hỏi khi mở app và nút "Ghi" một chạm) */
+function logRecurring(r,date,forYm){
+  const g=GROUPS[r.type].find(x=>x.name===r.group)||GROUPS[r.type][0];
+  const t={id:Date.now()+Math.random(),type:r.type,amount:r.amount,group:r.group,item:r.item,icon:'e:'+itemEmoji(r.type,r.group,r.item),accent:g.accent,bg:itemTint(r.type,r.group,r.item),walletId:r.walletId||null,note:'Tự động: '+r.name,date,time:nowTime(),recurringId:r.id};
+  txs.unshift(t);
+  if(r.walletId){const w=wallets.find(x=>String(x.id)===String(r.walletId));if(w)w.balance+=(r.type==='thu'?r.amount:-r.amount);}
+  r.lastLoggedYm=forYm||date.slice(0,7);
+  return t;
+}
+/* v116: ghi định kỳ MỘT CHẠM từ thẻ "Sắp đến hạn": ghi đúng ngày đến hạn (đến hạn trong tương lai thì ghi hôm nay) */
+function logRecurringNow(id,dt){
+  const r=recurring.find(x=>x.id===id);if(!r)return;
+  const today=todayStr(),date=dt&&dt<=today?dt:today;
+  const t=logRecurring(r,date,(dt||today).slice(0,7));
+  saveAll();renderHome();try{if(currentScreen()==='history')renderHistory();}catch(e){}
+  showMiniToast('✓ Đã ghi '+r.name+': '+(r.type==='thu'?'+':'−')+fmtShort(r.amount)+' VND'+(t.walletId?' · '+((wallets.find(w=>String(w.id)===String(t.walletId))||{}).name||''):''));
 }
 
 /* ---------- VAY NỢ: Cho vay (dir 'out') & Vay nợ khác (dir 'in') — 2 mục riêng dùng chung 1 màn hình ---------- */
@@ -2997,7 +3009,7 @@ function renderReminders(){
   recurring.forEach(r=>{
     const nom=(ym)=>{const y=+ym.slice(0,4),m=+ym.slice(5,7)-1;const dim=new Date(y,m+1,0).getDate();return ymd(new Date(y,m,Math.min(r.day,dim)));};
     let dt=r.lastLoggedYm!==cur?nom(cur):nom(addMonths(today.slice(0,7)+'-01',1).slice(0,7));
-    if(dt<=lim){const g=day(dt);g.rec.push(r);g.dates.push(dt);}
+    if(dt<=lim){const g=day(dt);g.rec.push(r);g.dates.push(dt);(g.recDt=g.recDt||{})[r.id]=dt;}
   });
   txs.forEach(t=>{if(t.type==='family'&&t.repay&&!t.settled&&!t.settleOf&&t.dueDate&&t.dueDate<=lim){const g=day(t.dueDate);(g.fam=g.fam||[]).push(t);g.dates.push(t.dueDate);}});
   /* cho vay / nợ người khác hiện ở thẻ "Cho vay & vay nợ" nên không nhắc lại ở đây */
@@ -3013,9 +3025,10 @@ function renderReminders(){
     const od=k==='od',w=od?'':when(k);
     const label=od?'⚠ Quá hạn'+(g.dates.length?' <small>(từ '+dmy(g.dates.sort()[0])+')</small>':''):dmy(k)+(w?' <small>('+w+')</small>':'');
     let lines='';
-    if(g.p||g.i){const parts=[];if(g.p)parts.push('gốc '+fmtShort(g.p));if(g.i)parts.push('lãi ~'+fmtShort(g.i));
-      lines+='<div class="rc-line"><span onclick="showScreen(\'loans\')">🏦 Khoản vay: '+parts.join(' • ')+'</span><button class="rc-pay" onclick="openRemindPay(\''+k+'\')">Đã trả</button></div>';}
-    g.rec.forEach(r=>{lines+='<div class="rc-line" onclick="showScreen(\'recurring\')"><span>🔁 '+r.name+': '+(r.type==='thu'?'thu ':'chi ')+fmtShort(r.amount)+'</span></div>';});
+    /* v116: mỗi khoản vay một dòng, ghi rõ tên + số tiền, nút "Đã trả" riêng từng khoản */
+    g.loans.forEach(x=>{const l=loans.find(y=>y.id===x.id);const parts=[];if(x.p)parts.push('gốc '+fmtShort(x.p));if(x.i)parts.push('lãi '+(l&&loanIOver(l,loanNominalOf(l,x.until))!=null?'':'~')+fmtShort(x.i));
+      lines+='<div class="rc-line"><span onclick="showScreen(\'loans\')">🏦 '+pfEsc(x.name)+': '+parts.join(' + ')+'</span><button class="rc-pay" onclick="openLoanDuePay('+x.id+',\''+x.until+'\')">Đã trả</button></div>';});
+    g.rec.forEach(r=>{lines+='<div class="rc-line"><span onclick="showScreen(\'recurring\')">🔁 '+pfEsc(r.name)+': '+(r.type==='thu'?'thu ':'chi ')+fmtShort(r.amount)+'</span><button class="rc-pay" onclick="logRecurringNow('+r.id+',\''+(g.recDt&&g.recDt[r.id]||k)+'\')">'+(r.type==='thu'?'Đã nhận':'Ghi')+'</button></div>';});
     (g.fam||[]).forEach(t=>{lines+='<div class="rc-line"><span onclick="showScreen(\'family\')">🏠 '+(t.dir==='in'?'Trả lại '+t.person+' ':t.person+' hẹn trả bạn ')+fmtShort(t.amount)+'</span><button class="rc-pay" onclick="settleFam('+t.id+')">'+(t.dir==='in'?'Đã trả':'Đã nhận')+'</button></div>';});
     g.debt.forEach(d=>{lines+=debtIsIn(d)?'<div class="rc-line" onclick="openDebts(\'in\')"><span>💸 Trả nợ '+d.person+' '+fmtShort(d.amount)+'</span></div>':'<div class="rc-line" onclick="openDebts(\'out\')"><span>🤝 '+d.person+' hẹn trả bạn '+fmtShort(d.amount)+'</span></div>';});
     return '<div class="rc-day'+(od?' od':'')+'"><div class="rc-head"><span class="rc-date">'+label+'</span>'+
@@ -3304,7 +3317,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='115';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='116';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
