@@ -46,8 +46,8 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   /* v91: thanh điều hướng đặc/mảnh + ô màu Cài đặt */
   ok(await p.evaluate(() => { showScreen('report'); const vis = s => getComputedStyle(document.querySelector('.tab[data-s="report"] ' + s)).display !== 'none';
     const a = vis('.ni-on') && !vis('.ni-off'); const h = getComputedStyle(document.querySelector('.tab[data-s="home"] .ni-off')).display !== 'none';
-    showScreen('more'); const b = document.querySelectorAll('#screen-more .mi-badge').length; const gold = getComputedStyle(document.querySelector('#more-acc svg.si')).color;
-    return a && h && b === 0 && /194, 154, 92/.test(gold); }), 'thanh điều hướng: mục chọn icon đặc, mục khác nét mảnh; Cài đặt icon một màu vàng đồng bộ');
+    showScreen('more'); const b = document.querySelectorAll('#screen-more .mi-badge').length; const ic = getComputedStyle(document.querySelector('#more-acc svg.si')).color;
+    return a && h && b === 0 && ic === 'rgb(255, 255, 255)'; }), 'thanh điều hướng: mục chọn icon đặc, mục khác nét mảnh; Cài đặt icon trắng trên ô màu (v123)');
   /* v120: ô icon hạng mục tô màu nhạt theo màu NHÓM (bỏ viền vàng v92), icon to hơn */
   const tint = await p.evaluate(() => { showScreen('add'); const t = document.querySelector('#catPicker .cat-emoji'); showScreen('home'); const xs = [...document.querySelectorAll('#recentList .tx-icon')];
     const bg = el => getComputedStyle(el).backgroundColor; const acc = g => { const h = GROUPS.chi.find(x => x.name === g).accent, n = parseInt(h.slice(1), 16); return (n >> 16) + ', ' + (n >> 8 & 255) + ', ' + (n & 255); };

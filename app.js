@@ -2981,7 +2981,7 @@ function maybeBackupPrompt(days){
 function updateBackupInfo(){
   const el=document.getElementById('more-exportjson');if(!el)return;let last=null;try{last=+localStorage.getItem('tc_last_backup')||0;}catch(e){}
   const sub=last?'Lần gần nhất: '+new Date(last).toLocaleDateString('vi-VN'):'Chưa sao lưu lần nào';
-  el.innerHTML='<span>'+icon('download','#c29a5c',20)+'</span><span>Sao lưu dữ liệu (JSON)<small class="more-sub">'+sub+'</small></span>';
+  el.innerHTML='<span>'+icon('diskette','#c29a5c',20)+'</span><span>Sao lưu dữ liệu (JSON)<small class="more-sub">'+sub+'</small></span>';
 }
 function snoozeBackup(){try{localStorage.setItem('tc_backup_snooze',String(Date.now()+864e5));}catch(e){}checkBackupReminder();}
 async function exportJSON(){
@@ -3486,7 +3486,7 @@ function bioIsSet(){try{return !!localStorage.getItem(BIO_KEY);}catch(e){return 
 function bioUpdateBtn(){const b=document.getElementById('lockBio');if(b)b.style.display=(pinMode==='unlock'&&bioIsSet())?'':'none';}
 function updateBioMenu(){const e=document.getElementById('more-bio');if(!e)return;
   const on=bioIsSet();
-  e.innerHTML='<span>'+icon('lock','#c29a5c',20)+'</span><span>Mở khoá bằng Face ID</span><span style="margin-left:auto;font-size:12.5px;color:'+(on?'var(--green)':'var(--sub)')+'">'+(on?'Đang bật':(bioAvail?'Chưa bật':'Máy không hỗ trợ'))+'</span>';}
+  e.innerHTML='<span>'+icon('facescan','#c29a5c',20)+'</span><span>Mở khoá bằng Face ID</span><span style="margin-left:auto;font-size:12.5px;color:'+(on?'var(--green)':'var(--sub)')+'">'+(on?'Đang bật':(bioAvail?'Chưa bật':'Máy không hỗ trợ'))+'</span>';}
 async function bioCheck(){
   try{bioAvail=!!(window.PublicKeyCredential&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable());}catch(e){bioAvail=false;}
   updateBioMenu();bioUpdateBtn();
@@ -3535,7 +3535,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='122';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='123';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
@@ -3556,7 +3556,7 @@ async function checkUpdate(manual){
 }
 window.addEventListener('load',()=>setTimeout(()=>checkUpdate(false),1500));
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkUpdate(false);});
-(function(){const el=document.getElementById('more-update');if(el)el.innerHTML='<span>'+icon('download','#c29a5c',20)+'</span><span>Cập nhật app<small class="more-sub">Phiên bản '+APP_VERSION+' — bấm để kiểm tra</small></span>';})();
+(function(){const el=document.getElementById('more-update');if(el)el.innerHTML='<span>'+icon('appupdate','#c29a5c',20)+'</span><span>Cập nhật app<small class="more-sub">Phiên bản '+APP_VERSION+' — bấm để kiểm tra</small></span>';})();
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});}catch(e){}
 populateBankSelect();
 renderWTypeGrid('cash');
@@ -3574,16 +3574,16 @@ document.getElementById('nav-report').innerHTML=navIcon('chart');
 document.getElementById('nav-more').innerHTML=navIcon('gear');
 [['nav-history','clock'],['nav-budget','chart'],['nav-recurring','repeat'],['nav-debts','handshake'],['nav-borrow','wallet'],['nav-loans','bank'],['nav-family','house'],['nav-reward','paw']].forEach(([id,ic])=>{const e=document.getElementById(id);if(e)e.innerHTML=icon(ic,'currentColor',20);});
 document.getElementById('more-budget').innerHTML='<span>'+icon('chart','#c29a5c',20)+'</span><span>Ngân sách</span>';
-document.getElementById('more-recur').innerHTML='<span>'+icon('repeat','#c29a5c',20)+'</span><span>Thu chi định kỳ</span>';
+document.getElementById('more-recur').innerHTML='<span>'+icon('calendar','#c29a5c',20)+'</span><span>Thu chi định kỳ</span>';
 document.getElementById('more-acc').innerHTML='<span>'+icon('wallet','#c29a5c',20)+'</span><span>Quản lý ví tiền</span>';
 document.getElementById('more-hist').innerHTML='<span>'+icon('clock','#c29a5c',20)+'</span><span>Lịch sử giao dịch</span>';
 document.getElementById('more-reward').innerHTML='<span>'+icon('trophy','#7f5cff',20)+'</span><span>Phần thưởng</span>';
-document.getElementById('more-exportcsv').innerHTML='<span>'+icon('download','#c29a5c',20)+'</span><span>Xuất dữ liệu (CSV / Excel)</span>';
+document.getElementById('more-exportcsv').innerHTML='<span>'+icon('filetext','#c29a5c',20)+'</span><span>Xuất dữ liệu (CSV / Excel)</span>';
 updateBackupInfo();
-document.getElementById('more-import').innerHTML='<span>'+icon('upload','#c29a5c',20)+'</span><span>Khôi phục dữ liệu (JSON)</span>';
+document.getElementById('more-import').innerHTML='<span>'+icon('folder','#c29a5c',20)+'</span><span>Khôi phục dữ liệu (JSON)</span>';
 document.getElementById('more-family').innerHTML='<span>'+icon('house','#c29a5c',20)+'</span><span>Tiền gia đình</span>';
-document.getElementById('more-debts').innerHTML='<span>'+icon('handshake','#c29a5c',20)+'</span><span>Cho vay</span>';
-document.getElementById('more-borrow').innerHTML='<span>'+icon('wallet','#c29a5c',20)+'</span><span>Vay nợ khác</span>';
+document.getElementById('more-debts').innerHTML='<span>'+icon('cardout','#c29a5c',20)+'</span><span>Cho vay</span>';
+document.getElementById('more-borrow').innerHTML='<span>'+icon('cardin','#c29a5c',20)+'</span><span>Vay nợ khác</span>';
 document.getElementById('more-loans').innerHTML='<span>'+icon('bank','#c29a5c',20)+'</span><span>Vay ngân hàng</span>';
 document.getElementById('more-reward').innerHTML='<span>'+icon('paw','#c29a5c',20)+'</span><span>Nuôi Linh Thú</span>';
 document.getElementById('more-chars').innerHTML='<span>'+icon('trophy','#c29a5c',20)+'</span><span>Bộ sưu tập nhân vật</span>';

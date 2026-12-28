@@ -355,7 +355,7 @@ if(window.screenHooks)window.screenHooks.add=function(){if(_addHook)_addHook();s
   const note=document.getElementById('noteInput');
   if(note&&!noteSugEl()){const s=document.createElement('div');s.id='noteSug';s.className='note-sug';note.parentNode.appendChild(s);
     note.addEventListener('input',()=>{clearTimeout(sugTimer);sugTimer=setTimeout(runNoteSug,250);});}
-  const ma=document.getElementById('more-adv');if(ma)ma.innerHTML='<span>'+icon('wallet','#c29a5c',20)+'</span><span>Tạm ứng chờ thu<small class="more-sub">Tiền ăn chung bạn trả trước, chờ bạn bè trả lại</small></span>';
+  const ma=document.getElementById('more-adv');if(ma)ma.innerHTML='<span>'+icon('waiting','#c29a5c',20)+'</span><span>Tạm ứng chờ thu<small class="more-sub">Tiền ăn chung bạn trả trước, chờ bạn bè trả lại</small></span>';
   try{renderTplBar();renderDebtCard();renderHomeSearch();fillHistList();}catch(e){}
   setTimeout(()=>{try{checkLoanNotify();}catch(e){}},2500);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')try{checkLoanNotify();}catch(e){}});

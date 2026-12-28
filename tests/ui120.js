@@ -58,11 +58,12 @@ const CR = `(el,bgEl)=>{const L=c=>{const m=c.match(/[\\d.]+/g).map(Number);retu
   ok(wl.sizes && wl.sizes.length === 1 && wl.sizes[0] === '38x38' && wl.loaded && wl.bg3.every(c => c === 'rgb(255, 255, 255)') && wl.crs.length === 3 && wl.crs.every(x => x >= 4.5), '4 mọi ô ví cùng cỡ 38×38, ảnh 3D tải được, nền trắng như logo ngân hàng, ô chữ ví điện tử đủ rõ', wl);
   ok(wl.cards === 9 && wl.cardIc === 8 && wl.cardCode === 1 && wl.q, '5 dạng thẻ + xem nhanh cũng dùng biểu tượng mới', wl);
 
-  /* 3. Cài đặt: icon trong ô vuông nền nhạt, vẫn một màu vàng */
+  /* 3. Cài đặt (v123): icon trắng trong ô vuông màu đậm, mỗi mục một màu */
   const st = await p.evaluate(() => { showScreen('more'); const sp = [...document.querySelectorAll('#screen-more .more-item>span:first-child:not(.pf-av)')].filter(s => s.offsetParent && s.querySelector('svg'));
     const sz = [...new Set(sp.map(s => { const b = s.getBoundingClientRect(); return Math.round(b.width) + 'x' + Math.round(b.height); }))];
-    return { n: sp.length, sz, bg: [...new Set(sp.map(s => getComputedStyle(s).backgroundColor))], col: getComputedStyle(document.querySelector('#more-acc svg.si')).color }; });
-  ok(st.n >= 15 && st.sz.join() === '32x32' && st.bg.length === 1 && !/rgba\(0, 0, 0, 0\)/.test(st.bg[0]) && /194, 154, 92/.test(st.col), '6 Cài đặt: mọi icon nằm trong ô 32×32 nền vàng nhạt, icon vẫn vàng', st);
+    const lum = c => { const l = c.match(/\d+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * l[0] + .7152 * l[1] + .0722 * l[2]; };
+    return { n: sp.length, sz, cr: Math.min(...sp.map(s => 1.05 / (lum(getComputedStyle(s).backgroundColor) + .05))), bg: [...new Set(sp.map(s => getComputedStyle(s).backgroundColor))], col: getComputedStyle(document.querySelector('#more-acc svg.si')).color }; });
+  ok(st.n >= 15 && st.sz.join() === '34x34' && st.bg.length >= 8 && st.cr >= 3 && st.col === 'rgb(255, 255, 255)', '6 Cài đặt (v123): icon trắng trong ô 34×34 màu đậm, đủ nổi (≥3:1)', st);
 
   /* 4. Ngân sách */
   const bd = await p.evaluate(() => { showScreen('budget'); renderBudget(); const s = document.querySelector('#budgetList .bd-sum');

@@ -634,7 +634,7 @@ window.screenHooks={
 (function initFeatures(){
   fxInit();
   const set=(id,ic,txt)=>{const e=document.getElementById(id);if(e)e.innerHTML='<span>'+icon(ic,'#c29a5c',20)+'</span><span>'+txt+'</span>';};
-  set('more-goals','trophy','Mục tiêu tiết kiệm');set('more-split','handshake','Chia tiền nhóm');set('more-cats','dots','Quản lý hạng mục');set('more-autobk','repeat','Bản sao lưu tự động');
+  set('more-goals','trophy','Mục tiêu tiết kiệm');set('more-split','group','Chia tiền nhóm');set('more-cats','grid','Quản lý hạng mục');set('more-autobk','history','Bản sao lưu tự động');
   const ng=document.getElementById('nav-goals');if(ng)ng.innerHTML=icon('trophy','currentColor',20);
   document.querySelectorAll('.more-item').forEach(el=>el.style.gap='12px');
   try{renderHome();}catch(e){}

@@ -186,7 +186,7 @@ let lastAct=Date.now();['click','touchstart','keydown','scroll'].forEach(ev=>doc
 setInterval(()=>{try{if(!lockOn()||document.hidden||document.documentElement.classList.contains('is-locked'))return;const ms=Math.max(60000,autoLockMs());
   if(Date.now()-lastAct>ms){document.documentElement.classList.add('is-locked');pinShow('unlock');lastAct=Date.now();}}catch(e){}},15000);
 function renderAutoLock(){const e=$('more-autolock');if(!e)return;let on=false;try{on=lockOn();}catch(x){}e.style.display=on?'':'none';
-  const m=autoLockMin();e.innerHTML='<span>'+icon('clock','#c29a5c',20)+'</span><span>Tự khoá<small class="more-sub">'+(AL_OPTS.find(o=>o[0]===m)||AL_OPTS[1])[1]+' (khi rời app hoặc không dùng)</small></span>';}
+  const m=autoLockMin();e.innerHTML='<span>'+icon('stopwatch','#c29a5c',20)+'</span><span>Tự khoá<small class="more-sub">'+(AL_OPTS.find(o=>o[0]===m)||AL_OPTS[1])[1]+' (khi rời app hoặc không dùng)</small></span>';}
 window.openAutoLock=function(){const m=autoLockMin();
   openModal('<h3>Tự khoá app</h3><p class="bk-p">Khoá lại (cần mật khẩu / Face ID) khi bạn rời app hoặc không dùng quá thời gian này.</p><div class="is-opts">'+
     AL_OPTS.map(([v,t])=>'<button type="button" class="is-opt'+(v===m?' on':'')+'" onclick="setAutoLock('+v+')"><span class="is-name">'+t+(v===m?' ✓':'')+'</span></button>').join('')+
@@ -221,7 +221,7 @@ const _st=window.saveTx;window.saveTx=function(){const n=txs.length,ed=editingTx
 const _ul=window.updateLockMenu;if(_ul)window.updateLockMenu=function(){const r=_ul.apply(this,arguments);try{renderAutoLock();}catch(e){}return r;};
 (function init(){
   const set=(id,ic,txt,sub)=>{const e=$(id);if(e)e.innerHTML='<span>'+icon(ic,'#c29a5c',20)+'</span><span>'+txt+(sub?'<small class="more-sub">'+sub+'</small>':'')+'</span>';};
-  set('more-about','lock','Giới thiệu & Bảo mật','Phiên bản '+APP_VERSION+', dữ liệu lưu ở đâu, sao lưu');
+  set('more-about','shield','Giới thiệu & Bảo mật','Phiên bản '+APP_VERSION+', dữ liệu lưu ở đâu, sao lưu');
   renderAutoLock();start();
   const sp=$('splash');if(sp)setTimeout(()=>sp.classList.add('gone'),350);
   setTimeout(()=>{try{onbStart();}catch(e){console.error(e);}},1400);

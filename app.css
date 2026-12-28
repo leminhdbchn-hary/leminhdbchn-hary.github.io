@@ -1457,9 +1457,24 @@ html.skin-mono .bk-logo img,html.skin-mono .bk-logo.bk-txt{filter:grayscale(1);}
 .wq-h .bk-logo.bk-txt.bk-2l{font-size:10px;}
 
 /* ===================== v120 ===================== */
-/* Cài đặt: icon một màu (vàng) đặt trong ô vuông bo góc nền nhạt cùng màu – giao diện khác tự đổi màu theo màu chủ đạo */
-#screen-more .more-item>span:first-child:not(.pf-av){width:32px;height:32px;border-radius:10px;background:rgba(194,154,92,.15);display:inline-flex;align-items:center;justify-content:center;flex:none;}
-#screen-more .more-item>span:first-child:not(.pf-av) svg{width:19px;height:19px;}
+/* Cài đặt (v123): ô màu đậm riêng cho từng mục + biểu tượng trắng, để icon nổi hẳn trên thẻ ở mọi giao diện.
+   Màu đặt trong biến --sc nên skin.js không đổi màu theo giao diện; Tối giản dùng ô xám. */
+#screen-more{--si:#fff;--sg:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,0) 60%);--ss:0 1px 2px rgba(0,0,0,.28);}
+#screen-more .more-item>span:first-child:not(.pf-av){width:34px;height:34px;border-radius:10px;background:var(--sg),var(--sc,#5f6b7c);box-shadow:var(--ss);display:inline-flex;align-items:center;justify-content:center;flex:none;}
+#screen-more .more-item>span:first-child:not(.pf-av) svg{width:22px;height:22px;color:var(--si)!important;}
+#screen-more .more-item>span:first-child:not(.pf-av) svg [opacity=".5"]{opacity:.7;}
+#more-hist,#more-budget,#more-exportjson,#more-update{--sc:#2f7de1;}
+#more-recur,#more-autobk,#more-autolock,#more-iconstyle{--sc:#7a5af0;}
+#more-cats,#more-debts,#more-import{--sc:#d95f16;}
+#more-split,#more-family,#more-about{--sc:#0f9488;}
+#more-acc,#more-exportcsv,#more-bio{--sc:#1f9253;}
+#more-goals,#more-adv{--sc:#b87200;}
+#more-loans,#more-admin{--sc:#4a5bd8;}
+#more-borrow,#more-skin{--sc:#d63d6b;}
+#more-backup,#more-cloud{--sc:#1f86c4;}
+#more-lock,#more-fs{--sc:#5f6b7c;}
+#more-trash{--sc:#d9362f;}
+html.skin-mono #screen-more .more-item{--sc:#55524e;}
 #screen-more .more-item:not(.pf-more){padding-top:11px;padding-bottom:11px;}
 
 /* Lịch sử + Tổng quan: giao dịch cùng ngày thành một khối liền, có vạch ngăn mảnh */

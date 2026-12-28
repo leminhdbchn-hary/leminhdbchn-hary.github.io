@@ -46,7 +46,7 @@ async function page(browser, vp, skin) {
   const ms = await p.evaluate(() => { showScreen('more'); const first = document.querySelector('#screen-more .more-sec + .more-item'), c = getComputedStyle(first); const ic = getComputedStyle(document.querySelector('#more-acc svg.si')).color;
     const secs = [...document.querySelectorAll('#screen-more .more-sec')].filter(s => s.style.display !== 'none').length;
     const prof = getComputedStyle(document.getElementById('more-profile')).borderTopLeftRadius; return { tl: c.borderTopLeftRadius, bl: c.borderBottomLeftRadius, ic, secs, prof }; });
-  ok(ms.tl === '14px' && ms.bl === '0px' && ms.ic === 'rgb(0, 122, 255)' && ms.secs === 5 && ms.prof === '14px', 'Cài đặt: danh sách liền khối bo góc đầu/cuối, icon xanh, hồ sơ bo tròn', ms);
+  ok(ms.tl === '14px' && ms.bl === '0px' && ms.ic === 'rgb(255, 255, 255)' && ms.secs === 5 && ms.prof === '14px', 'Cài đặt: danh sách liền khối bo góc đầu/cuối, icon trắng trên ô màu, hồ sơ bo tròn', ms);
   /* lịch sử: nhóm theo ngày liền khối */
   const hs = await p.evaluate(() => { showScreen('history'); const g = document.querySelector('#historyList .day-group'); const items = [...g.querySelectorAll('.tx-item')]; const f = getComputedStyle(items[0]), l = getComputedStyle(items[items.length - 1]);
     return { n: items.length, ftl: f.borderTopLeftRadius, fbl: f.borderBottomLeftRadius, lbl: l.borderBottomLeftRadius, mb: f.marginBottom }; });
