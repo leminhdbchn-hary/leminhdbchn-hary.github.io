@@ -142,6 +142,10 @@ def build(out):
                                ball(p + r @ Vector((-.052, -.041, -.030)), (.021, .010, .022), 12, 8, rot=r)), white, e, p)
         arc = [(x + .14 * math.cos(a), z - .05 + .12 * math.sin(a)) for a in [math.pi * i / 8 for i in range(9)]]
         add(n + '_cuoi', *tube(face.line(arc, .008), .024, 10, 3), brown, head, p)
+        cry = [(x + .14 * math.cos(a), z + .03 - .10 * math.sin(a)) for a in [math.pi * i / 8 for i in range(9)]]
+        add(n + '_khoc', *tube(face.line(cry, .008), .024, 10, 3), brown, head, p)
+        le = face.at(x + s * .02, z - .17, .035)[0]
+        add('Le' + n[-1], *ball(le, (.050, .035, .075), 14, 10, lambda x, y, z: (x * (1 - .75 * max(0, z)), y * (1 - .75 * max(0, z)), z)), mat('Nuoc', '#7cc9f2', .08), head, le)
         bw = [(x + .085 * math.cos(a), z + .27 + .05 * math.sin(a)) for a in [math.pi * i / 6 for i in range(7)]]
         bp = face.at(x, z + .29)[0]
         add('May' + n[-1], *tube(face.line(bw, .008), .020, 10, 3), brown, head, bp)
@@ -162,6 +166,8 @@ def build(out):
     add('MiengVien', *tube(face.line(W, .012), .017, 10, 3), brown, happy, mp)
     add('MiengLo', *tube(face.line([(-.13, 1.50), (-.075, 1.54), (0, 1.515), (.075, 1.54), (.13, 1.50)], .008), .019, 10, 4), brown, head, mp)
     add('MiengBuon', *tube(face.line([(-.14, 1.46), (-.085, 1.525), (0, 1.55), (.085, 1.525), (.14, 1.46)], .008), .020, 10, 4), brown, head, mp)
+    o = [(.085 * math.cos(a), 1.49 + .10 * math.sin(a)) for a in [2 * math.pi * i / 24 for i in range(24)]]
+    add('MiengO', *face.patch(o, .010), mat('Mieng', '#8e2f26', .5), head, mp)
     sw = face.at(.60, 2.12, .05)[0]
     add('MoHoi', *ball(sw, (.062, .05, .095), 16, 12, lambda x, y, z: (x * (1 - .75 * max(0, z)), y * (1 - .75 * max(0, z)), z)), mat('Nuoc', '#7cc9f2', .08), head, sw)
 
@@ -185,8 +191,8 @@ def build(out):
             toes.append(tube([q + (d * math.cos(b) + Vector((0, -1, 0)) * math.sin(b)) * .232 for b in (.45, .7, .95)], .007, 6, 3, 3))
         add(n + '_ngon', *join(*toes), mat('Khe', '#e3c4ae', .7), a, sh)
 
-    # đệm hồng ở lòng bàn tay trái, chỉ hiện khi giơ tay (hướng giơ khớp với qUp trong canh.js)
-    arm, sh, hand = bpy.data.objects['TayT'], Vector((-.50, -.24, .95)), Vector((-.50, -1.03, .84))
+    # đệm hồng ở lòng bàn tay, chỉ hiện khi giơ tay (hướng giơ khớp với qUp trong canh.js)
+    sh, hand = Vector((-.50, -.24, .95)), Vector((-.50, -1.03, .84))
     turn = Vector((.12, -.75, -.14)).rotation_difference(Vector((-.80, -.42, .52))).to_matrix().transposed()
     pads = []
     for x, z, rx, rz in ((0, -.05, .085, .07), (-.10, .065, .034, .040), (0, .105, .036, .043), (.10, .065, .034, .040)):
@@ -194,9 +200,11 @@ def build(out):
         q = tilt.transposed() @ Vector((x, 0, z))
         q.y = -math.sqrt(max(0, .238 ** 2 - q.x ** 2 - q.z ** 2))
         pads.append(ball(hand + turn @ q, (rx, .022, rz), 16, 10, rot=turn @ basis(q)))
-    add('TayT_dem', *join(*pads), pink, arm, sh)
+    vs, fs = join(*pads)
+    for s, n in ((1, 'TayT'), (-1, 'TayP')):     # tay phải là hình soi gương
+        add(n + '_dem', [(v[0] * s, v[1], v[2]) for v in vs], fs, pink, bpy.data.objects[n], (sh.x * s, sh.y, sh.z))
 
-    hidden = {'MatT_mo', 'MatP_mo', 'MatT_sang', 'MatP_sang', 'MayT', 'MayP', 'MiengTrong', 'Luoi', 'MatT_cuoi', 'MatP_cuoi', 'MiengLo', 'MiengBuon', 'MoHoi', 'Xu', 'XuChu', 'TayT', 'TayP', 'TayT_ngon', 'TayT_dem', 'TayP_ngon', 'KhanMam', 'MiengVien', 'Rau'}
+    hidden = {'MatT_mo', 'MatP_mo', 'MatT_sang', 'MatP_sang', 'MayT', 'MayP', 'MiengTrong', 'Luoi', 'MatT_cuoi', 'MatP_cuoi', 'MiengLo', 'MiengBuon', 'MoHoi', 'Xu', 'XuChu', 'TayT', 'TayP', 'TayT_ngon', 'TayT_dem', 'TayP_dem', 'MiengO', 'MatT_khoc', 'MatP_khoc', 'LeT', 'LeP', 'TayP_ngon', 'KhanMam', 'MiengVien', 'Rau'}
     names = ['Than', 'ChanT', 'ChanP', 'Duoi', 'Khan', 'KhanDuoi', 'DauKhoi', 'TaiT', 'TaiP', 'TaiT_trong', 'TaiP_trong', 'LaT', 'LaP']
     bake_ao([bpy.data.objects[n] for n in names], hide=hidden)
     export(out)

@@ -51,6 +51,12 @@ def build(out):
                                           ball(p + r @ Vector((-.030, -.032, -.028)), (.013, .008, .014), 10, 8, rot=r)), white, e, p)
         arc = [(s * .34 + .095 * math.cos(a), 1.41 + .085 * math.sin(a)) for a in [math.pi * i / 8 for i in range(9)]]
         add('HeoMat' + n + '_cuoi', *tube(f.line(arc, .008), .020, 10, 3), dark, head, p)
+        cry = [(s * .34 + .095 * math.cos(a), 1.47 - .075 * math.sin(a)) for a in [math.pi * i / 8 for i in range(9)]]
+        add('HeoMat' + n + '_khoc', *tube(f.line(cry, .008), .020, 10, 3), dark, head, p)
+        bw = [(s * .34 + .085 * math.cos(a), 1.605 + .04 * math.sin(a)) for a in [math.pi * i / 6 for i in range(7)]]
+        add('HeoMay' + n, *tube(f.line(bw, .008), .017, 10, 3), dark, head, f.at(s * .34, 1.62)[0])
+        le = f.at(s * .37, 1.31, .03)[0]
+        add('HeoLe' + n, *ball(le, (.042, .030, .064), 14, 10, lambda x, y, z: (x * (1 - .75 * max(0, z)), y * (1 - .75 * max(0, z)), z)), mat('Nuoc', '#7cc9f2', .08), head, le)
         q, nq = f.at(s * .47, 1.18)
         add('HeoMa' + n, *ball(q, (.105, .014, .070), 20, 10, rot=basis(nq)), mat('HeoMaHong', '#ff7f97', .6), head, q)
 
@@ -65,6 +71,12 @@ def build(out):
         add('HeoTai' + n + '_trong', *ball(c + rot @ Vector((0, -.068, -.015)), (.165, .07, .215), 22, 14, ear, rot), deep, o, base)
     mouth = [(-.16, .93), (-.09, .885), (0, .87), (.09, .885), (.16, .93)]
     add('HeoMieng', *tube(f.line(mouth, .006), .017, 10, 4), mat('HeoMiengMau', '#b03f5b', .6), head, sc)
+
+    mp = f.at(0, .88)[0]
+    sad = [(-.13, .845), (-.07, .895), (0, .91), (.07, .895), (.13, .845)]
+    add('HeoMiengBuon', *tube(f.line(sad, .006), .018, 10, 4), mat('HeoMiengMau', '#b03f5b', .6), head, mp)
+    wide = [(.15 * math.cos(a), .945 + .155 * math.sin(a)) for a in [-math.pi * i / 16 for i in range(17)]]
+    add('HeoMiengVui', *f.patch(wide + [(-.075, .935), (0, .93), (.075, .935)], .010), mat('HeoMiengTrong', '#8e2740', .5), head, mp)
 
     for i, (x, y) in enumerate(((-.50, -.52), (.50, -.52), (-.50, .58), (.50, .58))):
         c = Vector((x, y, .36))
@@ -93,7 +105,7 @@ def build(out):
     add('XuHeoChu', *move(ct, m), gold2, c)
 
     objs = [o for o in bpy.context.scene.objects if o.type == 'MESH' and o.name.startswith(('HeoMatKhoi', 'Mom', 'HeoTai', 'HeoChan'))]
-    bake_ao(objs, hide={'HeoMatT_mo', 'HeoMatP_mo', 'HeoMatT_sang', 'HeoMatP_sang', 'HeoMaT', 'HeoMaP', 'LoMui', 'XuHeo', 'XuHeoChu', 'HeoMatT_cuoi', 'HeoMatP_cuoi', 'Khe', 'KheVien'})
+    bake_ao(objs, hide={'HeoMatT_khoc', 'HeoMatP_khoc', 'HeoMayT', 'HeoMayP', 'HeoLeT', 'HeoLeP', 'HeoMiengBuon', 'HeoMiengVui', 'HeoMatT_mo', 'HeoMatP_mo', 'HeoMatT_sang', 'HeoMatP_sang', 'HeoMaT', 'HeoMaP', 'LoMui', 'XuHeo', 'XuHeoChu', 'HeoMatT_cuoi', 'HeoMatP_cuoi', 'Khe', 'KheVien'})
     export(out)
 
 

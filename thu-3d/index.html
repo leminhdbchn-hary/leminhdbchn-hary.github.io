@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Heo đất và Mèo Xu 3D</title>
-<meta name="claude:search" content="Bản thử 3D cho app Sổ Thu Chi: mèo Mèo Xu vẫy tay, tung xu và đổi nét mặt theo ngân sách tháng; heo đất bụng kính nhận xu rơi và đầy dần theo mục tiêu tiết kiệm. Xoay bằng ngón tay, bấm nút để thử. Số liệu là ví dụ.">
+<meta name="claude:search" content="Bản thử 3D cho app Sổ Thu Chi: mèo Mèo Xu mừng khi nhận tiền, khóc khi mất tiền và đổi nét mặt theo số tiền còn lại; heo đất bụng kính nhận xu rơi và đầy dần theo mục tiêu tiết kiệm. Xoay bằng ngón tay, bấm nút để thử. Số liệu là ví dụ.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
 <style>
@@ -41,33 +41,33 @@ input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:var(--vang)
 <body>
 <main>
 <section id="o-meo">
-  <header><h1>Mèo Xu 3D</h1><p>Chạm để Mèo Xu vẫy tay hoặc tung xu. Vuốt ngang để xoay.</p></header>
+  <header><h1>Mèo Xu 3D</h1><p>Có tiền thì mừng, mất tiền thì xót. Chạm để chơi, vuốt ngang để xoay.</p></header>
   <div class="san"><div class="cho">Đang mở Mèo Xu…</div><canvas id="c-meo" tabindex="0" role="img" aria-label="Mèo Xu 3D, chạm để vẫy tay hoặc tung xu"></canvas></div>
   <div class="bang">
     <div class="dong"><label for="chi">Đã chi tháng này</label><b id="chi-so"></b></div>
-    <input id="chi" type="range" min="0" max="13" step="0.1" value="5.2">
+    <input id="chi" type="range" min="0" max="20" step="0.1" value="5.2">
     <p id="chi-loi" aria-live="polite"></p>
-    <div class="nut"><button id="vay">Vẫy tay</button><button id="tung">Tung xu</button></div>
+    <div class="nut" id="tien"><button data-v="500000">Nhận 500k</button><button data-v="5000000">Nhận 5 triệu</button><button class="phu" data-v="-200000">Chi 200k</button><button class="phu" data-v="-3000000">Chi 3 triệu</button></div>
   </div>
 </section>
 <section id="o-heo">
-  <header><h2>Heo đất 3D</h2><p>Gửi tiền thì xu rơi vào bụng. Vuốt ngang để xoay quanh heo.</p></header>
+  <header><h2>Heo đất 3D</h2><p>Được gửi thì khoái chí, bị rút thì tủi thân. Vuốt ngang để xoay.</p></header>
   <div class="san"><div class="cho">Đang mở heo đất…</div><canvas id="c-heo" tabindex="0" role="img" aria-label="Heo đất 3D bụng kính, xu đầy dần theo mục tiêu"></canvas></div>
   <div class="bang">
     <div class="dong"><span>Mục tiêu: Đi Đà Lạt</span><b id="heo-pt"></b></div>
     <div class="thanh"><i id="heo-thanh"></i></div>
     <p id="heo-loi" aria-live="polite"></p>
-    <div class="nut" id="gui"><button data-v="200000">+200k</button><button data-v="500000">+500k</button><button data-v="2000000">+2 triệu</button><button class="phu" data-v="-1000000">Rút 1 triệu</button></div>
+    <div class="nut" id="gui"><button data-v="200000">+200k</button><button data-v="500000">+500k</button><button data-v="2000000">+2 triệu</button><button class="phu" data-v="-200000">Rút 200k</button><button class="phu" data-v="-2000000">Rút 2 triệu</button></div>
   </div>
 </section>
 <p class="vd">Bản thử riêng, số liệu là ví dụ, chưa nằm trong app Sổ Thu Chi.</p>
 </main>
 <script type="module">
-const $=i=>document.getElementById(i),tien=v=>Math.round(v).toLocaleString('vi-VN')+' đ',HAN=10e6,DICH=10e6;
-let st={co:3500000},meo,heo;
+const $=i=>document.getElementById(i),tien=v=>Math.round(v).toLocaleString('vi-VN')+' đ',DICH=10e6;
+let st={co:3500000,thu:10e6},meo,heo;
 function veChi(){
-  const v=$('chi').value*1e6,p=v/HAN,m=p<.8?0:p<=1?1:2;$('chi-so').textContent=tien(v);
-  $('chi-loi').textContent=m===0?`Ngân sách ${tien(HAN)}, còn ${tien(HAN-v)}. Mèo Xu vui.`:m===1?(HAN-v<1?`Vừa hết ngân sách ${tien(HAN)}. Mèo Xu đang lo.`:`Chỉ còn ${tien(HAN-v)} trong ngân sách ${tien(HAN)}. Mèo Xu đang lo.`):`Vượt ngân sách ${tien(v-HAN)}. Mèo Xu buồn.`;
+  const HAN=st.thu,v=$('chi').value*1e6,p=v/HAN,m=p<.8?0:p<=1?1:2;$('chi-so').textContent=tien(v);
+  $('chi-loi').textContent=m===0?`Có ${tien(HAN)}, còn ${tien(HAN-v)}. Mèo Xu vui.`:m===1?(HAN-v<1?`Vừa tiêu hết ${tien(HAN)}. Mèo Xu đang lo.`:`Chỉ còn ${tien(HAN-v)} trên ${tien(HAN)}. Mèo Xu đang lo.`):`Tiêu lố ${tien(v-HAN)}. Mèo Xu buồn.`;
   meo?.mood(m);
 }
 function veHeo(now){
@@ -77,10 +77,10 @@ function veHeo(now){
   heo?.set(p,now);
 }
 $('chi').addEventListener('input',veChi);
-$('vay').addEventListener('click',()=>meo?.wave());$('tung').addEventListener('click',()=>meo?.toss());
+$('tien').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v,c=$('chi');if(v>0)st.thu=Math.min(30e6,st.thu+v);else c.value=+c.value-v/1e6;veChi();v>0?meo?.gain(v>=2e6):meo?.lose(v<=-2e6);});
 $('gui').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.co=Math.min(DICH,Math.max(0,st.co+ +b.dataset.v));veHeo();});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({co:st.co,chi:$('chi').value}));
-const mo=d=>{if(d?.co>=0)st.co=d.co;if(d?.chi)$('chi').value=d.chi;veChi();veHeo(true);};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({co:st.co,thu:st.thu,chi:$('chi').value}));
+const mo=d=>{if(d?.co>=0)st.co=d.co;if(d?.thu>0)st.thu=d.thu;if(d?.chi)$('chi').value=d.chi;veChi();veHeo(true);};
 if(hot?.ready)hot.ready(mo);else mo(hot?.data);
 try{
   const {meoXu,heoDat,run}=await import('./canh.js');
