@@ -83,9 +83,33 @@ function enhanceAccounts(){
     const sum=ws.reduce((s,w)=>s+(isCredit(w)?-creditDebt(w):w.balance||0),0);
     return '<div class="acc-grp"><div class="acc-gh"><span>'+title+'</span><b class="'+(sum<0?'neg':'')+'">'+hb(sum)+'</b></div>'+
       ws.map(w=>{const cr=isCredit(w),bal=cr?creditDebt(w):w.balance||0;
-        return '<button type="button" class="acc-row" onclick="openWalletQuick('+w.id+')"><span class="acc-ic">'+icon(w.type==='bank'?'bank':w.type==='saving'?'piggy':'wallet','#e2c28b',18)+'</span>'+
+        return '<button type="button" class="acc-row" onclick="openWalletQuick('+w.id+')">'+walletBadge(w)+
           '<span class="acc-t"><span class="acc-n">'+escH(w.name)+'</span><small>'+walletSub(w)+'</small></span>'+
           '<span class="acc-b'+((cr&&bal>0)||(!cr&&bal<0)?' neg':'')+'">'+(cr&&bal>0?'−':'')+hb(bal)+'</span><span class="acc-go">›</span></button>';}).join('')+'</div>';}).join('');
+}
+/* v117: biểu tượng ví có màu. Ví ngân hàng: ô màu thương hiệu + mã (VCB, TCB…); tiền mặt xanh lá; ví điện tử theo tên
+   (MoMo hồng, ZaloPay xanh, ShopeePay cam); thẻ tín dụng tím; tiết kiệm vàng cam. Nền tự tối bớt cho chữ trắng đủ rõ (≥4,5:1). */
+/* Màu nền + màu chữ: giữ màu thương hiệu nếu chữ trắng (hoặc chữ tối, với màu sáng như vàng) đủ rõ ≥4,5:1; không thì tối bớt nền */
+function wbColors(hex){
+  const m=/^#?([0-9a-f]{6})$/i.exec(String(hex||'').trim());if(!m)return ['#1f5f99','#fff'];
+  const n=parseInt(m[1],16);let c=[n>>16,n>>8&255,n&255];
+  const lum=a=>a.map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4);}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+  const rgb=a=>'rgb('+a.join(',')+')';
+  if(1.05/(lum(c)+.05)>=4.6)return [rgb(c),'#fff'];
+  if((lum(c)+.05)/0.058>=6)return [rgb(c),'#161616'];
+  for(let k=0;k<15&&1.05/(lum(c)+.05)<4.6;k++)c=c.map(v=>Math.round(v*.88));
+  return [rgb(c),'#fff'];
+}
+function walletBadge(w){
+  const cr=isCredit(w),nm=String(w.name||'').toLowerCase();
+  if(w.bankCode&&!cr&&w.type!=='saving'){
+    let code=String(w.bankCode).toUpperCase();if(code.length>5)code=code.slice(0,3);
+    const b=(typeof BANKS!=='undefined'?BANKS:[]).find(x=>x.code===w.bankCode)||{},[bg,fg]=wbColors(w.color||b.color);
+    return '<span class="acc-ic wb wb-txt'+(code.length>4?' wb-5':code.length>3?' wb-4':'')+'" style="background:'+bg+';color:'+fg+'">'+escH(code)+'</span>';
+  }
+  const [c,ic]=cr?['#6f42d6','luong']:w.type==='saving'?['#b9770e','piggy']:w.type==='ewallet'?[/momo/.test(nm)?'#a50064':/zalo/.test(nm)?'#0068ff':/shopee/.test(nm)?'#ee4d2d':'#0e8f80','wallet']:w.type==='cash'?['#23884f','wallet']:['#1f5f99','bank'];
+  const [bg,fg]=wbColors(c);
+  return '<span class="acc-ic wb" style="background:'+bg+';--wbfg:'+fg+'">'+icon(ic,fg,18)+'</span>';
 }
 window.openWalletQuick=function(id){
   const w=wallets.find(x=>String(x.id)===String(id));if(!w)return;

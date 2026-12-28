@@ -1273,11 +1273,8 @@ body{font-variant-numeric:tabular-nums;}
 .screen .inner>.scr-head,.screen .inner>.more-head,.screen .inner>h2.screen-title{position:sticky;top:env(safe-area-inset-top,0px);z-index:30;transition:background .2s,padding .2s,font-size .2s;}
 body.scrolled .screen.active .inner>.scr-head,body.scrolled .screen.active .inner>.more-head,body.scrolled .screen.active .inner>h2.screen-title{background:rgba(14,13,12,.86);-webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);padding-top:8px;padding-bottom:8px;border-bottom:1px solid rgba(226,194,139,.12);}
 body.scrolled .screen.active .inner>.scr-head .screen-title,body.scrolled .screen.active .inner>.more-head .screen-title,body.scrolled .screen.active .inner>h2.screen-title{font-size:17px;}
-/* 4. Biểu đồ Thu–Chi 6 tháng: tông vàng, cột mảnh bo đầu */
+/* 4. Biểu đồ Thu–Chi 6 tháng: cột mảnh bo đầu (v117: Thu xanh – Chi đỏ, xem cuối tệp) */
 .trend-bars div{border-radius:5px 5px 0 0;}
-.trend-bars div:first-child{background:#e2c28b!important;}
-.trend-bars div:last-child{background:#8a6a3a!important;}
-.trend-legend i:first-child,.trend-lg i:first-child{background:#e2c28b!important;}
 /* 5. Chuyển màn, hộp thoại trồi lên */
 @keyframes scrIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 @keyframes sheetUp{from{opacity:0;transform:translateY(24px) scale(.98);}to{opacity:1;transform:none;}}
@@ -1399,3 +1396,36 @@ html:not([class*="skin-"]) .loan-badge.overdue,html.skin-mono .loan-badge.overdu
 .an-ok{flex:0 0 auto;padding:4px 10px;border-radius:999px;border:1px solid rgba(127,127,127,.4);background:transparent;color:var(--text);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;}
 /* v116: nhắc hạn – từng khoản vay một dòng, ghi định kỳ một chạm */
 .rc-line .rc-sub{display:block;font-size:11px;opacity:.75;}
+
+/* ===== v117: giao diện đẹp hơn ===== */
+/* 1. Biểu đồ Thu – Chi 6 tháng: chú thích đúng màu, số chi trên cột, tháng đang xem in đậm, dòng tóm tắt */
+.trend-bars .tb-t,.trend-leg i.tb-t{background:var(--green);}
+.trend-bars .tb-c,.trend-leg i.tb-c{background:var(--red);}
+.trend-bars div.z{min-height:0;height:0!important;}
+.trend{border-bottom:1px solid rgba(127,127,127,.18);}
+.trend-v{font-size:10px;font-weight:700;color:var(--sub);height:14px;line-height:14px;white-space:nowrap;}
+.trend-col.cur .trend-v,.trend-col.cur .trend-lb{color:var(--text);font-weight:700;}
+.trend-leg{gap:16px;}
+.trend-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px;}
+.trend-sum{display:flex;justify-content:space-between;gap:6px;margin-top:10px;padding-top:10px;border-top:1px dashed rgba(127,127,127,.22);font-size:12.5px;color:var(--sub);}
+.trend-sum b{color:var(--text);}.trend-sum b.pos{color:var(--green);}.trend-sum b.neg{color:var(--red);}
+/* 2. Chi tiêu lớn nhất: một thẻ, thanh tỷ lệ theo màu nhóm */
+.ts-card{background:var(--card);border-radius:var(--r-card,18px);padding:2px 14px;border:1px solid rgba(127,127,127,.12);}
+.ts-row{display:flex;align-items:center;gap:12px;padding:11px 0;}
+.ts-row+.ts-row{border-top:1px solid rgba(127,127,127,.12);}
+.ts-row .tx-icon{width:40px;height:40px;flex:none;margin:0;}
+.ts-mid{flex:1;min-width:0;}
+.ts-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14.5px;font-weight:600;}
+.ts-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ts-a{color:var(--red);font-weight:700;white-space:nowrap;}
+.ts-bar{height:6px;border-radius:4px;background:rgba(127,127,127,.16);margin-top:7px;overflow:hidden;}
+.ts-bar i{display:block;height:100%;border-radius:4px;}
+.ts-sub{display:flex;justify-content:space-between;font-size:11.5px;color:var(--sub);margin-top:5px;}
+html.skin-mono .ts-bar i{filter:grayscale(1);}
+/* 3. Biểu tượng ví có màu (ngân hàng: mã + màu thương hiệu) */
+.acc-ic.wb{color:#fff;}
+html .acc-row .acc-ic.wb svg,html .acc-row .acc-ic.wb svg.si{color:var(--wbfg,#fff)!important;}
+.acc-ic.wb-txt{font-size:10.5px;font-weight:800;letter-spacing:.2px;line-height:1;}
+.acc-ic.wb-4{font-size:9px;letter-spacing:0;}
+.acc-ic.wb-5{font-size:7.8px;letter-spacing:-.2px;}
+html.skin-mono .acc-ic.wb{filter:grayscale(1);}

@@ -1,6 +1,6 @@
 /* Sổ Thu Chi – service worker: chạy khi mất mạng, tải nhanh hơn */
-const CACHE='stc-v116';
-const CORE=['./','index.html','app.css?v=116','icons.js?v=116','app.js?v=116','cloud.js?v=116','skin.js?v=116','store.js?v=116','features.js?v=116','ux.js?v=116','more.js?v=116','ux2.js?v=116','ux3.js?v=116','pro.js?v=116','mascot.js?v=116','kaizen.js?v=116','mascot/coin.webp?v=116','manifest.json','icon-192.png?v=116','icon-512.png?v=116','apple-touch-icon.png?v=116','favicon.png?v=116'];
+const CACHE='stc-v117';
+const CORE=['./','index.html','app.css?v=117','icons.js?v=117','app.js?v=117','cloud.js?v=117','skin.js?v=117','store.js?v=117','features.js?v=117','ux.js?v=117','more.js?v=117','ux2.js?v=117','ux3.js?v=117','pro.js?v=117','mascot.js?v=117','kaizen.js?v=117','mascot/coin.webp?v=117','manifest.json','icon-192.png?v=117','icon-512.png?v=117','apple-touch-icon.png?v=117','favicon.png?v=117'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));

@@ -1272,9 +1272,13 @@ function renderHome(){
   }).join('');
 
   const byGroup={};
-  monthTx.filter(t=>t.type==='chi'&&isCashFlow(t)).forEach(t=>{if(!byGroup[t.group]){const G=GROUPS.chi.find(x=>x.name===t.group);byGroup[t.group]=G?{sum:0,icon:G.icon,accent:G.accent,bg:G.bg}:{sum:0,icon:t.icon,accent:t.accent,bg:t.bg};}byGroup[t.group].sum+=t.amount;});
+  let spendTot=0;
+  monthTx.filter(t=>t.type==='chi'&&isCashFlow(t)).forEach(t=>{if(!byGroup[t.group]){const G=GROUPS.chi.find(x=>x.name===t.group);byGroup[t.group]=G?{sum:0,n:0,icon:G.icon,accent:G.accent,bg:G.bg}:{sum:0,n:0,icon:t.icon,accent:t.accent,bg:t.bg};}byGroup[t.group].sum+=t.amount;byGroup[t.group].n++;spendTot+=t.amount;});
   const rows=Object.entries(byGroup).sort((a,b)=>b[1].sum-a[1].sum).slice(0,4);
-  document.getElementById('topSpendList').innerHTML=rows.length?rows.map(([name,d])=>'<div class="tx-item"><div class="tx-icon" style="background:'+d.bg+'">'+icon(d.icon,d.accent,19)+'</div><div class="tx-info"><div class="cat">'+name+'</div></div><div class="tx-amt out">'+fmt(d.sum)+'</div></div>').join(''):'<div class="empty">Chưa có chi tiêu tháng này.</div>';
+  /* v117: một thẻ gọn, mỗi nhóm có thanh tỷ lệ so với tổng chi tháng */
+  document.getElementById('topSpendList').innerHTML=rows.length?'<div class="ts-card">'+rows.map(([name,d])=>{const p=spendTot?Math.round(d.sum/spendTot*100):0;
+    return '<div class="ts-row"><div class="tx-icon" style="background:'+d.bg+'">'+icon(d.icon,d.accent,19)+'</div><div class="ts-mid"><div class="ts-top"><span class="ts-n">'+pfEsc(name)+'</span><b class="ts-a">'+fmt(d.sum)+'</b></div>'+
+      '<div class="ts-bar"><i style="width:'+Math.max(p,2)+'%;background:'+(d.accent||'var(--red)')+'"></i></div><div class="ts-sub"><span>'+d.n+' giao dịch</span><span>'+p+'% chi tháng</span></div></div></div>';}).join('')+'</div>':'<div class="empty">Chưa có chi tiêu tháng này.</div>';
 
   if(document.getElementById('insightList'))document.getElementById('insightList').innerHTML=computeInsights(monthTx,thu,chi,byGroup,now).map(i=>'<div class="insight-card"><span class="ic">'+i.emoji+'</span><span>'+i.text+'</span></div>').join('') || '<div class="empty">Chưa đủ dữ liệu để đưa ra nhận định.</div>';
 
@@ -1402,8 +1406,15 @@ function renderReportCharts(inRange,thu,chi){
   const base=new Date(reportRef);const cols=[];
   for(let i=5;i>=0;i--){const a=new Date(base.getFullYear(),base.getMonth()-i,1),b=new Date(base.getFullYear(),base.getMonth()-i+1,0);cols.push({lb:'T'+(a.getMonth()+1),t:sumRange(a,b,'thu'),c:sumRange(a,b,'chi')});}
   const mx=Math.max(1,...cols.map(c=>Math.max(c.t,c.c)));
-  document.getElementById('repTrend').innerHTML='<div class="trend">'+cols.map(c=>'<div class="trend-col"><div class="trend-bars"><div title="Thu '+fmt(c.t)+'" style="height:'+(c.t/mx*100)+'%;background:var(--green)"></div><div title="Chi '+fmt(c.c)+'" style="height:'+(c.c/mx*100)+'%;background:var(--red)"></div></div><div class="trend-lb">'+c.lb+'</div></div>').join('')+'</div><div class="trend-leg"><span>🟩 Thu</span><span>🟥 Chi</span></div>';
+  /* v117: Thu xanh – Chi đỏ (chú thích đúng màu cột), số chi trên mỗi cột, tháng đang xem in đậm, dòng tóm tắt */
+  const L=cols[cols.length-1],net=L.t-L.c;
+  document.getElementById('repTrend').innerHTML='<div class="trend">'+cols.map((c,i)=>'<div class="trend-col'+(i===cols.length-1?' cur':'')+'"><div class="trend-v">'+(c.c?moneyShort(c.c):'')+'</div><div class="trend-bars"><div class="tb-t'+(c.t?'':' z')+'" title="Thu '+fmt(c.t)+'" style="height:'+(c.t/mx*100)+'%"></div><div class="tb-c'+(c.c?'':' z')+'" title="Chi '+fmt(c.c)+'" style="height:'+(c.c/mx*100)+'%"></div></div><div class="trend-lb">'+c.lb+'</div></div>').join('')+'</div>'+
+    '<div class="trend-leg"><span><i class="tb-t"></i>Thu</span><span><i class="tb-c"></i>Chi (số trên cột)</span></div>'+
+    '<div class="trend-sum"><span>'+L.lb+': Thu <b>'+moneyShort(L.t)+'</b></span><span>Chi <b>'+moneyShort(L.c)+'</b></span><span>Còn lại <b class="'+(net<0?'neg':'pos')+'">'+(net<0?'−':'')+moneyShort(net)+'</b></span></div>';
 }
+/* Số tiền rút gọn: 950k · 9,7tr · 13tr · 1,2 tỷ */
+function moneyShort(v){v=Math.abs(Number(v)||0);const f=(x,u)=>(Math.round(x*10)/10).toLocaleString('vi-VN',{maximumFractionDigits:x>=10?0:1})+u;
+  if(v>=1e9)return f(v/1e9,' tỷ');if(v>=1e6)return f(v/1e6,'tr');if(v>=1e3)return Math.round(v/1e3)+'k';return String(Math.round(v));}
 function repRenderGroup(inRange,type,elId,emptyMsg){
   const byCat={};
   inRange.filter(t=>t.type===type&&isCashFlow(t)).forEach(t=>{const k=t.group||'Khác';if(!byCat[k]){const G=(GROUPS[type]||[]).find(x=>x.name===k);byCat[k]=G?{sum:0,icon:G.icon,accent:G.accent,items:{}}:{sum:0,icon:t.icon||'khac',accent:t.accent||'#7c8b98',items:{}};}byCat[k].sum+=t.amount;const it=t.item||k;byCat[k].items[it]=(byCat[k].items[it]||0)+t.amount;});
@@ -3317,7 +3328,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='116';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='117';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
