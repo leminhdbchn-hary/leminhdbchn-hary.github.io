@@ -27,8 +27,10 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   ok(r.byCode === 'vcb,vba,icb,vikki,mbv,tcb,mb', '3 nhận logo theo mã ngân hàng (Agribank, VietinBank, DongA→Vikki, Oceanbank→MBV)', r.byCode);
   ok(r.byName === 'vikki,momo,vcb,vtlmoney,cake,vba,vikki', '4 nhận logo theo tên ví (Vikki, MoMo, Thẻ TD VCB, Viettel Money…)', r.byName);
   ok(r.none === ',,,,', '5 không gán nhầm: tiền mặt, ZaloPay, "quốc tế", tên thường', r.none);
-  const all = await p.evaluate(async files => { const out = []; for (const f of files) { const im = new Image(); im.src = 'banklogos/' + f + '.webp'; try { await im.decode(); out.push(im.naturalWidth >= 24 && im.naturalWidth === im.naturalHeight ? '' : f + ':' + im.naturalWidth + 'x' + im.naturalHeight); } catch (e) { out.push(f + ':lỗi'); } } return out.filter(Boolean); }, files);
-  ok(!all.length, '6 cả ' + files.length + ' biểu tượng đều mở được và là ảnh vuông', all);
+  const all = await p.evaluate(async files => { const out = []; for (const f of files) { const im = new Image(); im.src = 'banklogos/' + f + '.webp'; try { await im.decode(); const W = im.naturalWidth, cv = document.createElement('canvas'); cv.width = cv.height = W; const cx = cv.getContext('2d'); cx.drawImage(im, 0, 0); const d = cx.getImageData(0, 0, W, W).data; let edge = 0;
+        for (let i = 0; i < W; i++) for (const [x, y] of [[i, 0], [i, W - 1], [0, i], [W - 1, i]]) edge = Math.max(edge, d[(y * W + x) * 4 + 3]);
+        out.push(W >= 24 && W === im.naturalHeight && edge < 40 ? '' : f + ':' + W + 'x' + im.naturalHeight + ' mép=' + edge); } catch (e) { out.push(f + ':lỗi'); } } return out.filter(Boolean); }, files);
+  ok(!all.length, '6 cả ' + files.length + ' biểu tượng đều mở được, ảnh vuông, có lề – không lẹm mép', all);
   const ui = await p.evaluate(() => new Promise(res => { showScreen('accounts'); setAccView('list'); setTimeout(() => {
     const rows = [...document.querySelectorAll('#accList .acc-row')].map(r => r.querySelector('.acc-n').textContent + ':' + ((r.querySelector('.bk-logo img') || {}).src || (r.querySelector('.bk-txt') || {}).textContent || '-').split('/').pop());
     const sizes = [...new Set([...document.querySelectorAll('#accList .acc-row')].map(r => { const e = r.querySelector('.bk-logo,.acc-ic'), b = e.getBoundingClientRect(); return Math.round(b.width) + 'x' + Math.round(b.height); }))];
