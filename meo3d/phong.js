@@ -158,7 +158,7 @@ export async function phong(canvas,dem,mucDau=0){
       meo.nhayBat=v>0&&v<1;if(meo.nhayBat)meo.nhay=1.25*4*v*(1-v);
       if(u>=1){trenNem=len;meo.nhayBat=false;return true;}}});
   const leNem=()=>trenNem?[]:[di(CUA.x,CUA.z,PI),nhayNem(true)];
-  const denBat=()=>di(BAT.x-1.62,BAT.z-.98,1.03),denHu=n=>di(HUV.x+(n?3.3:3.9),HUV.z+.65,n?-1.15:-1.0,n),huNhin=()=>HUV.clone().setY(1.9);
+  const denBat=()=>di(BAT.x-1.62,BAT.z-.98,1.03),denHu=n=>di(HUV.x+(n?3.3:3.9),HUV.z+.65,n?-.62:-1.0,n),huNhin=()=>HUV.clone().setY(1.9);
   function tuChon(){
     nhanRoi++;const x=Math.random();
     const ngu=[...leNem(),lam('nam',3.6,{bc:'hai',dau:()=>noi('buồn ngủ, ngáp dài'),cu:[[.4,'ngap']]}),lam('ngu',15,{bc:'ngu',vay:.25,dau:()=>noi('ngủ trên nệm')})];
@@ -177,7 +177,7 @@ export async function phong(canvas,dem,mucDau=0){
     luong(){them(0,22);giao(lam('dung',.9,{bc:'chuY',vay:.3,nhin:camV,nhanh:12,dau:()=>noi('vểnh tai nghe ngóng')}),lam('vui',2.0,{bc:'hai',vay:2.2,nhin:camV,dau:()=>{noi('nhảy cẫng lên vì có tiền về');sao(meo.dauTG(),14);},cu:[[.1,'keu',1.4]],chay:nhun(.2,3)}),di(1.0,1.0,.2,true),lam('vui',4.2,{bc:'hai',vay:1.7,nhin:camV,dau:()=>{noi('quấn quýt đòi vuốt ve');tim();},cu:[[.5,'cham',1.6],[2.6,'keu',.7]],chay:t=>{meo.nghiengTo=.22*Math.sin(t*1.9);}}));},
     chiLon(){them(-4,-34);giao(lam('giat',1.5,{bc:'so',nhin:camV,vay:.15,nhanh:20,dau:()=>noi('giật mình, xù lông')}),di(.2,.5,.55),lam('buon',9,{bc:'buon',vay:.2,nhin:camV,dau:()=>noi('cụp tai, nằm bẹp xuống'),cu:[[2.6,'cham',2.4],[6,'keu',.6]]}));},
     hu_(p,vao,to){
-      noi(vao?'chạy lại hũ xu':'lò dò lại hũ xu');if(vao){them(0,to?20:11);giao(denHu(true),lam('ngoi',.5,{bc:'chuY',nhin:huNhin}),lam('ngoi',to?4.2:3.4,{bc:'chuY',vay:1.8,nhin:()=>huNhin().setY(2.4+1.1*Math.sin(performance.now()/260)),dau:()=>{hu.set(p);noi('nhìn xu rơi vào hũ');},chay:t=>{meo.gioTo=t>1&&t<3?1:0;}}),lam('vui',3.4,{bc:'hai',vay:2,nhin:camV,chay:nhun(.2,p>=1?4:2),dau:()=>{noi(p>=1?'mừng rỡ vì hũ đầy':'khoái chí bên hũ xu');tim();sao(HUV.clone().setY(2.5),p>=1?16:10);},cu:[[.2,'keu',.8],[1.5,'cham',1.5]]}));}
+      noi(vao?'chạy lại hũ xu':'lò dò lại hũ xu');if(vao){them(0,to?20:11);giao(denHu(true),lam('ngoi',.5,{bc:'chuY',nhin:huNhin}),lam('ngoi',to?4.2:3.4,{bc:'chuY',vay:1.8,nhin:()=>huNhin().setY(2.4+1.1*Math.sin(performance.now()/260)).lerp(cam.position,.34),dau:()=>{hu.set(p);noi('nhìn xu rơi vào hũ');},chay:t=>{meo.gioTo=t>1&&t<3?1:0;}}),lam('vui',3.4,{bc:'hai',vay:2,nhin:camV,chay:nhun(.2,p>=1?4:2),dau:()=>{noi(p>=1?'mừng rỡ vì hũ đầy':'khoái chí bên hũ xu');tim();sao(HUV.clone().setY(2.5),p>=1?16:10);},cu:[[.2,'keu',.8],[1.5,'cham',1.5]]}));}
       else{them(0,to?-30:-12);giao(denHu(false),lam('ngoi',to?2.6:2,{bc:'so',nhin:()=>huNhin().setY(3.2),dau:()=>{hu.set(p);noi('ngơ ngác nhìn xu bay đi');},cu:[[1,'=xin']]}),lam('buon',to?7:4.5,{bc:'buon',vay:.2,nhin:huNhin,dau:()=>noi('buồn xo bên hũ vơi'),cu:[[1.8,'cham',2.2]]}));}
       },
     /* Tắm: chậu hiện ra khi mèo nhảy lên, ngồi trong bọt, nhảy ra rồi giũ lông */

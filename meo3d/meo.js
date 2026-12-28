@@ -236,7 +236,7 @@ export class Meo{
         /* chân đưa tới: nối liền vận tốc với lúc đạp đất, nhấc và đặt đều êm */
         else{const v=(u-T0)/(1-T0),v2=v*v,v3=v2*v,m=-(1-T0)/T0;dz=-.5*(2*v3-3*v2+1)+m*(v3-2*v2+v)+.5*(3*v2-2*v3)+m*(v3-v2);up=Math.sin(v*PI);up*=up;got=1-smooth(clamp(v/.6,0,1));}
         foot.z+=dz*stride*w;foot.y+=up*.20*w;foot.x*=1-.10*w;fold+=up*w*(l.front?1.15:.7)+got*.33*w;}
-      const gio=l.front&&l.s>0?this.gio:0;if(gio>.001){foot.lerp(V(.62,1.30+.20*Math.sin(t*9),1.05),gio);fold=lerp(fold,-.5+.5*Math.sin(t*9),gio);}
+      const gio=l.front&&l.s>0?this.gio:0;if(gio>.001){const vo=Math.pow(Math.max(0,Math.sin(t*5.2)),2);/* khều khẽ: chân chỉ nhấc thấp, giơ cao thì khớp vai gập nhăn */foot.lerp(V(.44,.34+.24*vo,.92+.10*vo),gio);fold=lerp(fold,-.12-.30*vo,gio);}
       if(l.front&&l.s>0&&this.rua>.01){const mm=V(0,1.84,1.84).sub(this.at.dau).applyMatrix4(M.dau),qt=this.quet||0,a=mm.clone().add(V(.10,-.20,.10)),b=mm.clone().add(V(.52,lerp(.40,-.02,quet),lerp(-.18,.02,quet)));
         foot.lerp(a.lerp(b,qt),this.rua);fold=lerp(fold,lerp(-.75,-1.5,qt),this.rua);}
       const rot=new T.Quaternion().setFromAxisAngle(X,fold),S=l.off.clone().applyMatrix4(M[l.par]);
