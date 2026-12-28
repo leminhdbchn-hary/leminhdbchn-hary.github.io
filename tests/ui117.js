@@ -12,7 +12,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss());
     await p.addInitScript(s => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('tc_skin', s); ['tc_cloud_gate_skip', 'tc_onboarded', 'tc_swipe_hint'].forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('tc_last_backup', String(Date.now()));
       const M = (k, day) => { const x = new Date(); x.setDate(1); x.setMonth(x.getMonth() + k); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0'); };
-      localStorage.setItem('tc_wallets', JSON.stringify([{ id: 1, name: 'Tiền mặt', type: 'cash', balance: 2000000 }, { id: 2, name: 'Vietcombank', type: 'bank', balance: 9000000, bankCode: 'VCB', color: '#00733e' }, { id: 3, name: 'Vikki', type: 'bank', balance: 1000000, bankCode: 'VIKKI', color: '#f5c400' }, { id: 4, name: 'MoMo', type: 'ewallet', balance: 500000 }, { id: 5, name: 'Thẻ TD', type: 'credit', balance: 0, limit: 20000000 }]));
+      localStorage.setItem('tc_wallets', JSON.stringify([{ id: 1, name: 'Tiền mặt', type: 'cash', balance: 2000000 }, { id: 2, name: 'Ngân hàng A', type: 'bank', balance: 9000000, bankCode: 'NHA', color: '#00733e' }, { id: 3, name: 'Quỹ tín dụng', type: 'bank', balance: 1000000, bankCode: 'QTDND', color: '#f5c400' }, { id: 4, name: 'ShopeePay', type: 'ewallet', balance: 500000 }, { id: 5, name: 'Thẻ TD', type: 'credit', balance: 0, limit: 20000000 }]));
       const T = [{ id: 1, type: 'chi', amount: 600000, group: 'Ăn uống', item: 'Ăn trưa', walletId: 1, date: M(0, 1) }, { id: 2, type: 'chi', amount: 300000, group: 'Ăn uống', item: 'Cafe', walletId: 1, date: M(0, 1) }, { id: 3, type: 'chi', amount: 600000, group: 'Đi lại', item: 'Xăng xe', walletId: 1, date: M(0, 1) },
         { id: 4, type: 'thu', amount: 25000000, group: 'Lương', item: 'Lương', walletId: 2, date: M(0, 1) }, { id: 5, type: 'thu', amount: 25000000, group: 'Lương', item: 'Lương', walletId: 2, date: M(-1, 5) }, { id: 6, type: 'chi', amount: 9700000, group: 'Ăn uống', item: 'Ăn trưa', walletId: 1, date: M(-1, 6) }];
       localStorage.setItem('tc_txs', JSON.stringify(T)); }, sk);
@@ -35,7 +35,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
       const ics = [...document.querySelectorAll('#accList .acc-ic')];
       return { txt: ics.map(i => i.textContent.trim()), crs: ics.filter(i => i.classList.contains('wb-txt')).map(i => Math.round(cr(i) * 10) / 10), bgs: new Set(ics.map(i => getComputedStyle(i).backgroundColor)).size,
         svgCol: ics.filter(i => i.querySelector('svg')).map(i => getComputedStyle(i.querySelector('svg')).color === getComputedStyle(i).getPropertyValue('--wbfg').trim().replace('#fff', 'rgb(255, 255, 255)').replace('#161616', 'rgb(22, 22, 22)')) }; });
-    ok(wb.txt.includes('VCB') && wb.txt.includes('VIKKI') && wb.crs.every(x => x >= 4.5), sk + ': ví ngân hàng hiện mã, chữ đủ rõ (≥4,5:1)', wb);
+    ok(wb.txt.includes('NHA') && wb.txt.includes('QTDND') && wb.crs.every(x => x >= 4.5), sk + ': ví ngân hàng chưa có logo hiện mã, chữ đủ rõ (≥4,5:1)', wb);
     ok((sk === 'mono' || wb.bgs >= 4) && wb.svgCol.length >= 3 && wb.svgCol.every(Boolean), sk + ': mỗi loại ví một màu, biểu tượng không bị giao diện nhuộm lại', wb);
     ok(!errs.length, sk + ': không lỗi JS', errs);
     await c.close();
