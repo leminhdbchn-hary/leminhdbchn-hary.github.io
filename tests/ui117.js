@@ -34,9 +34,10 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
       const cr = el => { const a = L(getComputedStyle(el).color), b = L(getComputedStyle(el).backgroundColor); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05); };
       const ics = [...document.querySelectorAll('#accList .acc-ic')];
       return { txt: ics.map(i => i.textContent.trim()), crs: ics.filter(i => i.classList.contains('wb-txt')).map(i => Math.round(cr(i) * 10) / 10), bgs: new Set(ics.map(i => getComputedStyle(i).backgroundColor)).size,
+        d3: [...document.querySelectorAll('#accList .bk-3d img')].map(i => i.getAttribute('src').split('/').pop()).join(','), sp: (() => { const e = document.querySelector('#accList .bk-2l'); return e ? Math.round(cr(e) * 10) / 10 : 0; })(), sq: [...new Set([...document.querySelectorAll('#accList .acc-row')].map(r => { const b = r.querySelector('.bk-logo,.acc-ic').getBoundingClientRect(); return Math.round(b.width) + 'x' + Math.round(b.height); }))].join(),
         svgCol: ics.filter(i => i.querySelector('svg')).map(i => getComputedStyle(i.querySelector('svg')).color === getComputedStyle(i).getPropertyValue('--wbfg').trim().replace('#fff', 'rgb(255, 255, 255)').replace('#161616', 'rgb(22, 22, 22)')) }; });
     ok(wb.txt.includes('NHA') && wb.txt.includes('QTDND') && wb.crs.every(x => x >= 4.5), sk + ': ví ngân hàng chưa có logo hiện mã, chữ đủ rõ (≥4,5:1)', wb);
-    ok((sk === 'mono' || wb.bgs >= 4) && wb.svgCol.length >= 3 && wb.svgCol.every(Boolean), sk + ': mỗi loại ví một màu, biểu tượng không bị giao diện nhuộm lại', wb);
+    ok(wb.d3 === 'dollar-banknote.webp,credit-card.webp' && wb.sp >= 4.5 && wb.sq === '38x38', sk + ': v120 ví thường = ô trắng + biểu tượng 3D, ShopeePay ô màu chữ rõ, mọi ô cùng cỡ', wb);
     ok(!errs.length, sk + ': không lỗi JS', errs);
     await c.close();
   }

@@ -40,8 +40,8 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     setAccView('card'); const cards = document.querySelectorAll('.wcard .bk-logo.wc-logo').length; setAccView('list');
     openWalletQuick(2); const q = !!document.querySelector('#appModal .wq-h .bk-logo img[src$="vcb.webp"]'); closeAppModal();
     res({ rows, loaded, has, cards, q, sizes, txt: cs && [cs.color, cs.backgroundColor] }); }, 600); }));
-  ok(ui.rows.join('|') === 'Tiền mặt:-|Lương:vcb.webp|Vikki:vikki.webp|MoMo:momo|ZaloPay:-|ACB:ACB|Thẻ TD Techcombank:tcb.webp' && ui.loaded && ui.has, '7 danh sách ví hiện logo đúng từng ví', ui);
-  ok(ui.cards === 5 && ui.q, '8 dạng thẻ và hộp xem nhanh cũng có logo', ui);
+  ok(ui.rows.join('|') === 'Tiền mặt:dollar-banknote.webp|Lương:vcb.webp|Vikki:vikki.webp|MoMo:momo|ZaloPay:ZaloPay|ACB:ACB|Thẻ TD Techcombank:tcb.webp' && ui.loaded && ui.has, '7 danh sách ví hiện logo đúng từng ví (v120: tiền mặt = 💵 3D, ZaloPay = ô chữ)', ui);
+  ok(ui.cards === 7 && ui.q, '8 dạng thẻ và hộp xem nhanh cũng có logo', ui);
   const lum = c => { const m = c.match(/\d+/g).slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * m[0] + .7152 * m[1] + .0722 * m[2]; };
   const cr = ui.txt ? (Math.max(lum(ui.txt[0]), lum(ui.txt[1])) + .05) / (Math.min(lum(ui.txt[0]), lum(ui.txt[1])) + .05) : 0;
   ok(ui.sizes.length === 1 && ui.sizes[0] === '38x38', '10 mọi biểu tượng ví (logo, ô chữ, ví thường) cùng cỡ vuông', ui.sizes);

@@ -453,10 +453,10 @@ function renderGoals(){
     if(remain<=0)plan='<span class="gl-done">🎉 Đã đạt mục tiêu!</span>';
     else if(g.deadline){const m=monthsLeft(g.deadline);const left=daysBetween(todayStr(),g.deadline);
       plan=left<0?'<span class="gl-late">Đã quá hạn '+dmy(g.deadline)+'</span>':'Hạn '+dmy(g.deadline)+' · cần góp ~<b>'+fmtShort(Math.ceil(remain/Math.max(1,m)))+'</b>/tháng'+(m<1?' (tháng này)':'');}
-    return '<div class="goal-card"><div class="gl-top"><span class="gl-emo">'+escH(g.emoji||'🎯')+'</span><div class="gl-t"><b>'+escH(g.name)+'</b><small>'+fmtShort(g.saved||0)+' / '+fmtShort(g.target||0)+' VND</small></div><span class="gl-pct">'+pct+'%</span></div>'+
+    return '<div class="goal-card"><div class="gl-top"><span class="gl-ring" style="background-image:conic-gradient(var(--green) '+(pct*3.6)+'deg,transparent 0)"><span class="gl-emo">'+escH(g.emoji||'🎯')+'</span></span><div class="gl-t"><b>'+escH(g.name)+'</b><small>'+fmtShort(g.saved||0)+' / '+fmtShort(g.target||0)+' VND</small></div><span class="gl-pct">'+pct+'%</span></div>'+
       '<div class="bar-bg"><div class="bar-fill" style="width:'+pct+'%;background:var(--green)"></div></div>'+
       '<div class="gl-plan">'+(remain>0?'Còn thiếu <b>'+fmtShort(remain)+'</b> · ':'')+plan+'</div>'+
-      '<div class="debt-actions"><button onclick="goalMove('+g.id+',1)">+ Góp thêm</button><button onclick="goalMove('+g.id+',-1)">− Rút bớt</button><button onclick="openGoalEdit('+g.id+')">Sửa</button><button onclick="deleteGoal('+g.id+')">Xoá</button></div></div>';
+      '<div class="gl-acts"><button type="button" class="gl-add" onclick="goalMove('+g.id+',1)">+ Góp thêm</button><button type="button" class="gl-sec" onclick="goalMove('+g.id+',-1)">− Rút bớt</button><button type="button" class="gl-sec" onclick="openGoalEdit('+g.id+')">Sửa</button><button type="button" class="gl-more" aria-label="Xoá mục tiêu" onclick="deleteGoal('+g.id+')">'+icon('trash','#e0766c',18)+'</button></div></div>';
   }).join('');
 }
 function openGoalEdit(id){

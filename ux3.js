@@ -79,7 +79,7 @@ function enhanceAccounts(){
   /* dạng thẻ: bấm vào thẻ (ngoài nút) cũng mở xem nhanh */
   if(m==='card'){list.querySelectorAll('.wcard').forEach((c,i)=>{const w=wallets[i];if(!w)return;c.style.cursor='pointer';c.onclick=e=>{if(!e.target.closest('button'))openWalletQuick(w.id);};});return;}
   const groups=[['Tiền mặt & ngân hàng',w=>!isCredit(w)&&w.type!=='saving'],['Thẻ tín dụng',w=>isCredit(w)],['Tiết kiệm',w=>w.type==='saving']];
-  list.classList.toggle('acc-has-logo',typeof bankLogoKey==='function'&&wallets.some(w=>bankLogoKey(w)));
+  list.classList.toggle('acc-has-logo',true);
   list.innerHTML=groups.map(([title,f])=>{const ws=wallets.filter(f);if(!ws.length)return '';
     const sum=ws.reduce((s,w)=>s+(isCredit(w)?-creditDebt(w):w.balance||0),0);
     return '<div class="acc-grp"><div class="acc-gh"><span>'+title+'</span><b class="'+(sum<0?'neg':'')+'">'+hb(sum)+'</b></div>'+
@@ -101,8 +101,9 @@ function wbColors(hex){
   for(let k=0;k<15&&1.05/(lum(c)+.05)<4.6;k++)c=c.map(v=>Math.round(v*.88));
   return [rgb(c),'#fff'];
 }
+window.wbColors=wbColors; /* v120: dùng chung cho logo chữ (ô ÜB vàng có chữ tối đủ rõ) */
 function walletBadge(w){
-  const lg=typeof bankLogoHtml==='function'?bankLogoHtml(w,'acc-logo'):'';if(lg)return lg; /* v118: có logo ngân hàng/ví thì dùng logo */
+  const lg=typeof walletIconHtml==='function'?walletIconHtml(w,'acc-logo'):'';if(lg)return lg; /* v118: logo ngân hàng/ví; v120: ví thường = ô trắng + biểu tượng 3D */
   const cr=isCredit(w),nm=String(w.name||'').toLowerCase();
   if(w.bankCode&&!cr&&w.type!=='saving'){
     let code=String(w.bankCode).toUpperCase();if(code.length>5)code=code.slice(0,3);
@@ -119,7 +120,7 @@ window.openWalletQuick=function(id){
   const list=txs.filter(mine),m=list.filter(t=>(t.date||'').slice(0,7)===ym);
   const thu=m.filter(t=>t.type==='thu'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0),chi=m.filter(t=>t.type==='chi'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0);
   const cr=isCredit(w),bal=cr?creditDebt(w):w.balance||0;
-  openModal('<h3 class="wq-h">'+(typeof bankLogoHtml==='function'?bankLogoHtml(w,'wq-logo'):'')+'<span>'+escH(w.name)+'</span></h3>'+
+  openModal('<h3 class="wq-h">'+(typeof walletIconHtml==='function'?walletIconHtml(w,'wq-logo'):'')+'<span>'+escH(w.name)+'</span></h3>'+
     '<div class="wq-bal"><span>'+(cr?'Dư nợ thẻ':'Số dư')+'</span><b class="'+((cr&&bal>0)||(!cr&&bal<0)?'neg':'')+'">'+hb(bal)+' VND</b><small>'+walletSub(w)+'</small></div>'+
     '<div class="wq-month"><div><span>Thu tháng này</span><b class="pos">'+fmtShort(thu)+'</b></div><div><span>Chi tháng này</span><b class="neg">'+fmtShort(chi)+'</b></div></div>'+
     '<div class="wq-acts">'+(w.type!=='saving'?'<button type="button" onclick="walletQuickXfer('+w.id+')">⇄ Chuyển tiền</button>':'')+(cr&&bal>0?'<button type="button" onclick="closeAppModal();openCreditPay('+w.id+')">💳 Trả nợ thẻ</button>':'')+

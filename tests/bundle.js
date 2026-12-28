@@ -23,7 +23,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   ok(res['3d'].n3d > 0 && res['3d'].loaded === res['3d'].n3d, '2 kiểu 3D: mọi biểu tượng 3D hiện từ ảnh nhúng trong tệp', res['3d']);
   ok(res.flat.fe > 0 && res.flat.n3d === 0, '3 kiểu Phẳng hiện đủ', res.flat);
   ok(Object.values(res).every(r => r.mx), '4 ảnh Mèo Xu hiện ở cả 3 kiểu', Object.values(res).map(r => r.mx));
-  ok(Object.values(res).every(r => r.logos === '2:2'), '4b logo ngân hàng (VCB, Techcombank) hiện từ ảnh nhúng trong tệp', Object.values(res).map(r => r.logos));
+  ok(Object.values(res).every(r => r.logos === '3:3'), '4b logo ngân hàng (VCB, Techcombank) + biểu tượng 3D ví Tiền mặt (v120) hiện từ ảnh nhúng trong tệp', Object.values(res).map(r => r.logos));
   ok(Object.values(res).every(r => !r.errs.length && !r.miss.length), '5 không lỗi JS, không thiếu tệp nào', res);
   await browser.close(); fs.rmSync(dir, { recursive: true, force: true });
   console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);
