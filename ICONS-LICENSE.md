@@ -7,3 +7,7 @@
 - **Solar Icons (Bold Duotone)** – © 480 Design – Giấy phép CC BY 4.0 – https://creativecommons.org/licenses/by/4.0/
 
 Ghi công hiển thị trong app: Cài đặt → cuối trang.
+
+## Logo ngân hàng / ví điện tử (`banklogos/`, từ v118)
+- Ảnh lấy từ gói npm `vietqr-zero` 1.0.0 (giấy phép MIT, https://github.com/openhoangnc/vietqr), dữ liệu gốc theo danh sách ngân hàng VietQR; đã cắt viền, thu nhỏ, chuyển WebP; 20 logo được tách riêng phần biểu tượng.
+- Logo là nhãn hiệu thuộc quyền sở hữu của từng ngân hàng / tổ chức. Sổ Thu Chi chỉ dùng để người dùng nhận diện ví của chính mình, không ngụ ý liên kết hay được bảo trợ.

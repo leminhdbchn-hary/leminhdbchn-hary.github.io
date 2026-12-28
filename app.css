@@ -1429,3 +1429,13 @@ html .acc-row .acc-ic.wb svg,html .acc-row .acc-ic.wb svg.si{color:var(--wbfg,#f
 .acc-ic.wb-4{font-size:9px;letter-spacing:0;}
 .acc-ic.wb-5{font-size:7.8px;letter-spacing:-.2px;}
 html.skin-mono .acc-ic.wb{filter:grayscale(1);}
+
+/* ===== v118: logo ngân hàng / ví điện tử – ô trắng bo góc ===== */
+.bk-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.14);}
+.bk-logo img{display:block;max-width:100%;max-height:100%;object-fit:contain;}
+.acc-row .bk-logo.acc-logo{width:56px;height:36px;padding:4px 5px;box-sizing:border-box;}
+.acc-has-logo .acc-row .acc-ic{margin:0 11px;}
+.wc-top .bk-logo.wc-logo{width:60px;height:32px;padding:5px 7px;box-sizing:border-box;}
+.wq-h{display:flex;align-items:center;gap:12px;}
+.wq-h .bk-logo.wq-logo{width:64px;height:38px;padding:6px 8px;box-sizing:border-box;}
+html.skin-mono .bk-logo img{filter:grayscale(1);}

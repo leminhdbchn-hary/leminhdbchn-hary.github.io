@@ -1,5 +1,19 @@
 /* ---------- DATA ---------- */
 const BANKS=[{code:'AGB',name:'Agribank',color:'#8b1e2f'},{code:'VCB',name:'Vietcombank',color:'#00733e'},{code:'BIDV',name:'BIDV',color:'#0a4f8c'},{code:'MB',name:'MB Bank (Quân đội)',color:'#c8102e'},{code:'CTG',name:'VietinBank',color:'#0033a0'},{code:'TCB',name:'Techcombank',color:'#e4032e'},{code:'ACB',name:'ACB',color:'#003da5'},{code:'SHB',name:'SHB',color:'#f7941d'},{code:'MSB',name:'MSB (Hàng Hải)',color:'#f36f21'},{code:'CB',name:'CB Bank (Xây dựng)',color:'#1b6fb5'},{code:'OJB',name:'Oceanbank',color:'#0a4f8c'},{code:'GPB',name:'GPBank',color:'#009944'},{code:'VPB',name:'VPBank',color:'#00a651'},{code:'STB',name:'Sacombank',color:'#0066b3'},{code:'SCB',name:'SCB (Sài Gòn)',color:'#004b93'},{code:'EIB',name:'Eximbank',color:'#f7941d'},{code:'HDB',name:'HDBank',color:'#e2231a'},{code:'PVC',name:'PVcomBank',color:'#004b93'},{code:'TPB',name:'TPBank',color:'#7b2d8e'},{code:'VIB',name:'VIB',color:'#1b75bc'},{code:'OCB',name:'OCB (Phương Đông)',color:'#00335c'},{code:'LPB',name:'LPBank',color:'#e2231a'},{code:'DAB',name:'DongABank',color:'#f7941d'},{code:'SEA',name:'SeABank',color:'#7b2d8e'},{code:'BAB',name:'Bac A Bank',color:'#009944'},{code:'ABB',name:'ABBANK',color:'#f9a51a'},{code:'BVB',name:'BaoVietBank',color:'#f4b400'},{code:'VAB',name:'VietABank',color:'#0a4f8c'},{code:'VBB',name:'VietBank',color:'#009944'},{code:'SGB',name:'Saigonbank',color:'#0066b3'},{code:'NAB',name:'Nam A Bank',color:'#f36f21'},{code:'NCB',name:'NCB',color:'#00a99d'},{code:'PGB',name:'PG Bank',color:'#f7941d'},{code:'CITI',name:'Citibank',color:'#003b70'},{code:'HSBC',name:'HSBC',color:'#db0011'},{code:'SHBVN',name:'Shinhan Bank',color:'#0033a0'}];
+/* v118: logo ngân hàng / ví điện tử (banklogos/*.webp – nhãn hiệu thuộc các ngân hàng; ảnh lấy từ gói npm vietqr-zero, MIT).
+   Nhận theo mã ngân hàng của ví (bankCode), không có thì theo tên ví / tên ngân hàng. */
+const BANK_LOGO_CODE={AGB:'vba',CTG:'icb',CB:'cbb',OJB:'mbv',PVC:'pvcb',DAB:'vikki',SEA:'seab',VBB:'vietbank',SGB:'sgicb',CITI:'citibank'};
+const BANK_LOGOS='abb acb bab bidv bvb cake cbb cimb citibank coopbank dbs eib gpb hdb hlbvn hsbc ibk icb ivb kbank kebhanahcm kebhanahn klb kookmin lpb mafc mb mbv momo msb nab ncb nhbhn ocb pbvn pgb pvcb scb scvn seab sgicb shb shbvn stb tcb timo tpb ubank uob vab vba vbsp vcb vccb vib vietbank vikki vnptmoney vpb vrb vtlmoney wvn'.split(' ');
+const BANK_LOGO_ALIAS=[[/vietcombank|\bvcb\b/,'vcb'],[/vietinbank|\bctg\b/,'icb'],[/\bbidv\b/,'bidv'],[/agribank/,'vba'],[/techcombank|\btcb\b/,'tcb'],[/\bmb ?bank\b|\bmb\b/,'mb'],[/\bacb\b|a chau/,'acb'],[/vp ?bank|\bvpb\b/,'vpb'],[/tp ?bank|\btpb\b/,'tpb'],[/sacombank|\bstb\b/,'stb'],[/hd ?bank|\bhdb\b/,'hdb'],[/\bvib\b/,'vib'],[/shinhan/,'shbvn'],[/\bshb\b/,'shb'],[/eximbank|\beib\b/,'eib'],[/\bmsb\b|maritime|hang hai/,'msb'],[/\bocb\b|phuong dong/,'ocb'],[/lp ?bank|lienviet|loc phat/,'lpb'],[/seabank|dong nam a/,'seab'],[/vikki|dong ?a ?bank|\bdonga\b|\bdong a\b/,'vikki'],[/\bcake\b/,'cake'],[/\btimo\b/,'timo'],[/\bubank\b/,'ubank'],[/momo/,'momo'],[/viettel ?(money|pay)/,'vtlmoney'],[/vnpt ?(money|pay)/,'vnptmoney'],[/\bhsbc\b/,'hsbc'],[/\bciti(bank)?\b/,'citibank'],[/standard chartered/,'scvn'],[/woori/,'wvn'],[/\buob\b/,'uob'],[/kbank|kasikorn/,'kbank'],[/pvcom/,'pvcb'],[/nam ?a ?bank/,'nab'],[/bac ?a ?bank/,'bab'],[/abbank|an binh/,'abb'],[/viet ?a ?bank/,'vab'],[/bao ?viet/,'bvb'],[/\bncb\b|quoc dan/,'ncb'],[/pg ?bank/,'pgb'],[/kien ?long/,'klb'],[/\bvietbank\b/,'vietbank'],[/saigon ?bank/,'sgicb'],[/gp ?bank|dau khi toan cau/,'gpb'],[/co-?op ?bank/,'coopbank'],[/\bcb ?bank\b|xay dung/,'cbb'],[/\bdbs\b/,'dbs'],[/\bcimb\b/,'cimb'],[/hong ?leong/,'hlbvn'],[/public ?bank/,'pbvn'],[/indovina|\bivb\b/,'ivb'],[/\bvrb\b|viet nga/,'vrb'],[/kookmin/,'kookmin'],[/\bibk\b/,'ibk'],[/keb ?hana|hana ?bank/,'kebhanahn'],[/ban ?viet|bvbank|viet ?capital/,'vccb'],[/oceanbank|\bmbv\b/,'mbv'],[/\bscb\b|sai ?gon thuong mai/,'scb'],[/nonghyup/,'nhbhn'],[/chinh sach xa hoi|\bvbsp\b/,'vbsp']];
+function bankLogoKey(w){
+  if(!w||w.type==='cash')return '';
+  const c=String(w.bankCode||'').trim();
+  if(c){const k=BANK_LOGO_CODE[c.toUpperCase()]||c.toLowerCase().replace(/[^a-z0-9]/g,'');if(BANK_LOGOS.includes(k))return k;}
+  const n=(' '+[w.bankName,w.name].filter(Boolean).join(' ')+' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d');
+  for(const [re,k] of BANK_LOGO_ALIAS)if(re.test(n))return k;
+  return '';
+}
+function bankLogoHtml(w,cls){const k=bankLogoKey(w);return k?'<span class="bk-logo'+(cls?' '+cls:'')+'"><img src="banklogos/'+k+'.webp" alt="" decoding="async" draggable="false"></span>':'';}
 const WTYPES=[{id:'cash',name:'Tiền mặt',color:'#22a765'},{id:'bank',name:'Ngân hàng',color:'#1487d8'},{id:'ewallet',name:'Ví điện tử',color:'#f7941d'},{id:'credit',name:'Thẻ tín dụng',color:'#e0483c'},{id:'saving',name:'Tiết kiệm',color:'#7b2d8e'}];
 /* Hạng mục thu/chi – mỗi mục có biểu tượng riêng (emoji). icon:'e:<emoji>' được hàm icon() vẽ thành emoji */
 const CAT_TINTS=['rgba(20,135,216,.16)','rgba(224,160,0,.16)','rgba(224,72,60,.16)','rgba(34,167,101,.16)'];
@@ -696,12 +710,12 @@ function renderAccounts(){
       if(w.limit)parts.push('Hạn mức '+hb(w.limit)+' · còn '+hb(Math.max(0,w.limit-debt)));
       if(w.dueDay)parts.push('Hạn trả ngày '+w.dueDay);
       if(w.balance>0)parts.push('Đang dư '+hb(w.balance));
-      return '<div class="wcard wcard-credit"><div class="wc-top"><span class="wc-ic">'+icon('wallet','#e2c28b',18)+'</span><span class="wc-name">'+name+'</span><button class="icon-btn wc-edit" onclick="openWalletEdit('+w.id+')" aria-label="Sửa">'+icon('dots','#e2c28b',20)+'</button></div>'+
+      return '<div class="wcard wcard-credit"><div class="wc-top">'+(bankLogoHtml(w,'wc-logo')||'<span class="wc-ic">'+icon('wallet','#e2c28b',18)+'</span>')+'<span class="wc-name">'+name+'</span><button class="icon-btn wc-edit" onclick="openWalletEdit('+w.id+')" aria-label="Sửa">'+icon('dots','#e2c28b',20)+'</button></div>'+
         '<div class="wc-row"><span class="wc-l">Dư nợ thẻ</span><span class="wc-bal'+(debt>0?' neg':'')+'">'+hb(debt)+'<sup class="cur">VND</sup></span></div>'+
         (w.limit?'<div class="cc-bar"><i style="width:'+Math.min(100,Math.round(debt/w.limit*100))+'%"></i></div>':'')+
         '<div class="wc-foot cc-foot"><span>'+parts.join(' • ')+'</span>'+(debt>0?'<button class="cc-pay" onclick="openCreditPay('+w.id+')">Trả nợ thẻ</button>':'')+'</div></div>';
     }
-    return '<div class="wcard"><div class="wc-top"><span class="wc-ic">'+icon(w.type==='bank'?'bank':(w.type==='saving'?'piggy':'wallet'),'#e2c28b',18)+'</span><span class="wc-name">'+name+'</span><button class="icon-btn wc-edit" onclick="openWalletEdit('+w.id+')" aria-label="Sửa">'+icon('dots','#e2c28b',20)+'</button></div>'+
+    return '<div class="wcard"><div class="wc-top">'+(bankLogoHtml(w,'wc-logo')||'<span class="wc-ic">'+icon(w.type==='bank'?'bank':(w.type==='saving'?'piggy':'wallet'),'#e2c28b',18)+'</span>')+'<span class="wc-name">'+name+'</span><button class="icon-btn wc-edit" onclick="openWalletEdit('+w.id+')" aria-label="Sửa">'+icon('dots','#e2c28b',20)+'</button></div>'+
       '<div class="wc-row"><span class="wc-l">Số dư</span><span class="wc-bal'+(w.balance<0?' neg':'')+'">'+(hideBal?'******':fmtShort(w.balance))+'<sup class="cur">VND</sup></span></div>'+
       '<div class="wc-foot">'+sub+'</div></div>';
   }).join('');
@@ -3328,7 +3342,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='117';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='118';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

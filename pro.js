@@ -205,7 +205,7 @@ window.openAbout=async function(){
     '<div class="about-sec"><b>☁️ Đồng bộ Google</b><p>'+(cloudOn?'Đang bật'+(email?' ('+H(email)+')':'')+'. Dữ liệu được lưu riêng cho tài khoản của bạn, dùng chung được trên nhiều máy.':'Chưa bật. Vào Cài đặt › Sao lưu và đồng bộ để đăng nhập Google, dùng chung dữ liệu trên nhiều máy và không lo mất.')+'</p></div>'+
     '<div class="about-sec"><b>💾 Sao lưu & khôi phục</b><p>Lần sao lưu gần nhất: '+(lastBk?new Date(lastBk).toLocaleDateString('vi-VN'):'chưa có')+'. Sao lưu tạo một tệp .json, cất vào Tệp/iCloud hoặc gửi cho chính mình. Khi đổi máy, chọn "Khôi phục dữ liệu" và mở tệp đó.</p></div>'+
     '<div class="about-sec"><b>🛡️ Khoá app</b><p>'+(lockOn()?'Đang bật mật khẩu'+(bioIsSet()?' và Face ID / vân tay':'')+'. Tự khoá: '+((AL_OPTS.find(o=>o[0]===autoLockMin())||AL_OPTS[1])[1]).toLowerCase()+'.':'Chưa bật. Nên đặt mật khẩu hoặc Face ID tại Cài đặt › Tên đăng nhập & mật khẩu.')+'</p></div>'+
-    '<div class="about-sec"><b>🎨 Thiết kế</b><p class="about-small">Biểu tượng giao diện: Solar Icons © 480 Design (CC BY 4.0). Kiểu biểu tượng Phẳng/3D: Fluent Emoji © Microsoft (MIT).</p></div>'+
+    '<div class="about-sec"><b>🎨 Thiết kế</b><p class="about-small">Biểu tượng giao diện: Solar Icons © 480 Design (CC BY 4.0). Kiểu biểu tượng Phẳng/3D: Fluent Emoji © Microsoft (MIT). Logo ngân hàng là nhãn hiệu của từng ngân hàng (ảnh từ gói vietqr-zero, MIT), chỉ dùng để nhận diện ví.</p></div>'+
     '<div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal();checkUpdate(true)">Kiểm tra cập nhật</button><button class="edit-modal-save" onclick="closeAppModal()">Đóng</button></div>');
 };
 
