@@ -30,11 +30,11 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   /* ---- 1. chi phí lãi vay ---- */
   const lc = await p.evaluate(() => { loans[0].iPaid = loanSchedule(loans[0]).filter(s => s.due < todayStr()).length; showScreen('loans'); renderLoans(); const d = loanCostData(); const box = document.getElementById('loanCost'); return { d: { month: d.month, year: d.year, all: d.all, remain: d.remain, per: d.per.map(x => [x.name, x.paid, x.remain > 0]), manual: d.manual, bars: d.months.length }, txt: box && box.innerText, shown: box && box.style.display !== 'none' }; });
   ok(lc.shown && lc.d.all === 9100000 && lc.d.manual === 200000 && lc.d.per[0][1] === 8900000 && lc.d.per[0][2] && lc.d.remain > 0 && lc.d.bars === 12, '1 chi phí lãi vay: đã trả 8,9tr (lịch sử) + 200k tự ghi = 9,1tr; dự báo lãi còn lại > 0; biểu đồ 12 tháng', lc.d);
-  ok(/Chi phí lãi vay/.test(lc.txt) && /Lãi còn phải trả đến đáo hạn/.test(lc.txt) && /Thấu chi VCB/.test(lc.txt) && /200\.000 VND bạn tự ghi/.test(lc.txt), '2 thẻ "Chi phí lãi vay" hiện ở màn Vay: tháng/năm, dự báo, từng khoản, phần tự ghi', lc.txt && lc.txt.slice(0, 300));
+  ok(/Chi phí lãi vay/.test(lc.txt) && /Tổng lãi còn phải trả từ nay đến đáo hạn/.test(lc.txt) && /Thấu chi VCB/.test(lc.txt) && /200\.000 VND bạn tự ghi/.test(lc.txt), '2 thẻ "Chi phí lãi vay" hiện ở màn Vay: tháng/năm, dự báo, từng khoản, phần tự ghi', lc.txt && lc.txt.slice(0, 300));
   /* ---- 3. nhắc hạn: từng khoản vay một dòng + nút Đã trả riêng ---- */
   const rm = await p.evaluate(() => { showScreen('home'); renderHome(); const el = document.getElementById('remindCard'); const lines = [...el.querySelectorAll('.rc-line')].map(x => ({ t: x.innerText.replace(/\s+/g, ' '), b: x.querySelector('.rc-pay') && x.querySelector('.rc-pay').getAttribute('onclick') })); return { shown: el.style.display !== 'none', lines }; });
   const loanLine = rm.lines.find(l => /Thấu chi VCB/.test(l.t)), recLine = rm.lines.find(l => /Tiền internet/.test(l.t));
-  ok(rm.shown && loanLine && /lãi ~[\d.]+/.test(loanLine.t) && /openLoanDuePay\(9,/.test(loanLine.b), '3 thẻ Sắp đến hạn: dòng riêng "🏦 Thấu chi VCB: lãi ~…" với nút Đã trả của đúng khoản đó', rm.lines);
+  ok(rm.shown && loanLine && /lãi ≈[\d.]+/.test(loanLine.t) && /openLoanDuePay\(9,/.test(loanLine.b), '3 thẻ Sắp đến hạn: dòng riêng "🏦 Thấu chi VCB: lãi ≈…" với nút Đã trả của đúng khoản đó', rm.lines);
   /* ---- 4. ghi định kỳ một chạm ---- */
   const rc = await p.evaluate(() => { const el = document.getElementById('remindCard'); const line = [...el.querySelectorAll('.rc-line')].find(x => /Tiền internet/.test(x.innerText)); const btn = line && line.querySelector('.rc-pay');
     const n = txs.length, w0 = wallets[0].balance; if (btn) btn.click(); const t = txs[0];

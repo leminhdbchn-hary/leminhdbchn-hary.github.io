@@ -25,8 +25,11 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   ok(b.np.nominal === '2027-04-09' && b.np.amount === 1e9, '3 kỳ trả gốc tiếp theo 09/04/2027, 1.000.000.000 đ', b.np);
   ok(b.today < '2026-12-01' || b.today > '2027-01-01' || (b.acc.from === '2026-12-01' && b.acc.amount === b.accExp), '4 lãi cộng dồn từ 01/12 đến hôm nay khớp công thức ngân hàng (25/12: 3.550.685 đ)', b);
   /* 5. thẻ khoản vay hiện lãi cộng dồn + kỳ lãi tiếp theo */
-  const card = await p.evaluate(() => { showScreen('loans'); renderLoans(); return document.querySelector('.loan-item').innerText; });
-  ok(/Lãi cộng dồn đến hôm nay/.test(card) && /4\.586\.301/.test(card) && /01\/01\/2027/.test(card), '5 thẻ khoản vay hiện "Lãi cộng dồn" và "Kỳ trả lãi tiếp theo 4.586.301"', card.slice(0, 400));
+  /* v122: thẻ gọn – mặc định chỉ tóm tắt + "Kỳ tới", chi tiết nằm trong "Xem chi tiết" */
+  const short = await p.evaluate(() => { showScreen('loans'); renderLoans(); const it = document.querySelector('.loan-item'); return { txt: it.innerText, h: it.getBoundingClientRect().height }; });
+  ok(/Kỳ tới 01\/01: lãi 4\.586\.301/.test(short.txt) && !/Lãi cộng dồn đến hôm nay/.test(short.txt) && /Xem chi tiết/.test(short.txt) && /Ghi nhận trả nợ/.test(short.txt) && short.h < 320, '5 thẻ gọn: chỉ tóm tắt + "Kỳ tới 01/01: lãi 4.586.301", nút Xem chi tiết / Ghi nhận trả nợ', short);
+  const card = await p.evaluate(() => { document.querySelector('.loan-item .ld-tog').click(); return document.querySelector('.loan-item').innerText; });
+  ok(/Lãi cộng dồn đến hôm nay/.test(card) && /4\.586\.301/.test(card) && /01\/01\/2027/.test(card) && /Thu gọn/.test(card), '5b bấm "Xem chi tiết": hiện "Lãi cộng dồn" và "Kỳ trả lãi tiếp theo 4.586.301"', card.slice(0, 400));
   /* 6. nút "Đã trả" ở ô Tổng gốc lãi kỳ tiếp theo – khoản thấu chi còn nợ kỳ 01/11 (dời 02/11) */
   const od = await p.evaluate(() => {
     const l = { v: 2, id: 2, type: 'overdraft', name: 'Thấu chi', principal: 100000000, paidBefore: 0, startDate: '2026-08-01', termMonths: 12, rate: 10, rateChanges: [], interestDay: 1, history: [], status: 'active', autoPay: '' };
@@ -86,7 +89,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   const ov = await p.evaluate(() => {
     const l = { v: 2, id: 5, type: 'overdraft', name: 'Vay 2,45 tỷ', principal: 2450000000, paidBefore: 0, startDate: '2026-11-30', termMonths: 12, rate: 4.8, rateChanges: [], interestDay: 1, firstIDate: '2027-01-01', history: [], status: 'active', iPaid: 0, autoPay: '' };
     recalcLoan(l); loans.push(l); const auto32 = nextInterestDue(l);
-    renderLoans(); const card = [...document.querySelectorAll('.loan-item')].find(c => /Vay 2,45 tỷ/.test(c.innerText));
+    renderLoans(); toggleLoanMore(5); const card = [...document.querySelectorAll('.loan-item')].find(c => /Vay 2,45 tỷ/.test(c.innerText));
     const btn = [...card.querySelectorAll('button')].find(b => b.innerText === 'Sửa' && /editLoanInterest/.test(b.getAttribute('onclick')));
     btn.click(); document.getElementById('lioAmt').value = '10.300.000'; saveLoanInterest(5, '2027-01-01');
     const ni = nextInterestDue(l), sum = loanDueUntil(l, '2027-01-05').i;
@@ -130,7 +133,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     return { today: todayStr(), row, cells };
   });
   ok(hm.today !== '2026-12-25' || (/Kỳ tới 28\/12: 10\.310\.137/.test(hm.row) && /tổng kỳ tới 14\.896\.438/.test(hm.row)), '21 Tổng quan: "Kỳ tới 28/12: 10.310.137 · tổng kỳ tới 14.896.438" (không cộng gộp vào ngày 28/12)', hm.row);
-  ok(/~10\.310\.137/.test(hm.cells[0]) && /~/.test(hm.cells[1]), '22 bảng lịch trả nợ hiện lãi dự tính từng kỳ chưa trả', hm.cells);
+  ok(/≈10\.310\.137/.test(hm.cells[0]) && /≈/.test(hm.cells[1]), '22 bảng lịch trả nợ hiện lãi dự tính từng kỳ chưa trả', hm.cells);
   ok(errs.length === 0, '10 không lỗi JS', errs);
   await browser.close();
   console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);

@@ -4,6 +4,8 @@
 (function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* số tiền dạng chữ đầy đủ: 828,5 triệu · 2,59 tỷ */
+const kw=v=>{v=Math.round(+v||0);if(v>=1e9)return (Math.round(v/1e7)/100).toString().replace('.',',')+' tỷ';if(v>=1e6)return (Math.round(v/1e5)/10).toString().replace('.',',')+' triệu';return fmtShort(v);};
 const kf=v=>{v=+v||0;if(v>=1e9)return (Math.round(v/1e8)/10).toString().replace('.',',')+' tỷ';if(v>=1e6)return (Math.round(v/1e5)/10).toString().replace('.',',')+'tr';if(v>=1000)return Math.round(v/1000)+'k';return String(v);};
 function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
 function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
@@ -43,14 +45,18 @@ function renderLoanCost(){
   box.style.display='';
   const mx=Math.max(1,...d.months.map(m=>m.v));
   const bars=d.months.map(m=>'<div class="lc-bar" title="Tháng '+(+m.ym.slice(5))+'/'+m.ym.slice(0,4)+': '+fmtShort(m.v)+' VND"><i style="height:'+(m.v?Math.max(4,Math.round(m.v/mx*100)):0)+'%"></i><span>'+(+m.ym.slice(5))+'</span></div>').join('');
-  const rows=d.per.map(x=>'<div class="lc-row"><span class="n">'+esc(x.name)+(x.closed?' <small>(đã tất toán)</small>':'')+'</span><span class="v">Đã trả <b>'+kf(x.paid)+'</b>'+(x.remain?' · còn ~<b>'+kf(x.remain)+'</b>':'')+'<small>Tổng lãi cả khoản ~'+fmtShort(x.total)+'</small></span></div>').join('');
+  /* v122: ghi rõ từng con số (người dùng nhầm "còn ~1,9 tỷ" là dư nợ): lãi đã trả / lãi còn phải trả đến ngày đáo hạn, còn bao lâu, TB mỗi tháng */
+  const rows=d.per.map(x=>{let more='';
+    if(x.remain){const mo=x.mat?Math.max(1,Math.round(daysBetween(todayStr(),x.mat)/30.44)):0;
+      more='<small>Lãi còn phải trả'+(x.mat?' đến '+dmy(x.mat)+' (còn '+(mo>=12?Math.floor(mo/12)+' năm'+(mo%12?' '+mo%12+' tháng':''):mo+' tháng')+')':'')+': khoảng <b>'+kw(x.remain)+'</b>'+(mo?' · TB '+kw(x.remain/mo)+'/tháng':'')+'</small>';}
+    return '<div class="lc-row lc2"><span class="n">'+esc(x.name)+(x.closed?' <small>(đã tất toán)</small>':'')+'</span><span class="v">Lãi đã trả <b>'+kw(x.paid)+'</b>'+more+'</span></div>';}).join('');
   box.innerHTML='<div class="lc-head">📊 Chi phí lãi vay</div>'+
     '<div class="lc-grid"><div><span>Tháng này đã trả</span><b>'+fmtShort(d.month)+'</b></div><div><span>Năm '+d.yr+' đã trả</span><b>'+fmtShort(d.year)+'</b></div>'+
-    '<div class="lc-wide"><span>Lãi còn phải trả đến đáo hạn (dự báo)</span><b class="lc-red">'+fmtShort(d.remain)+' VND</b></div></div>'+
+    '<div class="lc-wide"><span>Tổng lãi còn phải trả từ nay đến đáo hạn (mọi khoản, dự báo)</span><b class="lc-red">'+fmtShort(d.remain)+' VND</b></div></div>'+
     '<div class="lc-chart" aria-label="Lãi đã trả 12 tháng gần nhất">'+bars+'</div><div class="lc-cap">Lãi đã trả 12 tháng gần nhất</div>'+
     (rows?'<div class="lc-rows">'+rows+'</div>':'')+
     (d.manual?'<div class="loan-hint" style="margin:6px 0 0">Gồm '+fmtShort(d.manual)+' VND bạn tự ghi "Trả lãi vay" ở màn Thêm.</div>':'')+
-    '<div class="loan-hint" style="margin:6px 0 0">Dự báo theo dư nợ và lãi suất hiện tại; trả bớt gốc hoặc đổi lãi suất thì số này tự tính lại.</div>';
+    '<div class="loan-hint" style="margin:6px 0 0">Đây là tiền LÃI dự kiến (không phải dư nợ), tính theo dư nợ giảm dần nếu trả đúng lịch và giữ lãi suất hiện tại; trả bớt gốc hoặc đổi lãi suất thì số này tự tính lại.</div>';
 }
 window.renderLoanCost=renderLoanCost;
 const _rl=window.renderLoans;

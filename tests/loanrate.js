@@ -60,7 +60,8 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   const sumPeriods = await p.evaluate(() => { const l = loans[0]; let a = 0, b = 0; const n = loanSchedule(l).length; for (let j = 0; j < n; j++) { a += loanPeriodInterest(l, j).amount; } const l2 = JSON.parse(JSON.stringify(l)); l2.rateChanges = []; for (let j = 0; j < n; j++) { b += loanPeriodInterest(l2, j).amount; } return { a, b }; });
   ok(sumPeriods.a !== sumPeriods.b, 'có điều chỉnh thì tổng lãi các kỳ khác khi không điều chỉnh', sumPeriods);
 
-  await p.evaluate(() => { showScreen('loans'); renderLoans(); });
+  /* v122: chi tiết nằm trong "Xem chi tiết" – mở hết các thẻ trước khi đọc */
+  await p.evaluate(() => { showScreen('loans'); renderLoans(); document.querySelectorAll('#loanList .ld-tog').forEach(b => b.click()); });
   const html = await p.evaluate(() => document.getElementById('loanList').innerText);
   ok(/Lịch sử lãi suất/.test(html) && /Ban đầu 10%/.test(html) && /12%/.test(html), 'thẻ khoản vay hiện lịch sử lãi suất', html.slice(0, 300));
   ok(/Đổi lãi suất/.test(html), 'có nút Đổi lãi suất');
