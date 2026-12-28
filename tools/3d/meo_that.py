@@ -23,7 +23,7 @@ EYE, EYE_R, EYE_DIR, MAT_NHO = A([.212, -2.20, 2.950]), .108, A([.36, -.92, .06]
 BONES = {
     'hong': (None, (0, 1.45, 2.18), (0, .75, 2.18)), 'lung': ('hong', (0, .75, 2.18), (0, -.10, 2.14)),
     'nguc': ('lung', (0, -.10, 2.14), (0, -.95, 2.18)), 'co': ('nguc', (0, -.95, 2.18), (0, -1.55, 2.74)),
-    'dau': ('co', (0, -1.55, 2.74), (0, -2.30, 2.90)),
+    'dau': ('co', (0, -1.55, 2.74), (0, -2.30, 2.90)), 'ham': ('dau', (0, -1.86, 2.76), (0, -2.30, 2.62)),
 }
 SIDE = {
     'tai': ('dau', (.27, -1.70, 3.24), (.41, -1.68, 3.72)),
@@ -73,7 +73,7 @@ def field(p):
                    cone(b, (0, -.35, 2.05), (0, -.98, 2.10), .57, .46), cone(b, (0, -.95, 2.22), (0, -1.52, 2.74), .45, .385)], .22)
     head = blend([ell(q, (0, -1.80, 2.97), (.485, .50, .42)), ell(q, (.23, -1.92, 2.78), (.25, .27, .23)),
                   cone(q, (0, -2.05, 3.02), (0, -2.36, 2.85), .20, .085), ell(q, (.17, -2.08, 3.12), (.17, .13, .09))], .12)
-    head = blend([head, ell(q, (.100, -2.335, 2.735), (.125, .125, .098)), ell(q, (0, -2.24, 2.615), (.115, .12, .085))], .045)
+    head = blend([head, ell(q, (.100, -2.335, 2.735), (.125, .125, .098))], .045)
     toe = [ell(q, (.40 + dx, -1.14 + abs(dx) * .35, .085), (.058, .10, .075)) for dx in (-.115, -.04, .04, .115)]
     fore = blend([cone(q, (.36, -.80, 1.98), (.42, -.58, 1.25), .36, .185), cone(q, (.42, -.58, 1.25), (.40, -.78, .48), .185, .125),
                   cone(q, (.40, -.78, .48), (.40, -.86, .16), .125, .135), ell(q, (.40, -.97, .12), (.165, .21, .12))], .10)
@@ -96,6 +96,19 @@ def body_mesh():
     v += lo
     v[:, 2] = np.maximum(v[:, 2], .005)
     return v, f
+
+
+def jaw():
+    """Hàm dưới rời để há miệng, nhai: mặt trên phẳng là sàn miệng, ngậm lại thì chìm trong mõm."""
+    h = .02
+    ax = [np.arange(a, b, h) for a, b in ((-.30, .30), (-2.50, -1.75), (2.42, 2.80))]
+    p = np.stack(np.meshgrid(*ax, indexing='ij'), -1)
+    q = p.copy()
+    q[..., 0] = np.abs(q[..., 0])
+    d = blend([ell(q, (0, -2.255, 2.625), (.118, .125, .085)), cone(q, (.03, -2.20, 2.63), (.13, -1.92, 2.66), .085, .10)], .05)
+    d = -smin(-d, -(p[..., 2] - 2.672), .012)
+    v, f, _, _ = marching_cubes(d, 0, spacing=(h, h, h))
+    return v + A([a[0] for a in ax]), f
 
 
 def ear(s):
@@ -147,7 +160,7 @@ WHITE, GINGER, DARK, PINK, LINER = map(hexc, ('#efe8df', '#c99763', '#96602f', '
 CREAM = hexc('#e6cfae')
 
 
-def coat(p, inner):
+def coat(p, inner, nor, is_jaw):
     """Màu lông (sRGB) và độ dài lông theo vị trí trên thân."""
     x, y, z = np.abs(p[:, 0]), p[:, 1], p[:, 2]
     n = wob(p, 3.1, .4)
@@ -184,13 +197,19 @@ def coat(p, inner):
     # viền mắt sẫm, không lông
     e = np.linalg.norm(np.stack([x, y, z], 1) - EYE, axis=1)
     k = ss(EYE_R + .040, EYE_R - .005, e)[:, None]
-    c = c + (LINER - c) * k
+    c = c * (1 - .30 * k)                        # chỉ sẫm nhẹ: mi mắt cùng màu lông quanh mắt
     ln *= ss(EYE_R - .02, EYE_R + .06, e)
     # tai: ngoài vàng ngắn, trong hồng
     mid, inner = inner, inner > .02
     ears = ss(3.30, 3.36, z) * ss(.10, .16, x)
     c = np.where(inner[:, None], PINK + (WHITE - PINK) * (.85 * ss(3.62, 3.34, z))[:, None], c)
     ln = np.where(inner, .03 + .20 * ss(3.58, 3.30, z) * mid, ln * (1 - .72 * ears))
+    # trong miệng: vòm trên và sàn hàm dưới hồng sẫm, không lông
+    mouth = np.where(is_jaw, ss(.55, .8, nor[:, 2]), ss(-.80, -.93, nor[:, 2]) * ss(2.70, 2.66, z) * ss(-2.02, -2.08, y) * ss(-2.41, -2.38, y) * ss(.17, .14, x))
+    c = np.where(is_jaw[:, None], WHITE, c)
+    ln = np.where(is_jaw, .045 + .05 * ss(-2.25, -2.05, y), ln) * ss(.25, 0, mouth)
+    mouth = ss(.35, .75, mouth)
+    c = c + (hexc('#7d3f3c') - c) * mouth[:, None]
     return np.clip(c, 0, 1), np.maximum(ln, 0)
 
 
@@ -215,6 +234,8 @@ def weights(p, faces, ear_of):
     W = np.zeros((len(p), len(names)))
     rad = {'hong': .5, 'lung': .52, 'nguc': .55, 'co': .36, 'dau': .46}
     for j, n in enumerate(names):
+        if n == 'ham':
+            continue
         _, a, b = BONES[n]
         a, b = A(a, float), A(b, float)
         t = np.clip((p - a) @ (b - a) / ((b - a) @ (b - a)), 0, 1)
@@ -242,6 +263,9 @@ def weights(p, faces, ear_of):
         W[m] = 0
         W[m, names.index(n)] = k
         W[m, hd] = 1 - k
+    m = ear_of == 9                              # hàm dưới
+    W[m] = 0
+    W[m, names.index('ham')] = 1
     top = np.sort(W, 1)[:, -4][:, None]
     W = np.where(W >= top, W, 0)
     return names, W / W.sum(1, keepdims=True)
@@ -296,14 +320,21 @@ def build(out, target=13000):
         fs += [tuple(i + n for i in q) for q in ef]
         inner += ei
         ear_of += [s] * len(ev)
+    jv, jf = jaw()
+    fs += [tuple(int(i) + len(vs) for i in q) for q in jf]
+    vs += [tuple(q) for q in jv]
+    inner += [0.] * len(jv)
+    ear_of += [9] * len(jv)
     o = add('Meo', vs, fs, fur)
     o.data.validate()
     o.data.calc_loop_triangles()
     p = A([tuple(q.co) for q in o.data.vertices])
     tri = A([tuple(t.vertices) for t in o.data.loop_triangles])
     print('đỉnh', len(p), 'tam giác', len(tri))
-    c, ln = coat(p, A(inner))
-    c = c * occlusion(o)[:, None]
+    c, ln = coat(p, A(inner), A([tuple(q.normal) for q in o.data.vertices]), A(ear_of) == 9)
+    ao = occlusion(o)
+    ao[A(ear_of) == 9] = np.maximum(ao[A(ear_of) == 9], .86)
+    c = c * ao[:, None]
     at = o.data.color_attributes.new('Color', 'BYTE_COLOR', 'POINT')
     at.data.foreach_set('color_srgb', np.c_[c, np.clip(ln / .4, 0, 1)].astype(np.float32).ravel())
     o.data.color_attributes.active_color = at
@@ -338,10 +369,13 @@ def build(out, target=13000):
         add('LoMui' + ('T' if s < 0 else 'P'), *ball(q, (.012, .010, .008), 10, 8), mat('LoMui', '#3a1f1b', .7))
     mouth = [tube(face.line([(0, 2.795), (0, 2.75), (0, 2.705)], .008), .0060, 6, 3, 2)]
     for s in (-1, 1):
-        mouth.append(tube(face.line([(0, 2.705), (s * .05, 2.668), (s * .10, 2.652)], .008), .0060, 6, 4, 2))
-    add('Mieng', *join(*mouth), mat('Mieng', '#6b3f35', .6))
-    rng, wh = np.random.default_rng(3), []
+        mouth.append(tube(face.line([(0, 2.705), (s * .045, 2.674), (s * .088, 2.668), (s * .122, 2.682)], .008), .0060, 6, 4, 2))
+    add('Mieng', *join(*mouth), mat('Mieng', '#4d2c25', .6))
+    add('Hong', *ball((0, -2.12, 2.612), (.115, .17, .085), 24, 16), mat('Hong', '#5b2624', .55))
+    add('Nanh', *join(*[tube([(s * .048, -2.315, 2.70), (s * .049, -2.325, 2.655), (s * .047, -2.318, 2.612)], lambda t: .011 * (1 - .85 * t), 8, 4, 2) for s in (-1, 1)]), mat('Nanh', '#f3ecdc', .3))
+    rng, brow = np.random.default_rng(3), []
     for s in (-1, 1):
+        wh = []
         for i in range(9):
             a = face.at(s * (.10 + .035 * (i % 3)), 2.765 - .034 * (i // 3))[0]
             L, up = .62 + .25 * rng.random(), (.16 - .13 * (i // 3)) + .06 * rng.random()
@@ -349,8 +383,9 @@ def build(out, target=13000):
             wh.append(tube([a, a + d * L * .5 + Vector((0, 0, .015)), a + d * L + Vector((0, .05, -.10))], lambda t: .0042 * (1 - .85 * t), 5, 5, 1))
         for i in range(3):
             a = face.at(s * (.17 + .035 * i), 3.10)[0]
-            wh.append(tube([a, a + Vector((s * .10, .02, .20)), a + Vector((s * .22, .14, .38))], lambda t: .0032 * (1 - .85 * t), 5, 4, 1))
-    add('Rau', *join(*wh), mat('Rau', '#fffdf8', .5))
+            brow.append(tube([a, a + Vector((s * .10, .02, .20)), a + Vector((s * .22, .14, .38))], lambda t: .0032 * (1 - .85 * t), 5, 4, 1))
+        add('Rau' + ('T' if s < 0 else 'P'), *join(*wh), mat('Rau', '#fffdf8', .5), pivot=(s * .10, -2.30, 2.73))
+    add('RauMay', *join(*brow), mat('Rau', '#fffdf8', .5))
     export(out, attributes=True)
 
 
