@@ -17,7 +17,9 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   const in3d = () => reqs.filter(u => u.includes('/meo3d/')).length;
   const nha = () => p.evaluate(() => { const b = document.getElementById('nmHome'); return b ? b.innerText.trim() : null; });
   ok(in3d() === 0, '1 mở app không tải cảnh 3D', in3d());
-  ok(/đói, đã 3 ngày/.test(await nha()), '2 thẻ ở Tổng quan báo mèo đói khi 3 ngày chưa ghi', await nha());
+  ok(/đói, đã 3 ngày/i.test(await nha()), '2 thẻ ở Tổng quan báo mèo đói khi 3 ngày chưa ghi', await nha());
+  const vt = await p.evaluate(() => { const b = document.getElementById('nmHome'), r = b.getBoundingClientRect(), d = document.querySelector('.balance-card').getBoundingClientRect(), i = b.querySelector('img'); return { dau: b === document.querySelector('#screen-home > .inner').firstElementChild, duoi: r.top >= d.bottom - 1, thay: r.bottom < innerHeight - 90, cao: r.height, anh: i.complete && i.naturalWidth > 0 }; });
+  ok(vt.dau && vt.duoi && vt.thay && vt.cao >= 90 && vt.anh, '2b thẻ lớn có hình, ngay dưới Tổng số dư, thấy ngay không cần cuộn', vt);
   const s0 = await p.evaluate(() => meoState());
   ok(s0.no < 25 && Math.abs(s0.hu.pct - .3) < .001, '3 no bụng, hũ xu tính từ sổ thật', s0);
 

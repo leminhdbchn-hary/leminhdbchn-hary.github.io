@@ -13,6 +13,8 @@ const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const tat=()=>get('tc_meo_off')==='1';
 const gio=()=>{const h=new Date().getHours();return h>=18||h<6;};   /* tối thì phòng lên đèn */
 
+const MAU={no:'#d98f3e',vui:'#dc5f73',hu:'#eab032'};
+
 /* ---------- Tâm trạng tính từ sổ ---------- */
 function vuotHomNay(){const v=json('tc_meo_vuot');return v&&v.d===todayStr()?+v.v||0:0;}
 function huXu(){
@@ -48,7 +50,7 @@ function dungMan(){
   const do_=(k,ten,mau)=>'<div class="nm-d"><span>'+ten+'</span><span class="nm-thanh"><i id="nm-b-'+k+'" style="background:'+mau+'"></i></span><b id="nm-s-'+k+'"></b><small id="nm-g-'+k+'"></small></div>';
   s.innerHTML='<div class="inner"><div class="scr-head"><button class="back-btn" onclick="goBack()" aria-label="Quay lại">‹</button><h2 class="screen-title">Nuôi Mèo Xu</h2></div>'+
     '<div class="nm-san" id="nmSan"><div class="nm-cho" id="nmCho"></div></div><div class="nm-tt" id="nmTt" aria-live="polite"></div>'+
-    '<div class="nm-do">'+do_('no','No bụng','#d98f3e')+do_('vui','Vui vẻ','#dc5f73')+do_('hu','Hũ xu','#eab032')+'</div>'+
+    '<div class="nm-do">'+do_('no','No bụng',MAU.no)+do_('vui','Vui vẻ',MAU.vui)+do_('hu','Hũ xu',MAU.hu)+'</div>'+
     '<div class="nm-nut"><button type="button" class="save-btn" onclick="meoGhi()">Ghi khoản mới</button><button type="button" class="save-btn ghost-btn" id="nmGop" onclick="showScreen(\'goals\')">Góp vào hũ</button></div>'+
     '<button type="button" class="nm-tat" onclick="meoTat()">Tắt Nuôi Mèo Xu</button></div>';
   const goc=$('screen-goals');goc.parentNode.insertBefore(s,goc.nextSibling);
@@ -62,14 +64,19 @@ function veDo(){
   if(p){p.S.no=s.no;p.S.vui=s.vui;}
   return s;
 }
+/* v128: thẻ lớn có hình, ngay dưới Tổng số dư (người dùng muốn dễ thấy, dễ bấm ở trang chủ) */
 function veNha(){
-  const nha=document.querySelector('#screen-home .home-grid');if(!nha)return;
+  const nha=document.querySelector('#screen-home > .inner');if(!nha)return;
   let b=$('nmHome');if(tat()){if(b)b.remove();return;}
-  if(!b){b=document.createElement('button');b.type='button';b.id='nmHome';b.className='nm-home';b.onclick=()=>showScreen('meo');nha.parentNode.insertBefore(b,nha);
-    b.innerHTML='<img alt="" aria-hidden="true" decoding="async"><span></span><i aria-hidden="true">›</i>';b.firstChild.src=Mascot.src('wave');}
+  if(!b){b=document.createElement('button');b.type='button';b.id='nmHome';b.className='nm-home';b.onclick=()=>showScreen('meo');
+    b.innerHTML='<img alt="" aria-hidden="true" decoding="async" draggable="false"><span class="nm-h-t"><b>Nuôi Mèo Xu</b><span id="nmHomeTt"></span>'+
+      '<span class="nm-h-d" aria-hidden="true">'+['no','vui','hu'].map(k=>'<span><i style="background:'+MAU[k]+'"></i></span>').join('')+'</span></span><span class="nm-h-m" aria-hidden="true">›</span>';}
+  if(nha.firstElementChild!==b)nha.prepend(b);
+  const anh=Mascot.src('meo3d-'+(gio()?'dem':'ngay')),im=b.firstChild;if(im.getAttribute('src')!==anh)im.src=anh;
   const s=meoState(),m=meoChuyenMoi();
-  b.children[1].textContent=m.some(x=>x.k==='hu'&&x.vao)?'Mèo Xu đang chờ xem xu rơi vào hũ':m.some(x=>x.k==='luong')?'Mèo Xu nghe tin có tiền về, vào xem nhé':m.length?'Mèo Xu có hạt mới để ăn':
-    s.cach<0?'Ghi khoản đầu tiên để cho Mèo Xu ăn':s.no<30?'Mèo Xu đang đói, đã '+s.cach+' ngày chưa ghi sổ':s.cach>0?'Mèo Xu đang chờ bạn ghi sổ':s.vui<40?'Mèo Xu hơi buồn, vào vuốt ve nhé':'Mèo Xu no bụng và đang chơi';
+  $('nmHomeTt').textContent=m.some(x=>x.k==='hu'&&x.vao)?'Đang chờ xem xu rơi vào hũ':m.some(x=>x.k==='luong')?'Nghe tin có tiền về, vào xem nhé':m.length?'Có hạt mới, vào xem mèo ăn':
+    s.cach<0?'Ghi khoản đầu tiên để cho mèo ăn':s.no<30?'Đang đói, đã '+s.cach+' ngày chưa ghi sổ':s.cach>0?'Đang chờ bạn ghi sổ':s.vui<40?'Hơi buồn, vào vuốt ve nhé':'No bụng và đang chơi';
+  b.querySelectorAll('.nm-h-d i').forEach((e,i)=>{e.style.width=clamp([s.no,s.vui,s.hu.pct*100][i],0,100)+'%';});
 }
 function veMenu(){
   const m=$('more-meo'),n=document.querySelector('.tab[data-s="meo"]');
