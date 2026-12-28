@@ -1,4 +1,5 @@
-"""Dựng Mèo Xu 3D theo ảnh mascot/coin.webp.  Chạy: python tools/3d/meo_xu.py thu-3d/meo-xu.glb"""
+"""Dựng Mèo Xu 3D theo ảnh mascot/coin.webp.  Chạy: python tools/3d/meo_xu.py thu-3d/meo-xu.glb
+hu_meo.py dùng lại con mèo này với `hu=True` (ngồi ôm hũ tiết kiệm thay cho đồng xu)."""
 import math
 import os
 import sys
@@ -45,7 +46,7 @@ def smooth(t):
     return t * t * (3 - 2 * t)
 
 
-def build(out):
+def build(out, hu=None):
     reset()
     cream, peach = mat('Kem', CREAM, .62), mat('Cam', PEACH, .62)
     pink, brown = mat('Hong', PINK, .5), mat('Nau', '#7a5236', .6)
@@ -57,8 +58,8 @@ def build(out):
     # --- thân ---
     body = add('Than', *ball((0, .04, .60), (.80, .70, .72), 40, 26, lambda x, y, z: (x * (1 - .12 * z), y * (1 - .1 * z), max(z, -.80))), cream, root)
     for s, n in ((-1, 'ChanT'), (1, 'ChanP')):
-        c = Vector((s * .52, -.66, .33))
-        rot = Matrix.Rotation(s * .16, 3, 'Z') @ Matrix.Rotation(-.12, 3, 'X')
+        c = Vector((s * (.98 if hu else .52), -.86 if hu else -.66, .33))
+        rot = Matrix.Rotation(s * (.34 if hu else .16), 3, 'Z') @ Matrix.Rotation(-.12, 3, 'X')
         foot = ball(c, (.315, .24, .335), 28, 18, rot=rot)
         add(n, *foot, cream, root, c)
         fs = Skin(foot)
@@ -172,17 +173,22 @@ def build(out):
     add('MoHoi', *ball(sw, (.062, .05, .095), 16, 12, lambda x, y, z: (x * (1 - .75 * max(0, z)), y * (1 - .75 * max(0, z)), z)), mat('Nuoc', '#7cc9f2', .08), head, sw)
 
     # --- đồng xu ôm trước ngực ---
+    if hu:
+        hu(root)
     cc = Vector((-.02, -.98, .90))
     cm = Matrix.Translation(cc) @ Matrix.Rotation(-.10, 4, 'X') @ Matrix.Rotation(.10, 4, 'Y') @ Matrix.Scale(.43, 4)
     cb, ct = coin('$', 56)
-    co = add('Xu', *move(cb, cm), gold, root, cc)
-    add('XuChu', *move(ct, cm), gold2, co, cc)
+    if not hu:
+        co = add('Xu', *move(cb, cm), gold, root, cc)
+        add('XuChu', *move(ct, cm), gold2, co, cc)
 
     # --- tay (gốc xoay ở vai) ---
     for s, n in ((-1, 'TayT'), (1, 'TayP')):
         sh = Vector((s * .50, -.24, .95))
         hand = Vector((s * .50, -1.03, .84))
         mid = Vector((s * .77, -.66, .83))
+        if hu:
+            hand, mid = Vector((s * .84, -1.36, .62)), Vector((s * .92, -.80, .78))
         a = add(n, *tube([sh, mid, hand], lambda t: .165 + .075 * smooth(t), 22, 9, 8), cream, root, sh)
         d = (hand - mid).normalized()
         toes = []
@@ -192,8 +198,8 @@ def build(out):
         add(n + '_ngon', *join(*toes), mat('Khe', '#e3c4ae', .7), a, sh)
 
     # đệm hồng ở lòng bàn tay, chỉ hiện khi giơ tay (hướng giơ khớp với qUp trong canh.js)
-    sh, hand = Vector((-.50, -.24, .95)), Vector((-.50, -1.03, .84))
-    turn = Vector((.12, -.75, -.14)).rotation_difference(Vector((-.80, -.42, .52))).to_matrix().transposed()
+    sh, hand = Vector((-.50, -.24, .95)), Vector((-.84, -1.36, .62)) if hu else Vector((-.50, -1.03, .84))
+    turn = (Vector((-.34, -1.12, -.33)) if hu else Vector((.12, -.75, -.14))).rotation_difference(Vector((-.80, -.42, .52))).to_matrix().transposed()
     pads = []
     for x, z, rx, rz in ((0, -.05, .085, .07), (-.10, .065, .034, .040), (0, .105, .036, .043), (.10, .065, .034, .040)):
         tilt = Matrix.Rotation(.75, 3, 'Y')      # xoay theo hướng bàn tay nghiêng ra ngoài
@@ -204,7 +210,7 @@ def build(out):
     for s, n in ((1, 'TayT'), (-1, 'TayP')):     # tay phải là hình soi gương
         add(n + '_dem', [(v[0] * s, v[1], v[2]) for v in vs], fs, pink, bpy.data.objects[n], (sh.x * s, sh.y, sh.z))
 
-    hidden = {'MatT_mo', 'MatP_mo', 'MatT_sang', 'MatP_sang', 'MayT', 'MayP', 'MiengTrong', 'Luoi', 'MatT_cuoi', 'MatP_cuoi', 'MiengLo', 'MiengBuon', 'MoHoi', 'Xu', 'XuChu', 'TayT', 'TayP', 'TayT_ngon', 'TayT_dem', 'TayP_dem', 'MiengO', 'MatT_khoc', 'MatP_khoc', 'LeT', 'LeP', 'TayP_ngon', 'KhanMam', 'MiengVien', 'Rau'}
+    hidden = {'Hu', 'HuVien', 'HuNo', 'HuDem', 'XuHu', 'XuHuChu', 'MatT_mo', 'MatP_mo', 'MatT_sang', 'MatP_sang', 'MayT', 'MayP', 'MiengTrong', 'Luoi', 'MatT_cuoi', 'MatP_cuoi', 'MiengLo', 'MiengBuon', 'MoHoi', 'Xu', 'XuChu', 'TayT', 'TayP', 'TayT_ngon', 'TayT_dem', 'TayP_dem', 'MiengO', 'MatT_khoc', 'MatP_khoc', 'LeT', 'LeP', 'TayP_ngon', 'KhanMam', 'MiengVien', 'Rau'}
     names = ['Than', 'ChanT', 'ChanP', 'Duoi', 'Khan', 'KhanDuoi', 'DauKhoi', 'TaiT', 'TaiP', 'TaiT_trong', 'TaiP_trong', 'LaT', 'LaP']
     bake_ao([bpy.data.objects[n] for n in names], hide=hidden)
     export(out)

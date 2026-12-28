@@ -1,6 +1,6 @@
-/* Cảnh 3D Mèo Xu và heo đất (bản thử). Mô hình dựng bằng Blender: tools/3d/. */
+/* Cảnh 3D Mèo Xu và mèo ôm hũ tiết kiệm (bản thử). Mô hình dựng bằng Blender: tools/3d/. */
 import * as T from './three-lite.js';
-import {MEO,HEO,XU} from './mo-hinh.js';
+import {MEO,HU,XU} from './mo-hinh.js';
 
 const V=(x,y,z)=>new T.Vector3(x,y,z),clamp=(v,a,b)=>Math.min(b,Math.max(a,v)),lerp=T.MathUtils.lerp;
 const smooth=t=>t*t*(3-2*t),backOut=t=>1+2.7*(t-1)**3+1.7*(t-1)**2;
@@ -151,62 +151,70 @@ export async function meoXu(canvas){
   S.mood=m=>{mood=m;};S.update(0);return S;
 }
 
-/* ===== Heo đất: set(0..1) đầy tới đâu, tự thả hoặc rút từng đồng xu ===== */
-export async function heoDat(canvas,onCoin){
-  const S=new Stage(canvas,{yaw:-.62,pitch:.24,w:2.95,h:3.3,cy:1.2,shadow:[2.7,3],bounce:'#ffb3c0',rim:'#ffe1d6'});
-  const g=await load(HEO);S.root.add(g);const n=k=>g.getObjectByName(k);
-  const head=n('HeoDau'),belly=n('Bung'),tail=n('HeoDuoi'),ears=[n('HeoTaiT'),n('HeoTaiP')],eyes=[n('HeoMatT'),n('HeoMatP')],smile=[n('HeoMatT_cuoi'),n('HeoMatP_cuoi')],cry=[n('HeoMatT_khoc'),n('HeoMatP_khoc')],brow=[n('HeoMayT'),n('HeoMayP')],cheek=[n('HeoMaT'),n('HeoMaP')],mSmile=n('HeoMieng'),mSad=n('HeoMiengBuon'),mWide=n('HeoMiengVui');
-  const tears=tearSet([n('HeoLeT'),n('HeoLeP')],.5),brow0=brow.map(b=>b.position.y);
-  /* bụng kính: trong ở giữa, đậm dần ở viền – nhẹ hơn nhiều so với kính khúc xạ thật */
-  const glass=(side,a,b)=>{const m=new T.MeshPhysicalMaterial({color:'#ff9db0',roughness:.08,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.3,transparent:true,depthWrite:false,side});
-    m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);diffuseColor.a=clamp(mix(${a.toFixed(2)},${b.toFixed(2)},fr)+.55*max(0.,dot(reflectedLight.directSpecular+clearcoatSpecularDirect,vec3(.33))),0.,1.);
+/* ===== Mèo ôm hũ tiết kiệm: set(0..1) hũ đầy tới đâu, tự thả hoặc rút từng đồng xu ===== */
+export async function huMeo(canvas){
+  const S=new Stage(canvas,{yaw:-.30,pitch:.20,w:3.3,h:3.95,cy:1.42,shadow:[3.3,3.6],bounce:'#e8c79a',rim:'#fff0c8'});
+  const g=await load(HU);S.root.add(g);const n=k=>g.getObjectByName(k),two=k=>[n(k.replace('*','T')),n(k.replace('*','P'))];
+  g.position.z=-.62;
+  const head=n('Dau'),tail=n('Duoi'),mam=n('Mam'),leaf=two('La*'),ears=two('Tai*'),arms=two('Tay*'),toes=two('Tay*_ngon'),palms=two('Tay*_dem'),feet=two('Chan*'),scarf=n('KhanDuoi'),drop=n('MoHoi'),jar=n('Hu');
+  const open=two('Mat*'),smile=two('Mat*_cuoi'),cry=two('Mat*_khoc'),brow=two('May*'),mouth=[n('MiengVui'),n('MiengLo'),n('MiengBuon'),n('MiengO')];
+  const tears=tearSet(two('Le*'),.55),head0=head.position.y,brow0=brow.map(b=>b.position.y),drop0=drop.position.y;
+  /* kính: trong ở giữa, đậm dần ở viền – nhẹ hơn nhiều so với kính khúc xạ thật */
+  const glass=(side,a,b)=>{const m=new T.MeshPhysicalMaterial({color:'#dff5ef',roughness:.06,clearcoat:1,clearcoatRoughness:.04,envMapIntensity:1.3,transparent:true,depthWrite:false,side});
+    m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float fr=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.4);diffuseColor.a=clamp(mix(${a.toFixed(2)},${b.toFixed(2)},fr)+.6*max(0.,dot(reflectedLight.directSpecular+clearcoatSpecularDirect,vec3(.33))),0.,1.);
       #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'kinh'+a;return m;};
-  belly.material=glass(T.FrontSide,.13,.86);belly.renderOrder=3;
-  const back=new T.Mesh(belly.geometry,glass(T.BackSide,.30,.75));back.renderOrder=1;belly.add(back);
+  jar.material=glass(T.FrontSide,.10,.80);jar.renderOrder=3;
+  const back=new T.Mesh(jar.geometry,glass(T.BackSide,.16,.55));back.renderOrder=1;jar.add(back);
   /* xu: hai lưới vẽ chung nhiều bản (thân + chữ đ) */
-  const N=XU.length,src=n('XuHeo'),txt=n('XuHeoChu');src.removeFromParent();
-  const im=[src,txt].map(m=>{const i=new T.InstancedMesh(m.geometry,m.material,N);i.frustumCulled=false;i.count=0;S.root.add(i);return i;});
+  const N=XU.length,src=n('XuHu'),txt=n('XuHuChu');src.removeFromParent();
+  const im=[src,txt].map(m=>{const i=new T.InstancedMesh(m.geometry,m.material,N);i.frustumCulled=false;i.count=0;g.add(i);return i;});
   const rest=XU.map(c=>({p:V(c[0],c[1],c[2]),q:new T.Quaternion(c[3],c[4],c[5],c[6])}));
-  const qSlot=new T.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI/2),o=new T.Object3D(),q=new T.Quaternion(),X=V(1,0,0);
-  const slotY=2.03,slotZ=-.12,put=i=>{o.updateMatrix();im.forEach(m=>{m.setMatrixAt(i,o.matrix);m.instanceMatrix.needsUpdate=true;});};
-  let have=0,want=0,wait=0,squash=0,happy=0,hop=0,wig=0,blink=2,feel=0,power=0,left=0,joy=0,sad=0,since=0;const fly=new Map();
+  const qUp=arms.map((_,i)=>{const s=i?1:-1;return new T.Quaternion().setFromUnitVectors(V(s*.34,-.33,1.12).normalize(),V(s*.80,.52,.42).normalize());});
+  const o=new T.Object3D(),q0=new T.Quaternion(),q=new T.Quaternion(),Z=V(0,0,1),ax=V(.8,.25,.55).normalize();
+  const top=1.16,mz=1.36,put=i=>{o.updateMatrix();im.forEach(m=>{m.setMatrixAt(i,o.matrix);m.instanceMatrix.needsUpdate=true;});};
+  let have=0,want=0,wait=0,clink=0,feel=0,power=0,left=0,since=0,joy=0,sad=0,shock=0,blink=2,up=0,shown=-1,cheer=0;const fly=new Map();
   const lay=i=>{o.position.copy(rest[i].p);o.quaternion.copy(rest[i].q);o.scale.setScalar(1);put(i);};
-  const count=()=>im.forEach(m=>m.count=have);
-  /* đường bay của một đồng xu: rơi từ trên xuống khe rồi lăn vào chỗ nằm */
-  const path=(i,t)=>{const r=rest[i];
-    if(t<.5){const k=t/.5;o.position.set(0,lerp(slotY+1.55,slotY,k*k),slotZ);o.quaternion.copy(qSlot).premultiply(q.setFromAxisAngle(X,(1-k)*5));}
-    else{const k=(t-.5)/.5;o.position.set(lerp(0,r.p.x,smooth(k)),k<.8?lerp(slotY,r.p.y,(k/.8)**2):r.p.y+.05*Math.sin((k-.8)/.2*Math.PI),lerp(slotZ,r.p.z,smooth(k)));o.quaternion.copy(qSlot).slerp(r.q,smooth(k));}
+  const counts=()=>im.forEach(m=>m.count=Math.max(have,0,...[...fly.keys()].map(x=>x+1)));
+  /* đường bay của một đồng xu: lộn vòng rơi qua miệng hũ rồi lăn vào chỗ nằm */
+  const path=(i,t)=>{const r=rest[i],jx=.13*Math.sin(i*2.4),jz=.13*Math.cos(i*2.4);
+    if(t<.55){const k=t/.55;o.position.set(jx*(2-k),lerp(top+2.5,top,k*k),mz+jz);o.quaternion.setFromAxisAngle(ax,(1-k)*8+i);}
+    else{const k=(t-.55)/.45,e=smooth(k);o.position.set(lerp(jx,r.p.x,e),lerp(top,r.p.y,k*k),lerp(mz+jz,r.p.z,e));o.quaternion.copy(q0.setFromAxisAngle(ax,i)).slerp(r.q,e);}
     o.scale.setScalar(Math.min(1,t*8+.01));put(i);};
   S.update=dt=>{
     const t=S.t,idle=calm?0:1;wait-=dt;
-    if(wait<=0&&have!==want){
-      const many=Math.abs(want-have);wait=clamp(1.6/many,.055,.16);
-      if(have<want){const i=have++;count();fly.set(i,{t:0,dir:1});path(i,0);}
-      else if(have>want){const i=have-1,f=fly.get(i);if(!f)fly.set(i,{t:1,dir:-1});else f.dir=-1;have--;im.forEach(m=>m.count=Math.max(have,...[...fly.keys()].map(x=>x+1)));}
-    }
-    for(const [i,f] of fly){const was=f.t;f.t+=f.dir*dt/(f.dir>0?1.05:.7);
-      if(f.dir>0&&i>=have)f.dir=-1;else if(f.dir<0&&i<have)f.dir=1;
-      if(was<.5&&f.t>=.5&&f.dir>0){S.play('nhun',.32,k=>squash=Math.sin(k*Math.PI)*(1-k),()=>squash=0);onCoin?.(i);}
-      if(f.t>=1){fly.delete(i);lay(i);}else if(f.t<=0){fly.delete(i);o.scale.setScalar(0);put(i);}else path(i,f.t);}
-    im.forEach(m=>m.count=Math.max(have,...[...fly.keys()].map(x=>x+1)));
+    if(wait<=0&&have!==want){wait=clamp(1.6/Math.abs(want-have),.05,.16);
+      if(have<want){const i=have++,f=fly.get(i);if(f)f.dir=1;else{fly.set(i,{t:0,dir:1});path(i,0);}}
+      else{const i=--have,f=fly.get(i);if(f)f.dir=-1;else fly.set(i,{t:1,dir:-1});}}
+    for(const [i,f] of fly){const was=f.t;f.t+=f.dir*dt/(f.dir>0?.95:.75);
+      if(was<.95&&f.t>=.95&&f.dir>0)S.play('nhun',.22,k=>clink=Math.sin(k*Math.PI)*(1-k),()=>clink=0);
+      if(f.t>=1&&f.dir>0){fly.delete(i);lay(i);}else if(f.t<=0){fly.delete(i);o.scale.setScalar(.0001);put(i);}else path(i,clamp(f.t,0,1));}
+    counts();
     if(S.full&&have===N&&!fly.size){S.full=false;S.cheer();}
     /* cảm xúc kéo dài suốt lúc xu còn bay, rồi ngấm thêm một lúc */
-    if(feel){since+=dt;if(!fly.size&&have===want&&(left-=dt)<=0)feel=0;}
-    const kk=1-Math.exp(-7*dt);joy=lerp(joy,feel>0?1:0,kk);sad=lerp(sad,feel<0?.55+.45*power:0,kk);
-    const flying=fly.size>0||have!==want,weep=feel<0&&power>.5&&(!flying||since>1),grin=feel>0&&!flying,big=.4+.6*power;
-    if(!S.busy('mung')&&!S.busy('cu')){hop=grin?(.10+.16*power)*Math.abs(Math.sin(t*9)):0;wig=grin?.55*Math.sin(t*15)*big:feel<0?.22*Math.sin(t*(weep?26:9))*power:0;happy=grin?1:0;}
-    tears(weep?sad:0,t);
-    g.scale.set(1+.05*squash,1-.06*squash,1+.05*squash);im.forEach(m=>{m.scale.copy(g.scale);m.position.y=hop;});g.position.y=hop;
-    head.rotation.set(.03*Math.sin(t*1.6)*idle-.1*happy-(flying?.24*joy+.20*sad:0)+(flying?0:.03*sad),0,.035*Math.sin(t*.9)*idle+wig*.12);
-    ears.forEach((e,i)=>e.rotation.z=(i?-1:1)*(.07*Math.sin(t*2.3+i)*idle+.22*squash+.2*Math.abs(wig)+.75*sad-.18*joy));cheek.forEach(c=>c.scale.setScalar(1+.35*joy));brow.forEach((b,i)=>{b.rotation.z=(i?-1:1)*.75*sad;b.position.y=brow0[i]+.05*joy+.02*sad;});tail.rotation.z=(.18*Math.sin(t*5)+wig)*idle;
-    const s=happy>.5;eyes.forEach(e=>{e.visible=!s&&!weep;e.scale.x=1+(flying&&feel?.14:0);});smile.forEach(e=>e.visible=s&&!weep);cry.forEach(e=>e.visible=weep);
-    mWide.visible=joy>.4||s;mSad.visible=sad>.3&&!mWide.visible;mSmile.visible=!mWide.visible&&!mSad.visible;
-    if(!feel&&(blink-=dt)<0){blink=2+Math.random()*3;if(idle)S.play('mat',.17,t=>eyes.forEach(e=>e.scale.y=1-.92*Math.sin(Math.PI*t)));}
+    const flying=fly.size>0||have!==want;if(feel){since+=dt;if(!flying&&(left-=dt)<=0)feel=0;}
+    const k=1-Math.exp(-7*dt),grin=cheer||(feel>0&&!flying),weep=feel<0&&power>.5&&(!flying||since>1.1),stun=feel<0&&since<1.1,big=.35+.65*power;
+    joy=lerp(joy,grin?1:0,k);sad=lerp(sad,feel<0?.6+.4*power:0,k);shock=lerp(shock,flying&&feel&&!weep?1:0,k);
+    const beat=Math.abs(Math.sin(t*8)),hop=(cheer?.34:grin?.16*big:0)*beat*joy;
+    g.position.y=hop;g.scale.set(1+.006*Math.sin(t*2)*idle,1-.008*Math.sin(t*2)*idle-.012*clink,1);
+    /* xu rơi: mắt nhìn theo lên xuống; vui: lắc lư; khóc: gục đầu nức nở */
+    head.rotation.set(.05*(1-shock)-.17*shock*(feel>0?.75+.35*Math.sin(t*7):1)+.10*(weep?sad:0)-.08*joy,.05*Math.sin(t*.7)*idle*(1-shock)+(weep?.05*Math.sin(t*24)*sad:0),.04*Math.sin(t*1.1)*idle*(1-shock)+.13*Math.sin(t*8)*joy);
+    head.position.y=head0-.03*sad;
+    ears.forEach((e,i)=>e.rotation.z=(i?-1:1)*(.55*sad-.06*joy+.04*Math.sin(t*3+i)*idle+.12*clink));
+    mam.rotation.set(.45*sad,0,.09*Math.sin(t*1.7)*idle+.12*Math.sin(t*8+1)*joy);leaf.forEach((l,i)=>l.rotation.z=(i?-1:1)*(.75*sad+.08*Math.sin(t*2.2)*idle));
+    tail.rotation.set(0,(.13*Math.sin(t*1.9)*(1-sad)+.22*Math.sin(t*10)*joy)*idle,-.32*sad);scarf.rotation.x=.05*Math.sin(t*1.5)*idle;
+    feet.forEach((f,i)=>f.rotation.z=(i?1:-1)*(.05*Math.sin(t*1.3+i)*idle+.25*joy*Math.max(0,Math.sin(t*8+i*Math.PI))));
+    brow.forEach((b,i)=>{b.rotation.z=(i?-1:1)*.8*sad;b.position.y=brow0[i]+.04*sad+.05*Math.max(joy,shock);});
+    up=lerp(up,cheer?1:0,1-Math.exp(-9*dt));
+    arms.forEach((a,i)=>{const s=i?-1:1;a.quaternion.identity().slerp(qUp[i],up).premultiply(q.setFromAxisAngle(Z,s*(.2*Math.sin(t*13)*up-.05*joy*beat*(1-up)-(weep?.05*sad*Math.sin(t*12):0))));toes[i].visible=up<.05;palms[i].visible=up>.3;});
+    const face=grin?0:weep?2:stun?3:feel<0?1:0;if(face!==shown){shown=face;mouth.forEach((m,i)=>m.visible=i===face);S.play('mieng',.28,u=>mouth[face].scale.setScalar(lerp(.6,1,backOut(u))));}
+    open.forEach(e=>{e.visible=!grin&&!weep;e.scale.x=1+.14*shock;if(!S.busy('mat'))e.scale.y=1+.14*shock;});smile.forEach(e=>e.visible=!!grin);cry.forEach(e=>e.visible=weep);tears(weep?sad:0,t);
+    drop.visible=feel<0&&!weep;drop.position.y=drop0-.10*((t*.8)%1);
+    if(!feel&&(blink-=dt)<0){blink=2+Math.random()*3;if(idle)S.play('mat',.17,u=>open.forEach(e=>e.scale.y=1-.92*Math.sin(Math.PI*u)));}
   };
-  S.cheer=()=>{S.play('mung',2.1,t=>{happy=1;hop=.42*Math.abs(Math.sin(t*Math.PI*3))*(1-t*.6);wig=Math.sin(t*Math.PI*8)*(1-t);},()=>{happy=hop=wig=0;});S.burst(V(0,2.1,0),1.5);};
-  S.tap=()=>{if(!S.busy('mung')&&!S.busy('cu'))S.play('cu',.9,t=>{happy=1;wig=Math.sin(t*Math.PI*6)*(1-t);hop=.12*Math.abs(Math.sin(t*Math.PI*2))*(1-t);},()=>{happy=wig=hop=0;});};
-  S.set=(p,now)=>{const v=p>0?clamp(Math.round(p*N),1,p<1?N-1:N):0;S.full=v===N&&want<N&&!now;if(!now&&v!==want){feel=v>want?1:-1;power=clamp(Math.abs(v-want)/28,.12,1);left=1+1.6*power;since=0;}want=v;
-    if(now){fly.clear();have=v;for(let i=0;i<v;i++)lay(i);count();}else if(v<=have)S.full=false;};
+  S.cheer=()=>{S.play('mung',2.6,()=>{cheer=1;},()=>{cheer=0;});S.burst(V(0,1.7,.6),1.5);};
+  S.tap=()=>{if(!feel&&!cheer){feel=1;power=.35;left=1.1;since=0;}};
+  S.set=(p,now)=>{const v=p>0?clamp(Math.round(p*N),1,p<1?N-1:N):0;S.full=v===N&&want<N&&!now;if(!now&&v!==want){feel=v>want?1:-1;power=clamp(Math.abs(v-want)/(N*.18),.12,1);left=1+1.6*power;since=0;}want=v;
+    if(now){fly.clear();have=v;for(let i=0;i<v;i++)lay(i);counts();}};
   S.update(0);return S;
 }
 

@@ -2,18 +2,18 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Heo đất và Mèo Xu 3D</title>
-<meta name="claude:search" content="Bản thử 3D cho app Sổ Thu Chi: mèo Mèo Xu mừng khi nhận tiền, khóc khi mất tiền và đổi nét mặt theo số tiền còn lại; heo đất bụng kính nhận xu rơi và đầy dần theo mục tiêu tiết kiệm. Xoay bằng ngón tay, bấm nút để thử. Số liệu là ví dụ.">
+<title>Mèo Xu và hũ tiết kiệm 3D</title>
+<meta name="claude:search" content="Bản thử 3D cho app Sổ Thu Chi: mèo Mèo Xu mừng khi nhận tiền, khóc khi mất tiền và đổi nét mặt theo số tiền còn lại; mèo ôm hũ kính nhận xu rơi và đầy dần theo mục tiêu tiết kiệm. Xoay bằng ngón tay, bấm nút để thử. Số liệu là ví dụ.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--ink:light-dark(#2b1f1a,#fff4ea);--sub:light-dark(#54443b,#dccdc1);--meo:light-dark(#c9dcae,#2d4024);--heo:light-dark(#ffd0d6,#55242f);--card:light-dark(#fffaf4,#1d1714);--nut:light-dark(#2b1f1a,#fff1e2);--nutchu:light-dark(#fff,#2b1f1a);--vang:#f0a81e;--ray:light-dark(#e8dccf,#43372f)}
+:root{color-scheme:light dark;--ink:light-dark(#2b1f1a,#fff4ea);--sub:light-dark(#54443b,#dccdc1);--meo:light-dark(#c9dcae,#2d4024);--hu:light-dark(#ffdcae,#523619);--card:light-dark(#fffaf4,#1d1714);--nut:light-dark(#2b1f1a,#fff1e2);--nutchu:light-dark(#fff,#2b1f1a);--vang:#f0a81e;--ray:light-dark(#e8dccf,#43372f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--card);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
 main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:100vh}
 section{display:flex;flex-direction:column}
-#o-meo{background:var(--meo)}#o-heo{background:var(--heo)}
+#o-meo{background:var(--meo)}#o-hu{background:var(--hu)}
 header{padding:28px clamp(16px,3vw,40px) 0}
 h1,h2{margin:0;font-size:clamp(28px,3.4vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
 header p{margin:8px 0 0;max-width:46ch;color:var(--sub)}
@@ -50,13 +50,13 @@ input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:var(--vang)
     <div class="nut" id="tien"><button data-v="500000">Nhận 500k</button><button data-v="5000000">Nhận 5 triệu</button><button class="phu" data-v="-200000">Chi 200k</button><button class="phu" data-v="-3000000">Chi 3 triệu</button></div>
   </div>
 </section>
-<section id="o-heo">
-  <header><h2>Heo đất 3D</h2><p>Được gửi thì khoái chí, bị rút thì tủi thân. Vuốt ngang để xoay.</p></header>
-  <div class="san"><div class="cho">Đang mở heo đất…</div><canvas id="c-heo" tabindex="0" role="img" aria-label="Heo đất 3D bụng kính, xu đầy dần theo mục tiêu"></canvas></div>
+<section id="o-hu">
+  <header><h2>Hũ tiết kiệm 3D</h2><p>Gửi vào thì mèo khoái chí, rút ra thì mèo xót. Vuốt ngang để xoay.</p></header>
+  <div class="san"><div class="cho">Đang mở hũ tiết kiệm…</div><canvas id="c-hu" tabindex="0" role="img" aria-label="Mèo ôm hũ kính, xu đầy dần theo mục tiêu"></canvas></div>
   <div class="bang">
-    <div class="dong"><span>Mục tiêu: Đi Đà Lạt</span><b id="heo-pt"></b></div>
-    <div class="thanh"><i id="heo-thanh"></i></div>
-    <p id="heo-loi" aria-live="polite"></p>
+    <div class="dong"><span>Mục tiêu: Đi Đà Lạt</span><b id="hu-pt"></b></div>
+    <div class="thanh"><i id="hu-thanh"></i></div>
+    <p id="hu-loi" aria-live="polite"></p>
     <div class="nut" id="gui"><button data-v="200000">+200k</button><button data-v="500000">+500k</button><button data-v="2000000">+2 triệu</button><button class="phu" data-v="-200000">Rút 200k</button><button class="phu" data-v="-2000000">Rút 2 triệu</button></div>
   </div>
 </section>
@@ -64,31 +64,31 @@ input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:var(--vang)
 </main>
 <script type="module">
 const $=i=>document.getElementById(i),tien=v=>Math.round(v).toLocaleString('vi-VN')+' đ',DICH=10e6;
-let st={co:3500000,thu:10e6},meo,heo;
+let st={co:3500000,thu:10e6},meo,hu;
 function veChi(){
   const HAN=st.thu,v=$('chi').value*1e6,p=v/HAN,m=p<.8?0:p<=1?1:2;$('chi-so').textContent=tien(v);
   $('chi-loi').textContent=m===0?`Có ${tien(HAN)}, còn ${tien(HAN-v)}. Mèo Xu vui.`:m===1?(HAN-v<1?`Vừa tiêu hết ${tien(HAN)}. Mèo Xu đang lo.`:`Chỉ còn ${tien(HAN-v)} trên ${tien(HAN)}. Mèo Xu đang lo.`):`Tiêu lố ${tien(v-HAN)}. Mèo Xu buồn.`;
   meo?.mood(m);
 }
-function veHeo(now){
-  const p=st.co/DICH;$('heo-pt').textContent=Math.round(p*100)+'%';$('heo-thanh').style.width=p*100+'%';
-  $('heo-loi').textContent=p>=1?`Đủ ${tien(DICH)} rồi, đi thôi!`:`Đã có ${tien(st.co)} trên ${tien(DICH)}, còn thiếu ${tien(DICH-st.co)}.`;
+function veHu(now){
+  const p=st.co/DICH;$('hu-pt').textContent=Math.round(p*100)+'%';$('hu-thanh').style.width=p*100+'%';
+  $('hu-loi').textContent=p>=1?`Đủ ${tien(DICH)} rồi, đi thôi!`:`Đã có ${tien(st.co)} trên ${tien(DICH)}, còn thiếu ${tien(DICH-st.co)}.`;
   document.querySelectorAll('#gui button').forEach(b=>b.disabled=b.dataset.v>0?p>=1:p<=0);
-  heo?.set(p,now);
+  hu?.set(p,now);
 }
 $('chi').addEventListener('input',veChi);
 $('tien').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v,c=$('chi');if(v>0)st.thu=Math.min(30e6,st.thu+v);else c.value=+c.value-v/1e6;veChi();v>0?meo?.gain(v>=2e6):meo?.lose(v<=-2e6);});
-$('gui').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.co=Math.min(DICH,Math.max(0,st.co+ +b.dataset.v));veHeo();});
+$('gui').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.co=Math.min(DICH,Math.max(0,st.co+ +b.dataset.v));veHu();});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({co:st.co,thu:st.thu,chi:$('chi').value}));
-const mo=d=>{if(d?.co>=0)st.co=d.co;if(d?.thu>0)st.thu=d.thu;if(d?.chi)$('chi').value=d.chi;veChi();veHeo(true);};
+const mo=d=>{if(d?.co>=0)st.co=d.co;if(d?.thu>0)st.thu=d.thu;if(d?.chi)$('chi').value=d.chi;veChi();veHu(true);};
 if(hot?.ready)hot.ready(mo);else mo(hot?.data);
 try{
-  const {meoXu,heoDat,run}=await import('./canh.js');
+  const {meoXu,huMeo,run}=await import('./canh.js');
   meo=await meoXu($('c-meo'));veChi();
-  heo=await heoDat($('c-heo'));veHeo(true);
+  hu=await huMeo($('c-hu'));veHu(true);
   document.querySelectorAll('.cho').forEach(e=>e.remove());
-  window.thu3d={meo,heo};
-  if(!window.dungVe)run([meo,heo]);
+  window.thu3d={meo,hu};
+  if(!window.dungVe)run([meo,hu]);
 }catch(e){
   console.error(e);document.querySelectorAll('.cho').forEach(e=>e.textContent='Máy này không mở được cảnh 3D.');
 }
