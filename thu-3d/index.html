@@ -2,96 +2,77 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Mèo Xu và hũ tiết kiệm 3D</title>
-<meta name="claude:search" content="Bản thử 3D cho app Sổ Thu Chi: mèo Mèo Xu mừng khi nhận tiền, khóc khi mất tiền và đổi nét mặt theo số tiền còn lại; mèo ôm hũ kính nhận xu rơi và đầy dần theo mục tiêu tiết kiệm. Xoay bằng ngón tay, bấm nút để thử. Số liệu là ví dụ.">
+<title>Nuôi mèo 3D</title>
+<meta name="claude:search" content="Bản thử nuôi mèo 3D cho app Sổ Thu Chi: mèo vàng trắng lông thật sống trong căn phòng nhỏ, ghi thu chi thì được ăn, gửi tiết kiệm thì xu rơi vào hũ và mèo vui, chi lớn thì mèo buồn. Vuốt để vuốt ve, bấm nút để thử. Số liệu là ví dụ.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--ink:light-dark(#2b1f1a,#fff4ea);--sub:light-dark(#54443b,#dccdc1);--meo:light-dark(#c9dcae,#2d4024);--hu:light-dark(#ffdcae,#523619);--card:light-dark(#fffaf4,#1d1714);--nut:light-dark(#2b1f1a,#fff1e2);--nutchu:light-dark(#fff,#2b1f1a);--vang:#f0a81e;--ray:light-dark(#e8dccf,#43372f)}
+:root{color-scheme:light dark;--ink:light-dark(#2b1f1a,#fbf1e6);--sub:light-dark(#5b4b41,#cfc0b2);--nen:light-dark(#fbf4e8,#1e1a19);--o:light-dark(#fff,#2b2523);--ray:light-dark(#e6d9c5,#473d38);--tuong:light-dark(#a9c4b6,#4a5f73);--cam:light-dark(#b9552f,#f0986f);--camchu:light-dark(#fff,#2b1509);--no:#d98f3e;--vui:#dc5f73}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--card);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:100vh}
-section{display:flex;flex-direction:column}
-#o-meo{background:var(--meo)}#o-hu{background:var(--hu)}
-header{padding:28px clamp(16px,3vw,40px) 0}
-h1,h2{margin:0;font-size:clamp(28px,3.4vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
-header p{margin:8px 0 0;max-width:46ch;color:var(--sub)}
-.san{position:relative;flex:1;min-height:clamp(330px,52vh,620px)}
+body{margin:0;background:var(--nen);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100vh;min-height:640px}
+.san{position:relative;background:var(--tuong)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-6px}
-canvas:active{cursor:grabbing}
-.cho{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--sub)}
-.bang{background:var(--card);margin:0 clamp(12px,3vw,40px) 28px;border-radius:22px;padding:18px}
-.dong{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
-.dong b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
-.bang p{margin:4px 0 0;color:var(--sub);font-size:15px;min-height:3em}
-.nut{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-button{flex:1 1 auto;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--nut);color:var(--nutchu);font:600 16px "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
-button.phu{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ray)}
+.cho{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center}
+aside{padding:24px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+#tt{margin:6px 0 0;color:var(--sub);min-height:1.5em}
+.do{display:grid;gap:10px}
+.do div{display:grid;grid-template-columns:92px minmax(0,1fr) 44px;gap:10px;align-items:center;font-weight:600}
+.do b{text-align:right;font-variant-numeric:tabular-nums}
+.thanh{height:12px;border-radius:9px;background:var(--ray);overflow:hidden}
+.thanh i{display:block;height:100%;border-radius:9px;transition:width .6s}
+h2{margin:0 0 8px;font-size:16px;font-weight:600}
+.nut{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+button{min-height:50px;padding:6px 10px;border:0;border-radius:14px;background:var(--cam);color:var(--camchu);font:600 16px/1.25 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer}
+button.phu{background:var(--o);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ray)}
+button.ca{grid-column:1/-1}
 button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--vang);outline-offset:2px}
-input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:var(--vang);cursor:pointer}
-.thanh{height:12px;border-radius:9px;background:var(--ray);overflow:hidden;margin:12px 0 4px}
-.thanh i{display:block;height:100%;width:0;border-radius:9px;background:var(--vang);transition:width .7s}
-.vd{grid-column:1/-1;margin:0;padding:14px 20px;text-align:center;font-size:14px;color:var(--sub)}
-@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}header{padding-top:22px}.san{flex:none;height:min(104vw,58vh);min-height:300px}.bang{padding:16px}}
+:focus-visible{outline:3px solid var(--cam);outline-offset:2px}
+.vd{margin:0;font-size:14px;color:var(--sub)}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr);height:auto;min-height:0}.san{height:min(58vh,112vw);min-height:330px}aside{padding:18px 16px 28px;overflow:visible}h1{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.thanh i{transition:none}}
 </style>
 </head>
 <body>
 <main>
-<section id="o-meo">
-  <header><h1>Mèo Xu 3D</h1><p>Có tiền thì mừng, mất tiền thì xót. Chạm để chơi, vuốt ngang để xoay.</p></header>
-  <div class="san"><div class="cho">Đang mở Mèo Xu…</div><canvas id="c-meo" tabindex="0" role="img" aria-label="Mèo Xu 3D, chạm để vẫy tay hoặc tung xu"></canvas></div>
-  <div class="bang">
-    <div class="dong"><label for="chi">Đã chi tháng này</label><b id="chi-so"></b></div>
-    <input id="chi" type="range" min="0" max="20" step="0.1" value="5.2">
-    <p id="chi-loi" aria-live="polite"></p>
-    <div class="nut" id="tien"><button data-v="500000">Nhận 500k</button><button data-v="5000000">Nhận 5 triệu</button><button class="phu" data-v="-200000">Chi 200k</button><button class="phu" data-v="-3000000">Chi 3 triệu</button></div>
+<div class="san"><div class="cho">Đang gọi mèo ra…</div><canvas id="c" tabindex="0" role="img" aria-label="Mèo vàng trắng 3D trong phòng. Vuốt lên mèo để vuốt ve."></canvas></div>
+<aside>
+  <header><h1>Nuôi mèo 3D</h1><p id="tt" aria-live="polite"></p></header>
+  <div class="do">
+    <div>No bụng<span class="thanh"><i id="b-no" style="background:var(--no)"></i></span><b id="s-no"></b></div>
+    <div>Vui vẻ<span class="thanh"><i id="b-vui" style="background:var(--vui)"></i></span><b id="s-vui"></b></div>
+    <div>Hũ xu<span class="thanh"><i id="b-hu" style="background:#eab032"></i></span><b id="s-hu"></b></div>
   </div>
-</section>
-<section id="o-hu">
-  <header><h2>Hũ tiết kiệm 3D</h2><p>Gửi vào thì mèo khoái chí, rút ra thì mèo xót. Vuốt ngang để xoay.</p></header>
-  <div class="san"><div class="cho">Đang mở hũ tiết kiệm…</div><canvas id="c-hu" tabindex="0" role="img" aria-label="Mèo ôm hũ kính, xu đầy dần theo mục tiêu"></canvas></div>
-  <div class="bang">
-    <div class="dong"><span>Mục tiêu: Đi Đà Lạt</span><b id="hu-pt"></b></div>
-    <div class="thanh"><i id="hu-thanh"></i></div>
-    <p id="hu-loi" aria-live="polite"></p>
-    <div class="nut" id="gui"><button data-v="200000">+200k</button><button data-v="500000">+500k</button><button data-v="2000000">+2 triệu</button><button class="phu" data-v="-200000">Rút 200k</button><button class="phu" data-v="-2000000">Rút 2 triệu</button></div>
-  </div>
-</section>
-<p class="vd">Bản thử riêng, số liệu là ví dụ, chưa nằm trong app Sổ Thu Chi.</p>
+  <section><h2>Ghi sổ thì mèo được ăn</h2><div class="nut"><button id="ghi" class="ca">Ghi khoản chi 50k</button><button id="luong" class="phu">Lương 15 triệu</button><button id="lon" class="phu">Chi lớn 5 triệu</button></div></section>
+  <section><h2>Tiết kiệm cho hũ xu</h2><div class="nut" id="hu"><button data-v="500000">Gửi 500k</button><button data-v="2000000">Gửi 2 triệu</button><button class="phu" data-v="-500000">Rút 500k</button><button class="phu" data-v="-3000000">Rút 3 triệu</button></div></section>
+  <button id="ngay" class="phu">Thử bỏ một ngày không ghi sổ</button>
+  <p class="vd">Vuốt lên mèo để vuốt ve. Bản thử riêng, số liệu là ví dụ, chưa nằm trong app Sổ Thu Chi.</p>
+</aside>
 </main>
 <script type="module">
-const $=i=>document.getElementById(i),tien=v=>Math.round(v).toLocaleString('vi-VN')+' đ',DICH=10e6;
-let st={co:3500000,thu:10e6},meo,hu;
-function veChi(){
-  const HAN=st.thu,v=$('chi').value*1e6,p=v/HAN,m=p<.8?0:p<=1?1:2;$('chi-so').textContent=tien(v);
-  $('chi-loi').textContent=m===0?`Có ${tien(HAN)}, còn ${tien(HAN-v)}. Mèo Xu vui.`:m===1?(HAN-v<1?`Vừa tiêu hết ${tien(HAN)}. Mèo Xu đang lo.`:`Chỉ còn ${tien(HAN-v)} trên ${tien(HAN)}. Mèo Xu đang lo.`):`Tiêu lố ${tien(v-HAN)}. Mèo Xu buồn.`;
-  meo?.mood(m);
+const $=i=>document.getElementById(i),DICH=10e6,mq=matchMedia('(prefers-color-scheme: dark)');
+const dem=()=>{const t=document.documentElement.dataset.theme;return t?t==='dark':mq.matches;};
+let co=3500000,p;
+function ve(){
+  const S=p?.S||{no:62,vui:70};for(const [k,v] of [['no',S.no],['vui',S.vui],['hu',co/DICH*100]]){$('b-'+k).style.width=v+'%';$('s-'+k).textContent=Math.round(v)+'%';}
+  document.querySelectorAll('#hu button').forEach(b=>b.disabled=b.dataset.v>0?co>=DICH:co<=0);
 }
-function veHu(now){
-  const p=st.co/DICH;$('hu-pt').textContent=Math.round(p*100)+'%';$('hu-thanh').style.width=p*100+'%';
-  $('hu-loi').textContent=p>=1?`Đủ ${tien(DICH)} rồi, đi thôi!`:`Đã có ${tien(st.co)} trên ${tien(DICH)}, còn thiếu ${tien(DICH-st.co)}.`;
-  document.querySelectorAll('#gui button').forEach(b=>b.disabled=b.dataset.v>0?p>=1:p<=0);
-  hu?.set(p,now);
+for(const [i,f] of [['ghi','ghi'],['luong','luong'],['lon','chiLon'],['ngay','ngay']])$(i).addEventListener('click',()=>{p?.[f]();ve();});
+$('hu').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!p)return;const v=+b.dataset.v;co=Math.min(DICH,Math.max(0,co+v));p.hu_(co/DICH,v>0,Math.abs(v)>=2e6);ve();});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({co,no:p?.S.no,vui:p?.S.vui}));
+async function mo(d){
+  if(d?.co>=0)co=d.co;ve();
+  try{
+    const {phong}=await import('./phong.js');p=await phong($('c'),dem());
+    if(d?.no>=0){p.S.no=d.no;p.S.vui=d.vui;}
+    p.S.onTT=t=>$('tt').textContent='Mèo '+t+'.';p.S.onTT(p.S.tt);p.S.onDoi=ve;p.hu0(co/DICH);ve();
+    const doi=()=>p.sang(dem());mq.addEventListener('change',doi);new MutationObserver(doi).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+    document.querySelector('.cho').remove();window.nuoi=p;if(!window.dungVe)p.chay();
+  }catch(e){console.error(e);document.querySelector('.cho').textContent='Máy này không mở được cảnh 3D.';}
 }
-$('chi').addEventListener('input',veChi);
-$('tien').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=+b.dataset.v,c=$('chi');if(v>0)st.thu=Math.min(30e6,st.thu+v);else c.value=+c.value-v/1e6;veChi();v>0?meo?.gain(v>=2e6):meo?.lose(v<=-2e6);});
-$('gui').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.co=Math.min(DICH,Math.max(0,st.co+ +b.dataset.v));veHu();});
-const hot=window.claude?.hot;hot?.snapshot?.(()=>({co:st.co,thu:st.thu,chi:$('chi').value}));
-const mo=d=>{if(d?.co>=0)st.co=d.co;if(d?.thu>0)st.thu=d.thu;if(d?.chi)$('chi').value=d.chi;veChi();veHu(true);};
 if(hot?.ready)hot.ready(mo);else mo(hot?.data);
-try{
-  const {meoXu,huMeo,run}=await import('./canh.js');
-  meo=await meoXu($('c-meo'));veChi();
-  hu=await huMeo($('c-hu'));veHu(true);
-  document.querySelectorAll('.cho').forEach(e=>e.remove());
-  window.thu3d={meo,hu};
-  if(!window.dungVe)run([meo,hu]);
-}catch(e){
-  console.error(e);document.querySelectorAll('.cho').forEach(e=>e.textContent='Máy này không mở được cảnh 3D.');
-}
 </script>
 </body>
 </html>

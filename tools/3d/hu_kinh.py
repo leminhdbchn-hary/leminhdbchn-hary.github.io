@@ -1,5 +1,5 @@
-"""Mèo Xu ngồi ôm hũ kính tiết kiệm + mô phỏng vật lý xu rơi đầy hũ.
-Chạy: python tools/3d/hu_meo.py thu-3d/hu-meo.glb [thu-3d/hu-xu.json]   (mô phỏng chỉ cần chạy lại khi đổi hình hũ)"""
+"""Hũ kính tiết kiệm + mô phỏng vật lý xu rơi đầy hũ.
+Chạy: python tools/3d/hu_kinh.py thu-3d/hu-kinh.glb [thu-3d/hu-xu.json]   (mô phỏng chỉ cần chạy lại khi đổi hình hũ)"""
 import json
 import math
 import os
@@ -11,9 +11,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib3d import *  # noqa: E402,F403
-import meo_xu  # noqa: E402
 
-HU = Vector((0, -1.36, 0))     # chỗ đặt hũ, ngay trước bụng mèo
 COIN_R, MIENG = .15, 1.0       # bán kính xu, cao độ miệng hũ
 DUNG = Matrix.Rotation(math.pi / 2, 4, 'X')     # trục Y của lathe -> trục Z
 
@@ -27,10 +25,12 @@ def profile(k=1.0):
     return p
 
 
-def jar(root):
+def jar(out):
+    reset()
+    root = empty('HuTietKiem')
     cb, ct = coin('đ', 26, False)
     m = Matrix.Scale(COIN_R, 4)
-    at = Matrix.Translation(HU)
+    at = Matrix.Identity(4)
     p = profile()
     r, z = p[-1]
     v, f = lathe(p + [(r - .015, z + .05), (r + .01, z + .10)], 56)
@@ -59,6 +59,7 @@ def jar(root):
     add('HuDem', *join(*pads), mat('Hong', '#f49a8c', .5), root)
     c = add('XuHu', *move(cb, m), mat('Vang', '#ffbe35', .32, .12), None)
     add('XuHuChu', *move(ct, m), mat('VangNhat', '#ffe7ac', .4, .1), c)
+    export(out)
 
 
 def simulate(out, count=250, frames=420):
@@ -100,7 +101,6 @@ def simulate(out, count=250, frames=420):
         mw = o.evaluated_get(dg).matrix_world
         q, c = mw.to_quaternion(), mw.translation / K
         if 0 < c.z < MIENG + .02 and math.hypot(c.x, c.y) < .72:
-            c = c + HU
             res.append([round(x, 3) for x in (c.x, c.z, -c.y, q.x, q.z, -q.y, q.w)])     # sang trục Three.js
     print('xu nằm trong hũ:', len(res), 'cao nhất', max(r[1] for r in res))
     with open(out, 'w') as fh:
@@ -108,6 +108,6 @@ def simulate(out, count=250, frames=420):
 
 
 if __name__ == '__main__':
-    meo_xu.build(sys.argv[1], jar)
+    jar(sys.argv[1])
     if len(sys.argv) > 2:
         simulate(sys.argv[2])

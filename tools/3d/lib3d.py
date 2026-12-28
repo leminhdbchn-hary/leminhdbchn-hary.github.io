@@ -282,9 +282,9 @@ def bake_ao(objs, dist=.55, strength=.55, rays=48, hide=()):
         me.color_attributes.active_color = at
 
 
-def export(path):
+def export(path, attributes=False):
     bpy.ops.object.select_all(action='SELECT')
     bpy.ops.export_scene.gltf(filepath=path, export_format='GLB', export_yup=True, export_apply=True,
                               export_image_format='WEBP', export_vertex_color='ACTIVE',
                               export_all_vertex_colors=False, export_active_vertex_color_when_no_material=False,
-                              export_animations=False, export_extras=False, export_texcoords=True)
+                              export_animations=False, export_extras=False, export_attributes=attributes, export_skins=True, export_texcoords=True)

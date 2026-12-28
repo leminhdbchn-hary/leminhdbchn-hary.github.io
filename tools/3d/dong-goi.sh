@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/../../thu-3d"
 echo "export * from 'three'; export {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'; export {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';" > /tmp/three-lite-src.js
 "${ESBUILD:-esbuild}" /tmp/three-lite-src.js --bundle --format=esm --minify --legal-comments=inline --outfile=three-lite.js
-{ echo "/* Tệp sinh tự động bởi tools/3d/dong-goi.sh từ meo-xu.glb, hu-meo.glb, hu-xu.json */"
-  echo "export const MEO='$(base64 -w0 meo-xu.glb)';"
-  echo "export const HU='$(base64 -w0 hu-meo.glb)';"
+{ echo "/* Tệp sinh tự động bởi tools/3d/dong-goi.sh từ meo-that.glb, hu-kinh.glb, hu-xu.json */"
+  echo "export const MEO='$(base64 -w0 meo-that.glb)';"
+  echo "export const HU='$(base64 -w0 hu-kinh.glb)';"
   echo "export const XU=$(cat hu-xu.json);"; } > mo-hinh.js
