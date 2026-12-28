@@ -124,7 +124,8 @@ window.openWalletQuick=function(id){
     '<div class="wq-bal"><span>'+(cr?'Dư nợ thẻ':'Số dư')+'</span><b class="'+((cr&&bal>0)||(!cr&&bal<0)?'neg':'')+'">'+hb(bal)+' VND</b><small>'+walletSub(w)+'</small></div>'+
     '<div class="wq-month"><div><span>Thu tháng này</span><b class="pos">'+fmtShort(thu)+'</b></div><div><span>Chi tháng này</span><b class="neg">'+fmtShort(chi)+'</b></div></div>'+
     '<div class="wq-acts">'+(w.type!=='saving'?'<button type="button" onclick="walletQuickXfer('+w.id+')">⇄ Chuyển tiền</button>':'')+(cr&&bal>0?'<button type="button" onclick="closeAppModal();openCreditPay('+w.id+')">💳 Trả nợ thẻ</button>':'')+
-      '<button type="button" onclick="closeAppModal();openWalletEdit('+w.id+')">✎ Sửa ví</button></div>'+
+      (w.type==='saving'?'<button type="button" onclick="closeAppModal();openWalletEdit('+w.id+')">✎ Sửa sổ</button><button type="button" class="wq-del" onclick="openSavDelete('+w.id+')">🗑 Xoá sổ</button>'
+        :'<button type="button" onclick="closeAppModal();openWalletEdit('+w.id+')">✎ Sửa ví</button>')+'</div>'+
     '<div class="wq-t">Giao dịch gần đây</div>'+(list.length?list.slice(0,6).map(txItemHTML).join(''):'<div class="empty">Chưa có giao dịch nào.</div>')+
     (list.length>6?'<button type="button" class="hq-toggle" onclick="walletQuickAll('+w.id+')">Xem tất cả '+list.length+' giao dịch ›</button>':'')+
     '<div class="edit-modal-actions"><button class="edit-modal-save" onclick="closeAppModal()">Đóng</button></div>');

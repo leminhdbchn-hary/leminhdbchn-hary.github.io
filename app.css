@@ -1540,3 +1540,23 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 .gl-acts .gl-add{flex:1;border:none;border-radius:10px;padding:9px;font:inherit;font-weight:700;font-size:13.5px;background:#c29a5c;color:#1a1714;cursor:pointer;}
 .gl-acts .gl-sec{border:1px solid rgba(226,194,139,.3);background:none;border-radius:10px;padding:8px 12px;font:inherit;font-size:13px;color:var(--text);cursor:pointer;}
 .gl-acts .gl-more{border:none;background:none;padding:6px;display:inline-flex;cursor:pointer;}
+
+/* v121 sổ tiết kiệm: ví lấy tiền bắt buộc, sửa/xoá sổ có cộng trừ ví */
+.sav-src-l{padding:4px 2px 6px;font-size:12px;color:var(--sub);}
+.sav-src-l b{color:var(--red);}
+.sav-src-h{padding:0 2px 8px;font-size:12px;line-height:1.4;color:var(--text);opacity:.8;margin-top:-4px;}
+.sav-src-h:empty{display:none;}
+.sav-src-h.bad{color:var(--red);opacity:1;font-weight:600;}
+.sav-fx{margin:2px 0 8px;padding:8px 10px;border-radius:10px;font-size:12.5px;line-height:1.4;color:var(--text);opacity:.85;background:rgba(127,127,127,.1);}
+.sav-fx.on{opacity:1;color:var(--text);background:rgba(194,154,92,.14);font-weight:600;}
+.sd-opts{display:flex;flex-direction:column;gap:8px;margin:0 0 12px;}
+.sd-opt{display:flex!important;flex-direction:row!important;gap:10px;align-items:flex-start;text-align:left;padding:10px 12px;margin:0!important;border-radius:12px;border:1px solid rgba(127,127,127,.28);cursor:pointer;}
+.sd-opt>span{flex:1;min-width:0;}
+.sd-opt input[type=radio]{width:18px!important;height:18px!important;min-height:0!important;margin:2px 0 0!important;padding:0!important;accent-color:#c29a5c;flex:none;}
+.sd-opt b{display:block;font-size:14px;}
+.sd-opt small{display:block;color:var(--text);opacity:.78;font-size:12px;line-height:1.4;margin-top:2px;}
+.sd-opt:has(input:checked){border-color:#c29a5c;background:rgba(194,154,92,.1);}
+.sd-opts .we-in{margin:-2px 0 2px;}
+.sd-opts .we-in:disabled{opacity:.45;}
+#appModal .edit-modal-actions .edit-modal-save.sd-go{background:#c0392b!important;color:#fff!important;}
+.wq-acts .wq-del{border-color:rgba(224,72,60,.4)!important;color:var(--red)!important;}

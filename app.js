@@ -484,10 +484,50 @@ document.addEventListener('change',e=>{
   if(idx>=0)showMiniToast('✓ Đã thêm ngân hàng "'+BANKS[idx].name+'"');
 },true);
 function populateSavBankSelect(){document.getElementById('savBank').innerHTML='<option value="">-- Không chọn --</option>'+BANKS.map((b,i)=>'<option value="'+i+'">'+b.name+'</option>').join('')+NEW_BANK_OPT;}
+/* v121: gửi tiết kiệm BẮT BUỘC chọn ví lấy tiền (hoặc "Sổ đã có từ trước" = không trừ ví nào) */
+const SAV_NONE='__none';
+function savWalletOpts(sel){return getCashWallets().map(w=>'<option value="'+w.id+'"'+(String(sel)===String(w.id)?' selected':'')+'>'+pfEsc(w.name)+' ('+fmt(w.balance)+')</option>').join('');}
 function renderSavSourceWalletSelect(){
-  const opts='<option value="">-- Không chọn --</option>'+getCashWallets().map(w=>'<option value="'+w.id+'">'+w.name+' ('+fmt(w.balance)+')</option>').join('');
-  document.getElementById('savSourceWallet').innerHTML=opts;
-  {const pw=document.getElementById('savPayoutWallet');if(pw)pw.innerHTML=opts.replace('-- Không chọn --','-- Hỏi tôi khi đáo hạn --');}
+  const cw=getCashWallets();
+  document.getElementById('savSourceWallet').innerHTML=(cw.length?'<option value="">-- Chọn ví lấy tiền --</option>':'')+savWalletOpts()+'<option value="'+SAV_NONE+'">Sổ đã có từ trước – không trừ ví nào</option>';
+  {const pw=document.getElementById('savPayoutWallet');if(pw)pw.innerHTML='<option value="">-- Cùng ví lấy tiền / hỏi khi đáo hạn --</option>'+savWalletOpts();}
+  savSrcHint();
+}
+function savSrcHint(){
+  const h=document.getElementById('savSrcHint'),s=document.getElementById('savSourceWallet');if(!h||!s)return;
+  const amt=parseInt((document.getElementById('accBalInput').value||'').replace(/\D/g,''))||0;
+  if(s.value===SAV_NONE){h.className='sav-src-h';h.textContent='Không trừ tiền ví nào – dùng khi sổ đã gửi từ trước lúc bắt đầu dùng app.';return;}
+  const w=wallets.find(x=>String(x.id)===String(s.value));
+  if(!w){h.className='sav-src-h';h.textContent=getCashWallets().length?'Tiền gửi sẽ được trừ khỏi ví này và ghi giao dịch "Gửi tiết kiệm".':'Chưa có ví tiền mặt/ngân hàng nào – thêm ví trước, hoặc chọn "Sổ đã có từ trước".';return;}
+  const left=(w.balance||0)-amt;
+  h.className='sav-src-h'+(amt&&left<0?' bad':'');
+  h.textContent=amt?(left<0?'⚠ '+w.name+' chỉ còn '+fmt(w.balance)+' – thiếu '+fmt(-left)+'.':w.name+' còn '+fmt(w.balance)+' → sau khi gửi còn '+fmt(left)+'.'):w.name+' hiện có '+fmt(w.balance)+'.';
+}
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='accBalInput'&&selectedWType==='saving')savSrcHint();});
+/* Giao dịch "Gửi tiết kiệm" đã trừ tiền ví nguồn của sổ (sổ cũ chưa lưu depTxId thì tìm theo ghi chú) */
+function savDepTx(w){
+  return (w.depTxId!=null&&txs.find(t=>t.id===w.depTxId))||txs.find(t=>t.type==='transfer'&&t.toName===w.name&&String(t.note||'')==='Gửi tiết kiệm: '+w.name)||null;
+}
+/* Kế hoạch cộng/trừ ví khi sửa sổ: số tiền mới trong sổ + ví lấy tiền mới. moves = [[ví, số cộng thêm]] */
+function savMovePlan(w,newBal,srcId){
+  const dtx=savDepTx(w),oldSrc=dtx?wallets.find(x=>x.name===dtx.fromName&&x!==w)||null:null;
+  const nsrc=srcId&&srcId!==SAV_NONE?wallets.find(x=>String(x.id)===String(srcId))||null:null;
+  const diff=newBal-(w.balance||0);
+  if(dtx&&oldSrc&&nsrc===oldSrc){const nd=Math.max(0,dtx.amount+diff);return {dtx,same:true,nd,nsrc,moves:nd!==dtx.amount?[[oldSrc,dtx.amount-nd]]:[]};}
+  if(dtx&&!oldSrc&&!nsrc)return {dtx,keep:true,nd:0,nsrc:null,moves:[]}; /* ví đã trừ tiền không còn: giữ nguyên giao dịch cũ */
+  const moves=[];let dep=newBal;
+  if(dtx){dep=Math.max(0,dtx.amount+diff);if(oldSrc)moves.push([oldSrc,dtx.amount]);}
+  if(nsrc&&dep>0)moves.push([nsrc,-dep]);
+  return {dtx,same:false,nd:nsrc?dep:0,nsrc,moves};
+}
+function savPlanText(p){
+  if(!p.moves.length)return 'Khi lưu: không cộng, trừ tiền ví nào.';
+  return 'Khi lưu: '+p.moves.map(([x,d])=>(d<0?'trừ '+fmt(-d)+' từ ':'hoàn '+fmt(d)+' về ')+x.name).join(', ')+'.';
+}
+function savEditFx(){
+  const w=wallets.find(x=>String(x.id)===String(editingWalletId)),h=document.getElementById('weSavFx');if(!w||!h)return;
+  const nb=parseInt((document.getElementById('weBal').value||'').replace(/\D/g,''))||0;
+  const p=savMovePlan(w,nb,document.getElementById('weSrc').value);h.textContent=savPlanText(p);h.classList.toggle('on',!!p.moves.length);
 }
 function renderDebtSourceWalletSelect(){
   const opts='<option value="">-- Không trừ ví nào --</option>'+getSpendableWallets().map(w=>'<option value="'+w.id+'">'+walletOptLabel(w)+'</option>').join('');
@@ -517,6 +557,10 @@ function saveAccount(){
     if(sd>=1&&sd<=31)w.stmtDay=sd;if(dd>=1&&dd<=31)w.dueDay=dd;
   }
   if(selectedWType==='saving'){
+    const srcV=document.getElementById('savSourceWallet').value;
+    if(bal>0&&!srcV){alert('Vui lòng chọn ví lấy tiền gửi tiết kiệm.\nNếu sổ đã gửi từ trước khi dùng app, chọn "Sổ đã có từ trước – không trừ ví nào".');return;}
+    {const s0=srcV&&srcV!==SAV_NONE?wallets.find(x=>String(x.id)===String(srcV)):null;
+     if(s0&&bal>(s0.balance||0)&&!confirm('Ví "'+s0.name+'" chỉ còn '+fmt(s0.balance)+', ít hơn số tiền gửi '+fmt(bal)+'.\nVẫn gửi tiết kiệm (ví sẽ bị âm)?'))return;}
     const bankIdx=document.getElementById('savBank').value;
     const depositDate=document.getElementById('savDate').value||todayStr();
     const term=parseInt(document.getElementById('savTerm').value)||3;
@@ -525,7 +569,7 @@ function saveAccount(){
     const dayBasis=parseInt(document.getElementById('savDayBasis').value)||365;
     const payTiming=document.getElementById('savPayTiming').value;
     const maturityAction=document.getElementById('savMaturityAction').value;
-    const sourceWalletId=document.getElementById('savSourceWallet').value||null;
+    const sourceWalletId=srcV&&srcV!==SAV_NONE?srcV:null;
     const payoutWalletId=document.getElementById('savPayoutWallet').value||null;
     const note=document.getElementById('savNote').value.trim();
     if(bankIdx!==''){const b=BANKS[parseInt(bankIdx)];w.bankCode=b.code;w.bankName=b.name;w.color=b.color;}
@@ -539,7 +583,8 @@ function saveAccount(){
       const sw=wallets.find(x=>String(x.id)===String(sourceWalletId));
       if(sw&&bal>0){
         sw.balance-=bal;
-        txs.unshift({id:Date.now()+Math.random(),type:'transfer',amount:bal,fromName:sw.name,toName:name,note:'Gửi tiết kiệm: '+name,date:depositDate,time:nowTime()});
+        const dt={id:Date.now()+Math.random(),type:'transfer',amount:bal,fromName:sw.name,toName:name,note:'Gửi tiết kiệm: '+name,date:depositDate,time:nowTime(),savOf:w.id};
+        txs.unshift(dt);w.depTxId=dt.id;
       }
     }
     if(payTiming==='start'&&rate>0&&bal>0){
@@ -547,8 +592,8 @@ function saveAccount(){
       const interest=calcInterest(bal,rate,days,dayBasis);
       if(interest>0){
         const target=savPayoutOf(w);
-        if(target){target.balance+=interest;txs.unshift(mkSavTx('thu',interest,'Lãi trả trước: '+name,target.id,depositDate));}
-        else{w.balance+=interest;txs.unshift(mkSavTx('thu',interest,'Lãi trả trước: '+name,w.id,depositDate));}
+        if(target){target.balance+=interest;txs.unshift(Object.assign(mkSavTx('thu',interest,'Lãi trả trước: '+name,target.id,depositDate),{savOf:w.id}));}
+        else{w.balance+=interest;txs.unshift(Object.assign(mkSavTx('thu',interest,'Lãi trả trước: '+name,w.id,depositDate),{savOf:w.id}));}
       }
     }
   }
@@ -574,7 +619,7 @@ function calcInterest(balance,ratePct,days,dayBasis){return Math.round(balance*(
 function mkSavTx(type,amount,note,walletId,date){
   return {id:Date.now()+Math.random(),type,amount,group:'Lãi tiết kiệm',item:'Lãi tiết kiệm',icon:'e:🐷',accent:'#e0483c',bg:CAT_TINTS[3],walletId,note,date,time:nowTime()};
 }
-function deleteAccount(id){wallets=wallets.filter(w=>w.id!==id);saveAll();renderAccounts();}
+function deleteAccount(id){const w0=wallets.find(w=>w.id===id);if(w0&&w0.type==='saving')return openSavDelete(id);wallets=wallets.filter(w=>w.id!==id);saveAll();renderAccounts();}
 let editingWalletId=null;
 function openWalletEdit(id){
   const w=wallets.find(x=>String(x.id)===String(id));if(!w)return;
@@ -584,11 +629,15 @@ function openWalletEdit(id){
   const typeOpts=WTYPES.filter(t=>sav?t.id==='saving':t.id!=='saving').map(t=>'<option value="'+t.id+'"'+(t.id===w.type?' selected':'')+'>'+t.name+'</option>').join('');
   const sel=(id,opts,v)=>'<select id="'+id+'" class="we-in">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(v)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>';
   const txCount=txs.filter(t=>String(t.walletId)===String(w.id)||t.fromName===w.name||t.toName===w.name).length;
-  let h='<h3>Sửa ví / tài khoản</h3><div class="we-form">'+
-    '<label>Tên ví</label><input id="weName" class="we-in" type="text" value="'+w.name.replace(/"/g,'&quot;')+'">'+
+  let h='<h3>'+(sav?'Sửa sổ tiết kiệm':'Sửa ví / tài khoản')+'</h3><div class="we-form">'+
+    '<label>'+(sav?'Tên sổ':'Tên ví')+'</label><input id="weName" class="we-in" type="text" value="'+w.name.replace(/"/g,'&quot;')+'">'+
     '<label>Loại</label><select id="weType" class="we-in"'+(sav?' disabled':'')+' onchange="document.getElementById(\'weBankWrap\').style.display=this.value===\'bank\'?\'block\':\'none\';document.getElementById(\'weCreditWrap\').style.display=this.value===\'credit\'?\'block\':\'none\'">'+typeOpts+'</select>'+
     '<div id="weBankWrap" style="display:'+(w.type==='bank'||sav?'block':'none')+'"><label>Ngân hàng</label><select id="weBank" class="we-in">'+bankOpts+'</select></div>'+
     (isCredit(w)?'<label>Dư nợ thẻ hiện tại (VND)</label><input id="weBal" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(-(w.balance||0))+'" oninput="fmtInput(this)">'
+      :sav?(()=>{const dtx=savDepTx(w),src=dtx?wallets.find(x=>x.name===dtx.fromName&&x!==w):null;
+        return '<label>Số tiền trong sổ (VND)</label><input id="weBal" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(w.balance)+'" oninput="fmtInput(this);savEditFx()">'+
+        '<label>Tiền gửi lấy từ ví</label><select id="weSrc" class="we-in" onchange="savEditFx()">'+savWalletOpts(src?src.id:'')+'<option value="'+SAV_NONE+'"'+(src?'':' selected')+'>Sổ đã có từ trước – không trừ ví nào</option></select>'+
+        '<div id="weSavFx" class="sav-fx">'+(dtx&&!src?'Ví đã trừ tiền gửi ('+pfEsc(dtx.fromName)+') không còn trong app.':dtx?'Đã trừ '+fmt(dtx.amount)+' từ '+pfEsc(src.name)+' ngày '+dmy(dtx.date)+'.':'Sổ này chưa trừ tiền ví nào. Chọn ví để trừ tiền gửi.')+'</div>';})()
       :'<label>Số dư hiện tại (VND)</label><input id="weBal" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(w.balance)+'" oninput="fmtInput(this)">')+
     '<div id="weCreditWrap" style="display:'+(isCredit(w)?'block':'none')+'">'+
       '<label>Hạn mức thẻ (VND, tuỳ chọn)</label><input id="weLimit" class="we-in" type="tel" inputmode="numeric" value="'+(w.limit?fmtShort(w.limit):'')+'" oninput="fmtInput(this)">'+
@@ -606,8 +655,9 @@ function openWalletEdit(id){
       '<label>Ghi chú</label><input id="weNote" class="we-in" type="text" value="'+(w.note||'').replace(/"/g,'&quot;')+'">';
   }
   h+='</div><div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal()">Huỷ</button><button class="edit-modal-save" onclick="saveWalletEdit()">Lưu thay đổi</button></div>'+
+    (sav?'<button class="we-del" onclick="openSavDelete('+w.id+')">'+icon('trash','#e0766c',17)+' Xoá sổ tiết kiệm</button><div class="we-hint">Xoá sổ: chọn rút tiền về ví hoặc huỷ hẳn (nếu nhập nhầm).</div>':
     '<button class="we-del" onclick="deleteWallet()">'+icon('trash','#e0766c',17)+' Xoá ví này</button>'+
-    '<div class="we-hint">'+(txCount?'Ví có '+txCount+' giao dịch. Xoá ví sẽ giữ lại các giao dịch trong lịch sử nhưng không còn gắn với ví.':'Ví chưa có giao dịch nào.')+'</div>';
+    '<div class="we-hint">'+(txCount?'Ví có '+txCount+' giao dịch. Xoá ví sẽ giữ lại các giao dịch trong lịch sử nhưng không còn gắn với ví.':'Ví chưa có giao dịch nào.')+'</div>');
   document.getElementById('appModalBody').innerHTML=h;
   document.getElementById('appModal').classList.add('show');
 }
@@ -618,6 +668,8 @@ function saveWalletEdit(){
   const name=v('weName').trim();
   if(!name){alert('Vui lòng nhập tên ví');return;}
   const oldName=w.name;
+  /* v121 sổ tiết kiệm: tính trước việc trừ/hoàn ví lấy tiền (trước khi đổi tên) */
+  const savPlan=w.type==='saving'&&document.getElementById('weSrc')?savMovePlan(w,parseInt(v('weBal').replace(/[^\d-]/g,''))||0,v('weSrc')):null;
   /* Đổi tên: cập nhật tên trong các giao dịch chuyển ví cũ (chỉ khi không có ví khác trùng tên cũ) */
   if(name!==oldName&&!wallets.some(x=>x!==w&&x.name===oldName))txs.forEach(t=>{if(t.fromName===oldName)t.fromName=name;if(t.toName===oldName)t.toName=name;});
   const wasCredit=isCredit(w);
@@ -642,12 +694,66 @@ function saveWalletEdit(){
     w.payTiming=v('wePay')||w.payTiming;w.maturityAction=v('weMat')||w.maturityAction;
     w.payoutWalletId=v('wePayout')||null;w.note=v('weNote').trim();
     if(w.payTiming==='monthly'&&(changedDates||oldPay!=='monthly'||!w.lastInterestDate))w.lastInterestDate=savLastPaidAnniv(w);
+    if(savPlan){
+      const p=savPlan,dtx=p.dtx;
+      p.moves.forEach(([x,d])=>{x.balance+=d;});
+      if(p.keep){}
+      else if(p.same){
+        if(p.nd>0){Object.assign(dtx,{amount:p.nd,date:w.depositDate,toName:w.name,note:'Gửi tiết kiệm: '+w.name});w.depTxId=dtx.id;}
+        else{txs=txs.filter(t=>t!==dtx);delete w.depTxId;}
+      }else{
+        if(dtx)txs=txs.filter(t=>t!==dtx);
+        delete w.depTxId;
+        if(p.nsrc&&p.nd>0){const t={id:Date.now()+Math.random(),type:'transfer',amount:p.nd,fromName:p.nsrc.name,toName:w.name,note:'Gửi tiết kiệm: '+w.name,date:w.depositDate,time:nowTime(),savOf:w.id};txs.unshift(t);w.depTxId=t.id;}
+      }
+      w.sourceWalletId=p.nsrc?String(p.nsrc.id):null;
+    }
   }
   saveAll();closeWalletEdit();renderAccounts();renderHome();
-  showMiniToast('✓ Đã lưu ví "'+name+'"');
+  showMiniToast('✓ Đã lưu '+(w.type==='saving'?'sổ':'ví')+' "'+name+'"');
+}
+/* v121: xoá sổ tiết kiệm – (1) rút tiền về ví (tất toán/rút trước hạn) hoặc (2) huỷ hẳn vì nhập nhầm: hoàn tiền về ví đã trừ, bỏ giao dịch gửi */
+function savCreateTxs(w){const d=savDepTx(w);return txs.filter(t=>t===d||(t.savOf!=null&&String(t.savOf)===String(w.id))||(t.type==='thu'&&t.note==='Lãi trả trước: '+w.name&&t.date===w.depositDate));}
+function openSavDelete(id){
+  const w=wallets.find(x=>String(x.id)===String(id)&&x.type==='saving');if(!w)return;
+  const bal=w.balance||0,cw=getCashWallets(),dtx=savDepTx(w),src=dtx?wallets.find(x=>x.name===dtx.fromName&&x!==w):null;
+  const ct=savCreateTxs(w),def=src||savPayoutOf(w)||cw[0];
+  const undoTxt=dtx?(src?'Hoàn '+fmt(dtx.amount)+' về '+pfEsc(src.name)+', bỏ giao dịch "Gửi tiết kiệm"'+(ct.length>1?' và lãi trả trước':'')+'.':'Bỏ giao dịch "Gửi tiết kiệm" (ví đã trừ tiền không còn trong app).'):'Sổ chưa trừ tiền ví nào – chỉ xoá sổ, không cộng tiền vào ví nào.';
+  const canOut=bal>0&&cw.length;
+  openModal('<h3>Xoá sổ "'+pfEsc(w.name)+'"</h3>'+
+    '<div class="loan-hint" style="margin:-6px 0 10px;">Số tiền trong sổ: <b>'+fmt(bal)+'</b></div>'+
+    '<div class="sd-opts">'+
+    (canOut?'<label class="sd-opt"><input type="radio" name="sdMode" value="out" checked onchange="savDelMode()"><span><b>Rút tiền về ví rồi xoá sổ</b><small>Tất toán hoặc rút trước hạn: chuyển '+fmt(bal)+' về ví bạn chọn, có ghi giao dịch hôm nay.</small></span></label>'+
+      '<select id="sdWallet" class="we-in">'+cw.map(x=>'<option value="'+x.id+'"'+(def&&x.id===def.id?' selected':'')+'>'+pfEsc(x.name)+' ('+fmt(x.balance)+')</option>').join('')+'</select>':'')+
+    '<label class="sd-opt"><input type="radio" name="sdMode" value="undo"'+(canOut?'':' checked')+' onchange="savDelMode()"><span><b>Xoá vì nhập nhầm</b><small>'+undoTxt+'</small></span></label>'+
+    '</div>'+
+    '<div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal()">Huỷ</button><button class="edit-modal-save sd-go" onclick="doSavDelete('+w.id+')">Xoá sổ</button></div>');
+  savDelMode();
+}
+function savDelMode(){const m=(document.querySelector('input[name="sdMode"]:checked')||{}).value,s=document.getElementById('sdWallet');if(s)s.disabled=m!=='out';}
+function doSavDelete(id){
+  const w=wallets.find(x=>String(x.id)===String(id)&&x.type==='saving');if(!w)return;
+  const m=(document.querySelector('input[name="sdMode"]:checked')||{}).value||'undo',bal=w.balance||0;
+  let msg;
+  if(m==='out'){
+    const to=wallets.find(x=>String(x.id)===String((document.getElementById('sdWallet')||{}).value));
+    if(!to){alert('Vui lòng chọn ví nhận tiền');return;}
+    to.balance+=bal;
+    txs.unshift({id:Date.now()+Math.random(),type:'transfer',amount:bal,fromName:w.name,toName:to.name,note:'Rút sổ tiết kiệm: '+w.name,date:todayStr(),time:nowTime()});
+    msg='Đã rút '+fmt(bal)+' về '+to.name+' và xoá sổ';
+  }else{
+    const ct=savCreateTxs(w);ct.forEach(t=>reverseTxBalance(t));
+    txs=txs.filter(t=>!ct.includes(t));
+    msg='Đã xoá sổ "'+w.name+'"'+(ct.length?' và hoàn tiền về ví':'');
+  }
+  wallets=wallets.filter(x=>x!==w);
+  recurring.forEach(r=>{if(String(r.walletId)===String(w.id))r.walletId=null;});
+  saveAll();closeAppModal();editingWalletId=null;renderAccounts();renderHome();
+  showMiniToast('✓ '+msg);
 }
 function deleteWallet(){
   const w=wallets.find(x=>String(x.id)===String(editingWalletId));if(!w)return;
+  if(w.type==='saving')return openSavDelete(w.id);
   if(!confirm('Xoá ví "'+w.name+'" (số dư '+fmt(w.balance)+')?\nCác giao dịch cũ vẫn giữ trong lịch sử.'))return;
   wallets=wallets.filter(x=>x!==w);
   recurring.forEach(r=>{if(String(r.walletId)===String(w.id))r.walletId=null;});
@@ -3410,7 +3516,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='120';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='121';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

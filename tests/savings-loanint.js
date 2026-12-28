@@ -48,7 +48,7 @@ async function page(browser, seed) {
   r = await p.evaluate(() => { showScreen('accounts'); toggleAccForm(); selectWType ? selectWType('saving') : (selectedWType = 'saving');
     const set = (i, v) => { const e = document.getElementById(i); if (e) e.value = v; };
     set('accNameInput', 'Sổ F'); set('accBalInput', '10.000.000'); set('savTerm', '6'); set('savRate', '6'); set('savPayTiming', 'start'); set('savMaturityAction', 'renew_principal');
-    const po = document.getElementById('savPayoutWallet'); if (![...po.options].some(o => o.value === '5')) po.innerHTML += '<option value="5">Tiền mặt</option>'; po.value = '5'; set('savSourceWallet', '');
+    const po = document.getElementById('savPayoutWallet'); if (![...po.options].some(o => o.value === '5')) po.innerHTML += '<option value="5">Tiền mặt</option>'; po.value = '5'; set('savSourceWallet', '__none');
     saveAccount ? saveAccount() : addAccount();
     const f = wallets.find(w => w.name === 'Sổ F'); return { cash: wallets.find(w => w.id === 5).balance, so: f && f.balance }; });
   ok(r.cash > 0 && r.so === 10000000, '5 lãi đầu kỳ vào tài khoản nhận lãi', r);
