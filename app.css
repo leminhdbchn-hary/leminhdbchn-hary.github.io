@@ -1611,6 +1611,10 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 .nm-cho img{width:96px;height:auto;}
 .nm-cho[hidden]{display:none;}
 .nm-tt{min-height:1.5em;margin:0 2px 12px;font-size:15px;font-weight:600;color:var(--text);}
+.nm-cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px;}
+.nm-cs button{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:72px;padding:10px 6px;background:var(--card);border:1px solid rgba(194,154,92,.3);border-radius:16px;font-size:14px;font-weight:600;color:var(--text);}
+.nm-cs button:disabled{opacity:.5;}
+.nm-e{font-size:26px;line-height:1.15;}
 .nm-do{background:var(--card);border-radius:16px;padding:14px;margin-bottom:12px;display:grid;gap:12px;}
 .nm-d{display:grid;grid-template-columns:76px minmax(0,1fr) 46px;gap:4px 10px;align-items:center;font-size:14px;font-weight:600;color:var(--text);}
 .nm-d b{text-align:right;font-variant-numeric:tabular-nums;}
