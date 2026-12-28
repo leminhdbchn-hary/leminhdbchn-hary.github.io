@@ -207,8 +207,8 @@ function renderToday(){
   const spent=txs.filter(t=>isC(t)&&t.date===today).reduce((s,t)=>s+t.amount,0);
   const total=GROUPS.chi.reduce((s,g)=>s+(budgets[g.name]||0),0);let tail='';
   if(total){const now=new Date(),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),daysLeft=dim-now.getDate()+1;
-    const before=txs.filter(t=>isC(t)&&(t.date||'').slice(0,7)===ymv&&t.date<today).reduce((s,t)=>s+t.amount,0);
-    const allow=Math.floor((total-before)/daysLeft),left=allow-spent;
+    const before=txs.filter(t=>isC(t)&&budIn(t)&&(t.date||'').slice(0,7)===ymv&&t.date<today).reduce((s,t)=>s+t.amount,0);
+    const allow=Math.floor((total-before)/daysLeft),left=allow-txs.filter(t=>isC(t)&&budIn(t)&&t.date===today).reduce((s,t)=>s+t.amount,0);
     tail=allow<=0?' · đã hết ngân sách tháng':left>=0?' · còn <b>'+kfmt(left)+'</b> theo ngân sách':' · <span class="neg">vượt '+kfmt(-left)+'</span> mức hôm nay';}
   else{const from=addDays(today,-30),avg=Math.round(txs.filter(t=>isC(t)&&t.date>=from&&t.date<today).reduce((s,t)=>s+t.amount,0)/30);if(avg)tail=' · trung bình '+kfmt(avg)+'/ngày';}
   el.innerHTML='<span>Hôm nay đã chi <b>'+kfmt(spent)+'</b>'+tail+'</span><span class="tl-go">›</span>';

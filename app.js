@@ -415,7 +415,7 @@ function showScreen(name,isBack){
   const t=document.querySelector('.tab[data-s="'+name+'"]');if(t)t.classList.add('active');
   if(name==='add'){resetEditUI();{const ai=document.getElementById('amountInput');ai.value='';ai.setAttribute('autocomplete','off');}document.getElementById('dateInput').value=todayStr();document.getElementById('timeInput').value=nowTime();renderWalletSelects();renderGroupChips();renderItemGrid();}
   if(name==='home')renderHome();
-  if(name==='history')renderHistory();
+  if(name==='history'){histLimit=HIST_STEP;renderHistory();}
   if(name==='family')renderFamily();
   if(name!=='accounts'){const af=document.getElementById('addAccForm');if(af&&af.style.display!=='none')cancelAccForm();}
   if(name==='accounts')renderAccounts();
@@ -760,8 +760,26 @@ function deleteWallet(){
   saveAll();closeWalletEdit();renderAccounts();renderHome();
   showMiniToast('Đã xoá ví "'+w.name+'"');
 }
+/* v126: kỳ trả thẻ sắp tới {date, amt}. Có ngày sao kê → chỉ tính nợ đến ngày sao kê (chi thêm sau đó thuộc kỳ sau); không có → toàn bộ dư nợ.
+   Qua ngày hạn trả thì chuyển sang tháng sau (app không biết ngân hàng đã thu hay chưa) */
+function creditDue(w){
+  const debt=creditDebt(w);if(!w.dueDay||!debt)return null;
+  const today=todayStr(),cur=today.slice(0,7),nx=k=>addMonths(cur+'-01',k).slice(0,7);
+  const on=(m,d)=>m+'-'+String(Math.min(d,new Date(+m.slice(0,4),+m.slice(5,7),0).getDate())).padStart(2,'0');
+  let date=on(cur,w.dueDay);if(date<today)date=on(nx(1),w.dueDay);
+  let amt=debt;
+  if(w.stmtDay){const dm=date.slice(0,7);let st=on(dm,w.stmtDay);if(st>=date)st=on(addMonths(dm+'-01',-1).slice(0,7),w.stmtDay);
+    if(st<=today){const later=txs.filter(t=>(t.date||'')>st&&((t.type==='chi'&&String(t.walletId)===String(w.id))||(t.type==='transfer'&&t.fromName===w.name))).reduce((s,t)=>s+(t.amount||0),0);amt=Math.max(0,debt-later);}}
+  return {date,amt};
+}
+/* Dòng phụ "lãi ≈… · cách xử lý khi đến hạn" của sổ tiết kiệm ở thẻ Sắp đến hạn */
+function savMatText(w){
+  const act=w.maturityAction||(w.autoRenew===false?'no_renew':'renew_all'),to=savPayoutOf(w);
+  const i=w.payTiming==='start'?0:calcInterest(w.balance,w.rate,daysBetween(w.payTiming==='monthly'?savLastInterest(w):w.depositDate,w.maturityDate),w.dayBasis||365);
+  return (i>0?'lãi ≈'+fmtShort(i)+' · ':'')+(act==='no_renew'?'tất toán về '+(to?pfEsc(to.name):'ví bạn chọn'):act==='renew_principal'?'tự gửi tiếp gốc, lãi về '+(to?pfEsc(to.name):'ví bạn chọn'):'tự gửi tiếp cả gốc và lãi');
+}
 /* ---------- TRẢ NỢ THẺ TÍN DỤNG ---------- */
-function openCreditPay(id){
+function openCreditPay(id,amt){
   const c=wallets.find(x=>String(x.id)===String(id));if(!c)return;
   const src=getCashWallets();
   if(!src.length){alert('Chưa có ví tiền mặt / ngân hàng để trả nợ thẻ. Hãy thêm ví trước.');return;}
@@ -769,7 +787,7 @@ function openCreditPay(id){
   document.getElementById('appModalBody').innerHTML='<h3>Trả nợ thẻ '+c.name+'</h3>'+
     '<div class="loan-hint" style="margin:-6px 0 10px;">Dư nợ hiện tại: <b>'+fmt(debt)+'</b>. Tiền sẽ bị trừ khỏi ví bạn chọn; khoản này không tính thêm vào chi tiêu (đã tính lúc quẹt thẻ).</div>'+
     '<div class="we-form"><label>Trả từ ví</label><select id="ccPaySrc" class="we-in">'+src.map(w=>'<option value="'+w.id+'">'+w.name+' ('+fmt(w.balance)+')</option>').join('')+'</select>'+
-    '<label>Số tiền trả (VND)</label><input id="ccPayAmt" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(debt)+'" oninput="fmtInput(this)">'+
+    '<label>Số tiền trả (VND)</label><input id="ccPayAmt" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(amt>0?Math.min(amt,debt):debt)+'" oninput="fmtInput(this)">'+
     '<label>Ngày trả</label><input id="ccPayDate" class="we-in" type="date" value="'+todayStr()+'"></div>'+
     '<div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal()">Huỷ</button><button class="edit-modal-save" onclick="saveCreditPay('+c.id+')">Trả nợ</button></div>';
   document.getElementById('appModal').classList.add('show');
@@ -1220,9 +1238,17 @@ function renderHistory(keepFilters){
   const sumChi=res.filter(t=>t.type==='chi'&&isCashFlow(t)).reduce((s,t)=>s+(t.amount||0),0),sumThu=res.filter(t=>t.type==='thu'&&isCashFlow(t)).reduce((s,t)=>s+(t.amount||0),0);
   const sumEl=document.getElementById('historySum');
   if(sumEl)sumEl.innerHTML=txs.length?'<span>'+res.length+' giao dịch</span><span class="hs-thu">Thu '+fmtShort(sumThu)+'</span><span class="hs-chi">Chi '+fmtShort(sumChi)+'</span>'+(filtered?'<button onclick="clearHistF()">Xoá lọc</button>':''):'';
-  list.innerHTML=res.length?txByDayHTML(res):'<div class="empty">'+(txs.length?'Không tìm thấy giao dịch phù hợp.':'Chưa có giao dịch nào.')+'</div>';
+  /* v126: hiện dần khi cuộn; đổi bộ lọc thì quay lại đợt đầu */
+  const sig=JSON.stringify(histF);if(sig!==histSig){histSig=sig;histLimit=HIST_STEP;}
+  const more=res.length-histLimit;
+  list.innerHTML=res.length?txByDayHTML(res,histLimit)+(more>0?'<button class="load-more" id="histMore" onclick="histShowMore()">Xem thêm ('+more+' giao dịch cũ hơn)</button>':''):'<div class="empty">'+(txs.length?'Không tìm thấy giao dịch phù hợp.':'Chưa có giao dịch nào.')+'</div>';
   window.histRes=res;
+  if(histObs){histObs.disconnect();histObs=null;}
+  const mb=document.getElementById('histMore');
+  if(mb&&'IntersectionObserver' in window){histObs=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))histShowMore();},{rootMargin:'600px'});histObs.observe(mb);}
 }
+const HIST_STEP=60;let histLimit=HIST_STEP,histSig='',histObs=null;
+function histShowMore(){if(histObs){histObs.disconnect();histObs=null;}histLimit+=Math.max(HIST_STEP,Math.round(histLimit/2));window.renderHistory(true);}
 function clearHistF(){histF.q='';histF.type='';histF.group='';histF.month='';histF.wallet='';histF.from='';histF.to='';const i=document.getElementById('hfQ');if(i)i.value='';document.getElementById('hfType').value='';['hfFrom','hfTo'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});renderHistory();}
 
 
@@ -1279,10 +1305,11 @@ function dayLabel(d){
 }
 function txByDayHTML(list,limit){
   const sorted=sortTxDesc(list);const shown=limit?sorted.slice(0,limit):sorted;
-  const days=[];const byDay={};
-  shown.forEach(t=>{const d=t.date||'';if(!byDay[d]){byDay[d]=[];days.push(d);}byDay[d].push(t);});
+  const days=[];const byDay={},allDay={};
+  shown.forEach(t=>{const d=t.date||'';if(!byDay[d]){byDay[d]=[];allDay[d]=[];days.push(d);}byDay[d].push(t);});
+  sorted.forEach(t=>{const a=allDay[t.date||''];if(a)a.push(t);}); /* tổng ngày tính đủ cả giao dịch chưa hiện */
   return days.map(d=>{
-    const all=sorted.filter(t=>(t.date||'')===d);
+    const all=allDay[d];
     const thu=all.filter(t=>t.type==='thu'&&isCashFlow(t)).reduce((s,t)=>s+(t.amount||0),0),chi=all.filter(t=>t.type==='chi'&&isCashFlow(t)).reduce((s,t)=>s+(t.amount||0),0);
     return '<div class="day-group"><div class="day-head"><span class="dh-date">'+dayLabel(d)+'</span><span class="dh-sum">'+(thu?'<i class="pos">+'+fmtShort(thu)+'</i>':'')+(chi?'<i class="neg">−'+fmtShort(chi)+'</i>':'')+'</span></div>'+byDay[d].map(txItemHTML).join('')+'</div>';
   }).join('');
@@ -1406,13 +1433,6 @@ function renderHome(){
   document.getElementById('mChi').textContent=fmtShort(chi);
   {const hf=document.getElementById('homeFam');if(hf){hf.innerHTML='';hf.style.display='none';}} /* v62: bỏ 'Gia đình hỗ trợ' & 'Còn lại sau hỗ trợ' khỏi Tổng quan */
   const net=document.getElementById('mNet');net.textContent=fmtShort(thu-chi);net.style.color=(thu-chi>=0)?'var(--green)':'var(--red)';
-
-  const save=Math.max(thu-chi,0);
-  const maxv=Math.max(thu,chi,save,1);
-  document.getElementById('minibarWrap').innerHTML=['Thu','Chi','Tiết kiệm'].map((l,i)=>{
-    const v=[thu,chi,save][i], color=['var(--green)','var(--red)','var(--blue)'][i];
-    return '<div class="minibar-row"><div class="minibar-label">'+l+'</div><div class="minibar-track"><div class="minibar-fill" style="width:'+Math.round(v/maxv*100)+'%;background:'+color+'"></div></div><div class="minibar-val">'+fmtShort(v)+'</div></div>';
-  }).join('');
 
   const byGroup={};
   let spendTot=0;
@@ -1573,12 +1593,15 @@ function repRenderGroup(inRange,type,elId,emptyMsg){
 /* v120: thẻ tổng (thanh tiến độ + vạch "hôm nay" + nên chi tối đa/ngày), nhóm "Đang theo dõi" xếp theo % đã dùng, nhóm chưa đặt gọn thành danh sách */
 function bdLvl(p){return p>=90?'bad':p>=70?'warn':'ok';}
 function bdCol(p){return p>=90?'var(--red)':p>=70?'var(--yellow)':'var(--green)';}
+/* giao dịch chi thuộc nhóm có đặt ngân sách (dùng chung: màn Ngân sách, thanh ngân sách và dòng Hôm nay ở Tổng quan) */
+function budIn(t){return budgets[t.group]>0;}
 function renderBudget(){
   const now=new Date(),curYm=todayStr().slice(0,7),mon=+curYm.slice(5,7);
   const monthChi=txs.filter(t=>t.type==='chi'&&isCashFlow(t)&&ym(t.date)===curYm);
   const spentOf=g=>monthChi.filter(t=>t.group===g).reduce((s,t)=>s+t.amount,0);
   const totalBudget=GROUPS.chi.reduce((s,g)=>s+(budgets[g.name]||0),0);
-  const totalSpent=monthChi.reduce((s,t)=>s+t.amount,0);
+  /* v126: tổng chỉ so các nhóm CÓ ngân sách; nhóm chưa đặt ghi riêng một dòng */
+  const totalSpent=monthChi.filter(budIn).reduce((s,t)=>s+t.amount,0),otherSpent=monthChi.reduce((s,t)=>s+t.amount,0)-totalSpent;
   const tl=document.getElementById('budgetTotalLine');if(tl)tl.textContent=fmt(totalSpent)+' / '+fmt(totalBudget);
   const dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),left=dim-now.getDate()+1;
   let h='';
@@ -1587,7 +1610,8 @@ function renderBudget(){
     h+='<div class="bd-sum"><div class="bd-sum-top"><div><small>Đã chi tháng '+mon+'</small><b>'+fmtShort(totalSpent)+'</b></div><div class="r"><small>Ngân sách</small><b>'+fmtShort(totalBudget)+'</b></div></div>'+
       '<div class="bd-bar"><i style="width:'+Math.min(p,100)+'%;background:'+bdCol(p)+'"></i><span class="bd-today" style="left:'+dayPos+'%" title="Hôm nay"></span></div>'+
       (rem>=0?'<div class="bd-tip">Còn lại <b>'+fmtShort(rem)+'</b> cho '+left+' ngày · nên chi tối đa <b>'+fmtShort(Math.floor(rem/left/1000)*1000)+'</b>/ngày</div>'
-             :'<div class="bd-tip over">Đã vượt <b>'+fmtShort(-rem)+'</b> ('+p+'% ngân sách) · còn '+left+' ngày trong tháng</div>')+'</div>';
+             :'<div class="bd-tip over">Đã vượt <b>'+fmtShort(-rem)+'</b> ('+p+'% ngân sách) · còn '+left+' ngày trong tháng</div>')+
+      (otherSpent>0?'<div class="bd-tip bd-other">Nhóm chưa đặt ngân sách: đã chi thêm <b>'+fmtShort(otherSpent)+'</b></div>':'')+'</div>';
   }else h+='<div class="bd-sum"><div class="bd-tip">Đặt ngân sách cho các nhóm chi bên dưới để theo dõi mức chi mỗi tháng.</div></div>';
   /* nhóm "đang theo dõi" = có ngân sách nhóm HOẶC có ngân sách theo từng mục (không để mất mức đã đặt cho từng mục) */
   const hasItemBud=g=>g.items.some(it=>budgets[itemKey(g.name,it)]>0);
@@ -3230,6 +3254,11 @@ function renderReminders(){
     if(dt<=lim){const g=day(dt);g.rec.push(r);g.dates.push(dt);(g.recDt=g.recDt||{})[r.id]=dt;}
   });
   txs.forEach(t=>{if(t.type==='family'&&t.repay&&!t.settled&&!t.settleOf&&t.dueDate&&t.dueDate<=lim){const g=day(t.dueDate);(g.fam=g.fam||[]).push(t);g.dates.push(t.dueDate);}});
+  /* v126: thẻ tín dụng đến hạn trả + sổ tiết kiệm sắp đáo hạn */
+  wallets.forEach(w=>{
+    if(isCredit(w)){const c=creditDue(w);if(c&&c.amt>0&&c.date<=lim){const g=day(c.date);(g.cards=g.cards||[]).push({w,amt:c.amt,part:c.amt<creditDebt(w)});g.dates.push(c.date);}}
+    else if(w.type==='saving'&&!w.matured&&w.maturityDate&&w.maturityDate<=lim&&(w.balance||0)>0){const g=day(w.maturityDate);(g.savs=g.savs||[]).push(w);g.dates.push(w.maturityDate);}
+  });
   /* cho vay / nợ người khác hiện ở thẻ "Cho vay & vay nợ" nên không nhắc lại ở đây */
   remindDays=days;
   const keys=Object.keys(days).sort((a,b)=>a==='od'?-1:b==='od'?1:a.localeCompare(b));
@@ -3239,7 +3268,7 @@ function renderReminders(){
   const html=keys.map(k=>{
     const g=days[k],recChi=g.rec.filter(r=>r.type!=='thu').reduce((s,r)=>s+(r.amount||0),0);
     const famOut=(g.fam||[]).filter(t=>t.dir==='in').reduce((s,t)=>s+t.amount,0);
-    const total=g.p+g.i+recChi+famOut+(g.debtOwe||0);week+=total;
+    const total=g.p+g.i+recChi+famOut+(g.debtOwe||0)+(g.cards||[]).reduce((s,x)=>s+x.amt,0);week+=total;
     const od=k==='od',w=od?'':when(k);
     const label=od?'⚠ Quá hạn'+(g.dates.length?' <small>(từ '+dmy(g.dates.sort()[0])+')</small>':''):dmy(k)+(w?' <small>('+w+')</small>':'');
     let lines='';
@@ -3248,11 +3277,14 @@ function renderReminders(){
       lines+='<div class="rc-line"><span onclick="showScreen(\'loans\')">🏦 '+pfEsc(x.name)+': '+parts.join(' + ')+'</span><button class="rc-pay" onclick="openLoanDuePay('+x.id+',\''+x.until+'\')">Đã trả</button></div>';});
     g.rec.forEach(r=>{lines+='<div class="rc-line"><span onclick="showScreen(\'recurring\')">🔁 '+pfEsc(r.name)+': '+(r.type==='thu'?'thu ':'chi ')+fmtShort(r.amount)+'</span><button class="rc-pay" onclick="logRecurringNow('+r.id+',\''+(g.recDt&&g.recDt[r.id]||k)+'\')">'+(r.type==='thu'?'Đã nhận':'Ghi')+'</button></div>';});
     (g.fam||[]).forEach(t=>{lines+='<div class="rc-line"><span onclick="showScreen(\'family\')">🏠 '+(t.dir==='in'?'Trả lại '+t.person+' ':t.person+' hẹn trả bạn ')+fmtShort(t.amount)+'</span><button class="rc-pay" onclick="settleFam('+t.id+')">'+(t.dir==='in'?'Đã trả':'Đã nhận')+'</button></div>';});
+    (g.cards||[]).forEach(x=>{lines+='<div class="rc-line"><span onclick="openWalletQuick('+x.w.id+')">💳 '+pfEsc(x.w.name)+': '+(x.part?'sao kê ':'dư nợ ')+fmtShort(x.amt)+'</span><button class="rc-pay" onclick="openCreditPay('+x.w.id+','+x.amt+')">Trả thẻ</button></div>';});
+    (g.savs||[]).forEach(w=>{const due=w.maturityDate<=today;lines+='<div class="rc-line"><span onclick="openWalletQuick('+w.id+')">🐷 '+pfEsc(w.name)+' đáo hạn '+fmtShort(w.balance)+'<small class="rc-sub">'+savMatText(w)+'</small></span>'+
+      (due?'<button class="rc-pay" onclick="checkMaturedSavings()">Nhận tiền</button>':'<button class="rc-pay" onclick="openWalletEdit('+w.id+')">Xem sổ</button>')+'</div>';});
     g.debt.forEach(d=>{lines+=debtIsIn(d)?'<div class="rc-line" onclick="openDebts(\'in\')"><span>💸 Trả nợ '+d.person+' '+fmtShort(d.amount)+'</span></div>':'<div class="rc-line" onclick="openDebts(\'out\')"><span>🤝 '+d.person+' hẹn trả bạn '+fmtShort(d.amount)+'</span></div>';});
     return '<div class="rc-day'+(od?' od':'')+'"><div class="rc-head"><span class="rc-date">'+label+'</span>'+
       (total?'<span class="rc-sum">Tổng phải trả <b>'+fmtShort(total)+' VND</b></span>':'')+'</div>'+lines+'</div>';
   }).join('');
-  const have=getSpendableWallets().reduce((s,x)=>s+(x.balance||0),0);
+  const have=getCashWallets().reduce((s,x)=>s+(x.balance||0),0); /* không trừ dư nợ thẻ ở đây: nợ thẻ đến hạn đã nằm trong "cần chuẩn bị" */
   const weekHtml=week>0?'<div class="rc-week"><div><span>Cả 7 ngày cần chuẩn bị</span><b>'+fmtShort(week)+' VND</b></div>'+
     (have<week?'<div class="rc-short">⚠ Ví chi tiêu hiện có '+fmtShort(have)+' — còn thiếu <b>'+fmtShort(week-have)+' VND</b></div>':'<div class="rc-ok">✓ Ví chi tiêu đủ tiền ('+fmtShort(have)+')</div>')+'</div>':'';
   el.innerHTML='<div class="rc-title">🔔 Sắp đến hạn (7 ngày tới)</div>'+weekHtml+html;
@@ -3535,7 +3567,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='125';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='126';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

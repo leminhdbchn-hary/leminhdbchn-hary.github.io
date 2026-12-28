@@ -99,7 +99,7 @@ function renderBudgetBar(){
   const total=GROUPS.chi.reduce((s,g)=>s+(budgets[g.name]||0),0);
   if(!total){el.style.display='none';return;}
   const now=new Date(),ymv=todayStr().slice(0,7),dim=new Date(now.getFullYear(),now.getMonth()+1,0).getDate(),day=now.getDate();
-  const spent=txs.filter(t=>t.type==='chi'&&isCashFlow(t)&&(t.date||'').slice(0,7)===ymv).reduce((s,t)=>s+(t.amount||0),0);
+  const spent=txs.filter(t=>t.type==='chi'&&isCashFlow(t)&&budIn(t)&&(t.date||'').slice(0,7)===ymv).reduce((s,t)=>s+(t.amount||0),0);
   const pct=Math.round(spent/total*100),timePct=Math.round(day/dim*100),left=total-spent,daysLeft=dim-day+1;
   const st=spent>total?'over':pct>timePct+10?'warn':'ok';
   const msg=st==='over'?'Đã vượt ngân sách '+fmtShort(spent-total)+' · '+daysLeft+' ngày nữa hết tháng'

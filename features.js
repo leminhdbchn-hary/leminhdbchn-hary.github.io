@@ -591,7 +591,10 @@ function reportExtras(inRange,start,end){
   /* Cột tính từ mức nền (thấp hơn tháng thấp nhất) để thấy rõ chênh lệch giữa các tháng; có tháng âm thì tính từ 0 */
   const vs=hist.map(x=>x.v),hiV=Math.max(...vs),loV=Math.min(...vs);
   const base=loV>0&&hiV>loV?Math.max(0,loV-(hiV-loV)*0.5):0;const mx=Math.max(1,...vs.map(v=>Math.abs(v)-base));
-  h+='<div class="rep-card"><div class="rep-card-t">Tổng số dư các ví · 12 tháng <small class="rep-est">(ước tính từ giao dịch)</small></div><div class="bh-chart">'+hist.map(x=>'<div class="bh-col" title="'+x.label+': '+fmtShort(x.v)+'"><span class="bh-v">'+(Math.abs(x.v)>=1e6?(x.v/1e6).toFixed(1).replace('.0','')+'tr':fmtShort(Math.round(x.v/1000))+'k')+'</span><span class="bh-bar"><i class="'+(x.v<0?'neg':'')+'" style="height:'+Math.max(3,Math.round((Math.abs(x.v)-base)/mx*100))+'%"></i></span><span class="bh-l">'+x.label+'</span></div>').join('')+'</div></div>';
+  /* v126: 12 cột hẹp – số trên cột bỏ chữ "tr", đơn vị ghi ở tiêu đề để không đè lên nhau */
+  const top=Math.max(...vs.map(Math.abs)),U=top>=1e10?[1e9,'tỷ',1]:top>=1e6?[1e6,'triệu',top<1e8?1:0]:[1e3,'nghìn',0];
+  const bhn=v=>(v/U[0]).toLocaleString('vi-VN',{maximumFractionDigits:U[2]});
+  h+='<div class="rep-card"><div class="rep-card-t">Tổng số dư các ví · 12 tháng <small class="rep-est">('+U[1]+' đồng, ước tính từ giao dịch)</small></div><div class="bh-chart">'+hist.map(x=>'<div class="bh-col" title="'+x.label+': '+fmtShort(x.v)+'"><span class="bh-v">'+bhn(x.v)+'</span><span class="bh-bar"><i class="'+(x.v<0?'neg':'')+'" style="height:'+Math.max(3,Math.round((Math.abs(x.v)-base)/mx*100))+'%"></i></span><span class="bh-l">'+x.label+'</span></div>').join('')+'</div></div>';
   el.innerHTML=h;
 }
 function extraInsights(out,now){
