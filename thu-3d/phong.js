@@ -97,9 +97,9 @@ export async function phong(canvas,dem){
   const di=(x,z,yaw,nhanh)=>({dau(){this.g=0;meo.bieuCam(nhanh?'chuY':'thuong');meo.tuThe(nhanh?'vui':'dung');},chay(dt){
     this.g+=dt;if(this.g<.35)return;const p=meo.g.position,dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz),a=meo.g.rotation,near=d<.12||this.toi;if(near)this.toi=true;
     let w=(near?yaw:Math.atan2(dx,dz))-a.y;w=Math.atan2(Math.sin(w),Math.cos(w));const turn=clamp(w*5,-3.4,3.4);a.y+=turn*dt;
-    const v=near?0:(nhanh?3.6:2.35)*clamp(1.15-Math.abs(w)*.8,.12,1)*clamp(d/.5,.35,1);this.v=lerp(this.v||0,v,1-Math.exp(-dt*7));p.x+=Math.sin(a.y)*this.v*dt;p.z+=Math.cos(a.y)*this.v*dt;
+    const v=near?0:(nhanh?2.5:1.6)*clamp(1.15-Math.abs(w)*.8,.12,1)*clamp(d/.5,.35,1);this.v=lerp(this.v||0,v,1-Math.exp(-dt*7));p.x+=Math.sin(a.y)*this.v*dt;p.z+=Math.cos(a.y)*this.v*dt;
     if(!near&&d<.9&&Math.abs(w)>.5){p.x+=dx/d*dt*.9;p.z+=dz/d*dt*.9;}
-    meo.diTo=clamp(Math.max(this.v/2,Math.abs(turn)*.22),0,1);meo.nhip=Math.max(.9,this.v/1.29);look=null;
+    meo.diTo=clamp(Math.max(this.v/1.35,Math.abs(turn)*.22),0,1);meo.nhip=Math.max(.9,this.v/.74);look=null;
     if((near&&Math.abs(w)<.06)||this.g>9){meo.diTo=0;return true;}}});
   const lam=(tu,giay,o={})=>({cao:o.cao,bc:o.bc||'thuong',dau(){this.t=0;this.moc=0;meo.diTo=0;meo.tuThe(tu,o.nhanh);meo.bieuCam(this.bc);meo.vay=o.vay??1;look=o.nhin??null;o.dau?.();},chay(dt){this.t+=dt;
     /* cử chỉ theo mốc giây: [[1.2,'keu'],...] */
@@ -108,7 +108,7 @@ export async function phong(canvas,dem){
   let cao=0;
   const giao=(...v)=>{meo.diTo=0;meo.gioTo=0;meo.nhay=0;meo.ruaTo=0;meo.act=null;an=0;viec=v;cur=null;nhanRoi=0;};
   const camV=()=>cam.position.clone();
-  const denBat=()=>di(BAT.x-2.06,BAT.z-1.25,1.03),denHu=n=>di(HUV.x+(n?2.75:3.7),HUV.z-(n?.45:.3),n?-1.15:-1.0,n),huNhin=()=>HUV.clone().setY(1.9);
+  const denBat=()=>di(BAT.x-1.62,BAT.z-.98,1.03),denHu=n=>di(HUV.x+(n?2.75:3.7),HUV.z-(n?.45:.3),n?-1.15:-1.0,n),huNhin=()=>HUV.clone().setY(1.9);
   function tuChon(){
     nhanRoi++;const x=Math.random();
     const ngu=[di(NEM.x+.2,NEM.z,-.45),lam('nam',3.6,{bc:'hai',cao:.2,dau:()=>noi('buồn ngủ, ngáp dài'),cu:[[.4,'ngap']]}),lam('ngu',15,{bc:'ngu',vay:.25,cao:.2,dau:()=>noi('ngủ trên nệm')})];
@@ -146,7 +146,7 @@ export async function phong(canvas,dem){
       if(chg||!hat.ok){hat.ok=true;hats.forEach((h,i)=>{ho.position.set(h.x,rot>0?h.y+3*(1-h.h)*(1-h.h):h.y-.10*(1-h.h),h.z);ho.scale.setScalar(h.h>.02?(rot>0?1:Math.min(1,h.h*2)):.0001);ho.rotation.set(i,i*2,0);ho.updateMatrix();hat.setMatrixAt(i,ho.matrix);});hat.instanceMatrix.needsUpdate=true;}
       tims.forEach(k=>{k.t+=dt;k.visible=k.t<1.5;if(k.visible){const e=k.t/1.5;k.position.copy(k.p).add(V(.18*Math.sin(k.t*5),e*1.5,0));k.scale.setScalar(.42*Math.min(1,k.t*5));k.material.opacity=1-e*e;}});
       /* bóng tiếp xúc đi theo mèo */
-      const G=meo.g,tr=meo.tu,thap=clamp((2.3-meo.p.hy)/1.5,0,1),mid=V(0,0,lerp(-.25,.0,thap)).applyQuaternion(G.quaternion).add(G.position);bMeo.position.x=mid.x;bMeo.position.z=mid.z;bMeo.rotation.z=G.rotation.y;bMeo.scale.set(lerp(1.9,2.5,thap),lerp(4.2,3.9,thap),1);bMeo.material.opacity=lerp(.30,.62,thap)*(1-clamp(meo.nhay,0,.6));
+      const G=meo.g,tr=meo.tu,thap=clamp((1.17-meo.p.hy)/.5,0,1),mid=V(0,0,lerp(-.05,.05,thap)).applyQuaternion(G.quaternion).add(G.position);bMeo.position.x=mid.x;bMeo.position.z=mid.z;bMeo.rotation.z=G.rotation.y;bMeo.scale.set(lerp(2.1,2.5,thap),lerp(2.9,2.9,thap),1);bMeo.material.opacity=lerp(.30,.62,thap)*(1-clamp(meo.nhay,0,.6));
       G.updateMatrixWorld();bMeo.position.y=G.position.y-.06+(cao>.05?.1:0);meo.chan.forEach((c,i)=>{const q=c.clone().applyMatrix4(G.matrixWorld),h=Math.max(0,q.y-G.position.y-.12);bChan[i].position.y=G.position.y-.065;bChan[i].position.x=q.x;bChan[i].position.z=q.z-.08;bChan[i].material.opacity=.42*clamp(1-h*5,0,1);});
       if(!held){const tx=clamp(G.position.x*.8,-W.x,W.x);cx=lerp(cx,tx,1-Math.exp(-dt*1.5));}
     },
