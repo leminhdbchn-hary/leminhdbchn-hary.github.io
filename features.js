@@ -551,7 +551,7 @@ function saveSplitBill(){
    ===================================================================== */
 function prevRange(){
   const saved=reportRef,d=new Date(reportRef);
-  if(reportPeriod==='day')d.setDate(d.getDate()-1);else if(reportPeriod==='week')d.setDate(d.getDate()-7);else if(reportPeriod==='month')d.setMonth(d.getMonth()-1);else d.setFullYear(d.getFullYear()-1);
+  if(reportPeriod==='day')d.setDate(d.getDate()-1);else if(reportPeriod==='week')d.setDate(d.getDate()-7);else if(reportPeriod==='month')d.setMonth(d.getMonth()-1,1);else d.setFullYear(d.getFullYear()-1);
   reportRef=d;let r;try{r=getRange();}finally{reportRef=saved;}return r;
 }
 function inDates(t,a,b){const d=new Date((t.date||'')+'T00:00:00');return d>=a&&d<=b;}

@@ -1397,7 +1397,7 @@ function renderHome(){
     document.getElementById('loanMiniAmt').textContent=fmtShort(activeLoans.reduce((s,l)=>s+l.balance,0))+' VND';
     {const ms=loanNextSummary();document.getElementById('loanMiniCount').textContent=activeLoans.length+' khoản'+((ms.p+ms.i)>0?' • kỳ tới '+fmtShort(ms.p+ms.i):'');}
   }else{loanMini.style.display='none';}
-  const now=new Date(); const curYm=now.toISOString().slice(0,7);
+  const now=new Date(); const curYm=todayStr().slice(0,7); /* v125: tháng theo giờ máy (toISOString là giờ UTC – 0h–7h sáng ngày 1 vẫn ra tháng cũ) */
   document.getElementById('monthTitle').innerHTML='Tháng '+(now.getMonth()+1)+'/'+now.getFullYear()+' <span class="unit">Đơn vị: VND</span>';
   const monthTx=txs.filter(t=>t.type!=='transfer' && ym(t.date)===curYm);
   const thu=monthTx.filter(t=>t.type==='thu'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0);
@@ -1438,7 +1438,7 @@ function computeInsights(monthTx,thu,chi,byGroup,now){
     out.push({emoji:'📌',text:'Bạn đã chi '+fmt(topData.sum)+' cho <b>'+topName+'</b> trong tháng này, chiếm '+pctOfTotal+'% tổng chi tiêu.'});
     let prevSum=0,prevCount=0;
     for(let i=1;i<=3;i++){
-      const d=new Date(now.getFullYear(),now.getMonth()-i,1);const key=d.toISOString().slice(0,7);
+      const d=new Date(now.getFullYear(),now.getMonth()-i,1);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
       const s=txs.filter(t=>t.type==='chi'&&isCashFlow(t)&&t.group===topName&&ym(t.date)===key).reduce((a,t)=>a+t.amount,0);
       if(s>0){prevSum+=s;prevCount++;}
     }
@@ -1462,7 +1462,7 @@ function computeInsights(monthTx,thu,chi,byGroup,now){
 /* ---------- REPORT ---------- */
 let reportPeriod='day', reportRef=new Date();
 function setPeriod(p,btn){reportPeriod=p;document.querySelectorAll('.period-tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');reportRef=new Date();renderReport();}
-function navPeriod(dir){const d=new Date(reportRef);if(reportPeriod==='day')d.setDate(d.getDate()+dir);if(reportPeriod==='week')d.setDate(d.getDate()+dir*7);if(reportPeriod==='month')d.setMonth(d.getMonth()+dir);if(reportPeriod==='year')d.setFullYear(d.getFullYear()+dir);reportRef=d;renderReport();}
+function navPeriod(dir){const d=new Date(reportRef);if(reportPeriod==='day')d.setDate(d.getDate()+dir);if(reportPeriod==='week')d.setDate(d.getDate()+dir*7);if(reportPeriod==='month')d.setMonth(d.getMonth()+dir,1);if(reportPeriod==='year')d.setFullYear(d.getFullYear()+dir);reportRef=d;renderReport();}
 function getRange(){
   const d=new Date(reportRef);let start,end,label;
   if(reportPeriod==='day'){start=new Date(d.getFullYear(),d.getMonth(),d.getDate());end=start;label=start.toLocaleDateString('vi-VN');}
@@ -3535,7 +3535,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='124';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='125';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
