@@ -1425,17 +1425,22 @@ html.skin-mono .ts-bar i{filter:grayscale(1);}
 /* 3. Biểu tượng ví có màu (ngân hàng: mã + màu thương hiệu) */
 .acc-ic.wb{color:#fff;}
 html .acc-row .acc-ic.wb svg,html .acc-row .acc-ic.wb svg.si{color:var(--wbfg,#fff)!important;}
-.acc-ic.wb-txt{font-size:10.5px;font-weight:800;letter-spacing:.2px;line-height:1;}
+.acc-ic.wb-txt{font-size:11px;font-weight:800;letter-spacing:.2px;line-height:1;}
 .acc-ic.wb-4{font-size:9px;letter-spacing:0;}
 .acc-ic.wb-5{font-size:7.8px;letter-spacing:-.2px;}
 html.skin-mono .acc-ic.wb{filter:grayscale(1);}
 
 /* ===== v118: logo ngân hàng / ví điện tử – ô trắng bo góc ===== */
-.bk-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.14);}
-.bk-logo img{display:block;max-width:100%;max-height:100%;object-fit:contain;}
-.acc-row .bk-logo.acc-logo{width:56px;height:36px;padding:4px 5px;box-sizing:border-box;}
-.acc-has-logo .acc-row .acc-ic{margin:0 11px;}
-.wc-top .bk-logo.wc-logo{width:60px;height:32px;padding:5px 7px;box-sizing:border-box;}
+.bk-logo{display:inline-flex;align-items:center;justify-content:center;flex:none;background:#fff;border-radius:32%;overflow:hidden;box-sizing:border-box;box-shadow:0 0 0 1px rgba(0,0,0,.07),0 2px 6px rgba(0,0,0,.14);}
+.bk-logo img{display:block;width:100%;height:100%;object-fit:contain;}
+/* v119: logo chỉ còn biểu tượng, ô VUÔNG cùng cỡ với mọi biểu tượng ví khác */
+.acc-row .acc-ic,.acc-row .bk-logo.acc-logo{width:38px;height:38px;}
+.acc-row .bk-logo.acc-logo{padding:5px;}
+.wc-top .bk-logo.wc-logo{width:30px;height:30px;padding:4px;}
 .wq-h{display:flex;align-items:center;gap:12px;}
-.wq-h .bk-logo.wq-logo{width:64px;height:38px;padding:6px 8px;box-sizing:border-box;}
-html.skin-mono .bk-logo img{filter:grayscale(1);}
+.wq-h .bk-logo.wq-logo{width:44px;height:44px;padding:6px;}
+.bk-logo.bk-txt{padding:0;font-weight:800;font-size:11.5px;letter-spacing:.2px;line-height:1;box-shadow:0 2px 6px rgba(0,0,0,.14);}
+.bk-logo.bk-txt.bk-4{font-size:9.5px;letter-spacing:0;}
+.wc-top .bk-logo.bk-txt{font-size:9px;}.wc-top .bk-logo.bk-txt.bk-4{font-size:7.5px;}
+.wq-h .bk-logo.bk-txt{font-size:13px;}.wq-h .bk-logo.bk-txt.bk-4{font-size:11px;}
+html.skin-mono .bk-logo img,html.skin-mono .bk-logo.bk-txt{filter:grayscale(1);}

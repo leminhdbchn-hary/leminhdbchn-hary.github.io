@@ -9,5 +9,5 @@
 Ghi công hiển thị trong app: Cài đặt → cuối trang.
 
 ## Logo ngân hàng / ví điện tử (`banklogos/`, từ v118)
-- Ảnh lấy từ gói npm `vietqr-zero` 1.0.0 (giấy phép MIT, https://github.com/openhoangnc/vietqr), dữ liệu gốc theo danh sách ngân hàng VietQR; đã cắt viền, thu nhỏ, chuyển WebP; 20 logo được tách riêng phần biểu tượng.
+- Ảnh lấy từ gói npm `vietqr-zero` 1.0.0 (giấy phép MIT, https://github.com/openhoangnc/vietqr), dữ liệu gốc theo danh sách ngân hàng VietQR; đã cắt viền, thu nhỏ, chuyển WebP. Từ v119 chỉ giữ phần biểu tượng (ảnh vuông); ngân hàng có logo toàn chữ hiển thị bằng ô màu + chữ viết tắt do app tự vẽ.
 - Logo là nhãn hiệu thuộc quyền sở hữu của từng ngân hàng / tổ chức. Sổ Thu Chi chỉ dùng để người dùng nhận diện ví của chính mình, không ngụ ý liên kết hay được bảo trợ.

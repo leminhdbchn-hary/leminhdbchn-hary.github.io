@@ -13,7 +13,14 @@ function bankLogoKey(w){
   for(const [re,k] of BANK_LOGO_ALIAS)if(re.test(n))return k;
   return '';
 }
-function bankLogoHtml(w,cls){const k=bankLogoKey(w);return k?'<span class="bk-logo'+(cls?' '+cls:'')+'"><img src="banklogos/'+k+'.webp" alt="" decoding="async" draggable="false"></span>':'';}
+/* v119: chỉ dùng BIỂU TƯỢNG (bỏ chữ), ảnh vuông, mọi ô cùng cỡ. Ngân hàng có logo toàn chữ (không có biểu tượng riêng) → ô màu thương hiệu + chữ viết tắt */
+const BANK_LOGO_TXT={abb:['ABB','#0cb4b4'],acb:['ACB','#243c9c'],cake:['CAKE','#fc3c9c'],citibank:['citi','#2454e4'],ivb:['IVB','#0c6cb4'],mafc:['MAFC','#0c3c6c'],nab:['NAB','#0c6cb4'],stb:['STB','#0c549c'],timo:['TIMO','#5a2d82'],ubank:['ÜB','#fcb424'],momo:['momo','#a50064']};
+function bankLogoHtml(w,cls){
+  const k=bankLogoKey(w);if(!k)return '';
+  const c=cls?' '+cls:'',t=BANK_LOGO_TXT[k];
+  if(t){const [bg,fg]=typeof wbColors==='function'?wbColors(t[1]):[t[1],'#fff'];return '<span class="bk-logo bk-txt'+c+(t[0].length>3?' bk-4':'')+'" style="background:'+bg+';color:'+fg+'">'+t[0]+'</span>';}
+  return '<span class="bk-logo'+c+'"><img src="banklogos/'+k+'.webp" alt="" decoding="async" draggable="false"></span>';
+}
 const WTYPES=[{id:'cash',name:'Tiền mặt',color:'#22a765'},{id:'bank',name:'Ngân hàng',color:'#1487d8'},{id:'ewallet',name:'Ví điện tử',color:'#f7941d'},{id:'credit',name:'Thẻ tín dụng',color:'#e0483c'},{id:'saving',name:'Tiết kiệm',color:'#7b2d8e'}];
 /* Hạng mục thu/chi – mỗi mục có biểu tượng riêng (emoji). icon:'e:<emoji>' được hàm icon() vẽ thành emoji */
 const CAT_TINTS=['rgba(20,135,216,.16)','rgba(224,160,0,.16)','rgba(224,72,60,.16)','rgba(34,167,101,.16)'];
@@ -2391,6 +2398,7 @@ function awardSavingReward(txId){
 }
 
 function showRewardToast(opt){
+  if(!isTuTien()&&(!opt.custom||/Linh Lực/.test(opt.custom)))return; /* v119: không còn thông báo điểm "Linh Lực" */
   const el=document.getElementById('rwToast');
   if(opt.custom){el.innerHTML='<div class="rw-toast-line">'+opt.custom+'</div>';}
   else if(opt.limitReached){
@@ -2406,6 +2414,7 @@ function showRewardToast(opt){
   window._rwToastTimer=setTimeout(()=>el.classList.remove('show'),2800);
 }
 function showMilestoneModal(a){
+  if(!isTuTien())return; /* v119 */
   if(a&&a.idx!==undefined){showBreakthrough(Math.max(0,a.idx-1),a.idx);return;}
   document.getElementById('rwMilestoneIcon').innerHTML='<img src="'+PET_IMGS[a.idx]+'" style="width:96px;height:125px;border-radius:12px;object-fit:contain;filter:drop-shadow(0 0 16px #00e5ff);">';
   document.getElementById('rwMilestoneName').textContent=a.name;
@@ -2496,7 +2505,8 @@ function checkMonthlyBudgetBonus(){
   const pChi=txs.filter(t=>t.type==='chi'&&isCashFlow(t)&&t.date.slice(0,7)===pym);
   if(totB>0&&pChi.length&&pChi.reduce((a,t)=>a+t.amount,0)<=totB){
     rewardProfile.budget_bonus_month=pym;grantLinhLuc(20,'THUONG_NGAN_SACH');
-    setTimeout(()=>showRewardToast({custom:'🎁 Tháng trước chi trong ngân sách! <b>+20</b> Linh Lực'}),600);
+    /* v119: Tu tiên đã bỏ → lời khen bình thường, không nhắc "Linh Lực" */
+    setTimeout(()=>showRewardToast({custom:isTuTien()?'🎁 Tháng trước chi trong ngân sách! <b>+20</b> Linh Lực':'🎉 Tháng trước bạn chi <b>trong ngân sách</b>. Giữ vững nhé!'}),600);
   }else{rewardProfile.budget_bonus_month=pym;saveAll();}
 }
 
@@ -2541,6 +2551,7 @@ function playBreakSound(){
   }catch(e){}
 }
 function showBreakthrough(from,to){
+  if(!isTuTien())return; /* v119: chế độ Tu tiên đã bỏ – không hiện màn "Đột phá cảnh giới" */
   const fx=document.getElementById('breakFx'),S=PET_STAGES[to];
   document.getElementById('bfOld').src=PET_IMGS[from];document.getElementById('bfNew').src=PET_IMGS[to];
   document.getElementById('bfName').textContent=(to+1)+'. '+S.name;document.getElementById('bfDesc').textContent='Bước '+S.step+' · '+S.desc;
