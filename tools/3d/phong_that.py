@@ -10,7 +10,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 
-W, H, FOV = 1600, 840, 22.0          # khớp với máy quay trong phong.js
+W, H, FOV = 2200, 1155, 22.0          # khớp với máy quay trong phong.js
 CAM, AT = (0, -19, 4.9), (0, 0, 1.75)
 
 

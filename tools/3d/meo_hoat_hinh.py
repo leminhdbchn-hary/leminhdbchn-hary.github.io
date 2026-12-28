@@ -166,7 +166,7 @@ def weights(p, faces, ear_of):
     W[:, hd] += k[:, 0]
     for s, n in ((-1, 'taiT'), (1, 'taiP')):
         m = ear_of == s
-        k = ss(2.62, 2.80, p[m, 2])
+        k = ss(2.50, 2.64, p[m, 2])
         W[m] = 0
         W[m, names.index(n)] = k
         W[m, hd] = 1 - k
