@@ -1,6 +1,6 @@
 /* Sổ Thu Chi – service worker: chạy khi mất mạng, tải nhanh hơn */
-const CACHE='stc-v126';
-const CORE=['./','index.html','app.css?v=126','icons.js?v=126','app.js?v=126','cloud.js?v=126','skin.js?v=126','store.js?v=126','features.js?v=126','ux.js?v=126','more.js?v=126','ux2.js?v=126','ux3.js?v=126','pro.js?v=126','mascot.js?v=126','kaizen.js?v=126','mascot/coin.webp?v=126','manifest.json','icon-192.png?v=126','icon-512.png?v=126','apple-touch-icon.png?v=126','favicon.png?v=126'];
+const CACHE='stc-v127';
+const CORE=['./','index.html','app.css?v=127','icons.js?v=127','app.js?v=127','cloud.js?v=127','skin.js?v=127','store.js?v=127','features.js?v=127','ux.js?v=127','more.js?v=127','ux2.js?v=127','ux3.js?v=127','pro.js?v=127','mascot.js?v=127','kaizen.js?v=127','nuoimeo.js?v=127','mascot/coin.webp?v=127','manifest.json','icon-192.png?v=127','icon-512.png?v=127','apple-touch-icon.png?v=127','favicon.png?v=127'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(CORE.map(u=>c.add(u).catch(()=>{})))));
@@ -18,6 +18,11 @@ self.addEventListener('fetch',e=>{
   const url=new URL(req.url);if(url.origin!==location.origin)return;
   if(/\.(mp4|webm|mov)$/i.test(url.pathname)||req.headers.get('range'))return; /* video: để trình duyệt tự xử lý */
   if(url.pathname.endsWith('version.json'))return;
+  /* màn Nuôi Mèo Xu 3D (~1,3 MB, chỉ tải khi mở màn đó): lấy bản đã lưu trước; mỗi phiên bản app có bộ nhớ riêng nên không bị cũ */
+  if(url.pathname.includes('/meo3d/')){
+    e.respondWith(caches.open(CACHE).then(c=>c.match(req).then(hit=>hit||fetch(req.url,{cache:'reload',credentials:'same-origin'}).then(r=>{if(r.ok)c.put(req,r.clone());return r;}))));
+    return;
+  }
   const isPage=req.mode==='navigate'||/\.(html|js|css|json)$/i.test(url.pathname)||url.pathname.endsWith('/');
   if(isPage){
     /* mạng trước (luôn lấy bản mới), mất mạng thì dùng bản đã lưu */

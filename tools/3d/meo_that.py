@@ -1,5 +1,5 @@
 """Dựng mèo giống thật (lông vàng trắng) để nuôi trong app: khối cơ thể, xương, màu lông, độ dài và hướng lông.
-Chạy: python tools/3d/meo_that.py thu-3d/meo-that.glb      (cần thêm: numpy scipy scikit-image)
+Chạy: python tools/3d/meo_that.py tools/3d/nguon/meo-that.glb      (cần thêm: numpy scipy scikit-image)
 Đơn vị: 1 = 10 cm ngoài đời. Đầu mèo nhìn về -Y (glTF: +Z)."""
 import math
 import os

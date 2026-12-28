@@ -1,5 +1,5 @@
 """Dựng Mèo Xu hoạt hình để nuôi trong app: đầu to, mắt to, thân mũm mĩm, lông nhung ngắn, khăn xanh.
-Chạy: python tools/3d/meo_hoat_hinh.py thu-3d/meo-hoat-hinh.glb      (cần thêm: numpy scipy scikit-image)
+Chạy: python tools/3d/meo_hoat_hinh.py tools/3d/nguon/meo-hoat-hinh.glb      (cần thêm: numpy scipy scikit-image)
 Dùng lại khung tính khối, xương của meo_that.py. Đầu mèo nhìn về -Y (glTF: +Z), 1 = 10 cm."""
 import math
 import os

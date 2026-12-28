@@ -1,5 +1,5 @@
 """Hũ kính tiết kiệm + mô phỏng vật lý xu rơi đầy hũ.
-Chạy: python tools/3d/hu_kinh.py thu-3d/hu-kinh.glb [thu-3d/hu-xu.json]   (mô phỏng chỉ cần chạy lại khi đổi hình hũ)"""
+Chạy: python tools/3d/hu_kinh.py tools/3d/nguon/hu-kinh.glb [tools/3d/nguon/hu-xu.json]   (mô phỏng chỉ cần chạy lại khi đổi hình hũ)"""
 import json
 import math
 import os
