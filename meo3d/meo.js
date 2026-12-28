@@ -59,18 +59,25 @@ function furMaterial(layers,shell,tex){
   m.customProgramCacheKey=()=>'long'+shell+layers;return m;
 }
 
-/* ---------- Mắt: hạt nhung xanh thẫm, đáy hắt sáng, hai đốm sáng ---------- */
+/* ---------- Mắt như mắt mèo thật: tròng vàng hổ phách ngả xanh lá, có thớ, viền tròng sẫm; đồng tử là khối riêng để co giãn ---------- */
 function matTex(){
-  const k=document.createElement('canvas');k.width=k.height=512;const g=k.getContext('2d'),tron=(x,y,rx,ry,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill();};
-  tron(256,256,400,400,'#0b1a13');let d=g.createLinearGradient(0,70,0,470);d.addColorStop(0,'#0f3a2a');d.addColorStop(.45,'#1f6b4c');d.addColorStop(.75,'#4fb083');d.addColorStop(1,'#b6efc4');tron(256,262,214,218,d);
-  /* tia tròng mắt */
-  g.save();g.beginPath();g.ellipse(256,262,214,218,0,0,7);g.clip();for(let i=0;i<90;i++){const a=i/90*Math.PI*2,q=.72+.28*Math.abs(Math.sin(i*7.3));g.strokeStyle=i%2?'rgba(210,255,220,.13)':'rgba(4,30,20,.20)';g.lineWidth=5;g.beginPath();g.moveTo(256+Math.cos(a)*110,262+Math.sin(a)*110);g.lineTo(256+Math.cos(a)*214*q,262+Math.sin(a)*218*q);g.stroke();}g.restore();
-  d=g.createRadialGradient(256,250,70,256,250,142);d.addColorStop(0,'#04100b');d.addColorStop(.82,'#04100b');d.addColorStop(1,'rgba(4,16,11,0)');tron(256,250,142,142,d);
-  /* đáy mắt hắt sáng, bóng mi trên */
-  d=g.createRadialGradient(256,430,10,256,430,150);d.addColorStop(0,'rgba(214,255,214,.75)');d.addColorStop(1,'rgba(214,255,214,0)');tron(256,400,170,90,d);
-  d=g.createLinearGradient(0,20,0,230);d.addColorStop(0,'rgba(3,12,9,.95)');d.addColorStop(1,'rgba(3,12,9,0)');g.fillStyle=d;g.fillRect(0,0,512,230);
+  const n=512,k=document.createElement('canvas');k.width=k.height=n;const g=k.getContext('2d'),im=g.createImageData(n,n),d=im.data;
+  const bam=i=>{const x=Math.sin(i*127.1)*43758.5453;return x-Math.floor(x);},nh=(u,m)=>{const i=Math.floor(u),f=u-i,w=f*f*(3-2*f);return bam((i%m+m)%m+m*7)*(1-w)+bam(((i+1)%m+m)%m+m*7)*w;};
+  const moc=[[0,[196,118,22]],[.45,[244,186,46]],[.62,[190,188,62]],[.77,[108,158,74]],[.90,[52,112,70]],[1,[24,62,44]]];
+  const mau=q=>{let i=1;while(i<moc.length-1&&q>moc[i][0])i++;const [a,A]=moc[i-1],[b,B]=moc[i],t=clamp((q-a)/(b-a),0,1);return A.map((v,j)=>v+(B[j]-v)*t);};
+  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const u=(x-255.5)/256,v=(y-255.5)/256,q=Math.hypot(u,v),a=Math.atan2(v,u)/(2*Math.PI)+.5,o=(y*n+x)*4;
+    const tho=nh(a*90+nh(q*7,64)*1.6,90)*.6+nh(a*260+q*9,260)*.4;let c=mau(clamp(q/.93+(nh(a*40,40)-.5)*.12,0,1));
+    let sang=1+(tho-.5)*.85*clamp((q-.18)*3,0,1)*clamp((.93-q)*6,0,1);
+    sang*=1+.55*Math.max(0,v)*Math.exp(-Math.pow((q-.6)/.24,2));   /* đáy mắt hắt sáng */
+    sang*=1-.62*Math.pow(clamp((-v+.05)/.9,0,1),1.5);             /* mi trên đổ bóng */
+    const vien=clamp((q-.89)/.07,0,1);
+    for(let j=0;j<3;j++)d[o+j]=clamp(c[j]*sang*(1-vien)+[16,30,22][j]*vien,0,255);d[o+3]=255;}
+  g.putImageData(im,0,0);
   const t=new T.CanvasTexture(k);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t;
 }
+/* dáng hạnh nhân: đuôi mắt hơi xếch lên, hai khoé thon lại (x, y theo nửa bề rộng/cao; phia = bên ngoài) */
+const hanhNhan=(x,y,phia)=>y*(1-.16*x*x)+.11*x*phia+.05*x*x;
+function nhanMat(eg,phia){const g=eg.clone(),p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,hanhNhan(p.getX(i),p.getY(i),phia));g.computeVertexNormals();return g;}
 /* khăn len: gân dọc, hai sọc kem ở đuôi khăn */
 function lenKhan(m,duoi){
   m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=position;');
@@ -151,14 +158,21 @@ export class Meo{
     /* miệng: nội suy giữa khuôn ngậm và khuôn há */
     this.mom=[['MomMo','MomNgam'],['LuoiMo','LuoiNgam']].map(([a,b])=>{const m=this[a],x=m.geometry.attributes.position,y=this[b].geometry.attributes.position;this[b].visible=false;m.castShadow=false;m.material.side=T.DoubleSide;
       if(x.count!==y.count)throw Error('khuôn miệng lệch số điểm');return {m,mo:x.array.slice(),ng:y.array.slice()};});this.momV=-1;
-    const mt=matTex(),em=new T.MeshLambertMaterial({map:mt,emissive:'#ffffff',emissiveMap:mt,emissiveIntensity:.35}),tr=new T.MeshBasicMaterial({color:'#ffffff'}),nau=new T.MeshStandardMaterial({color:'#4a2b1e',roughness:.5}),cg=cungMat(),eg=new T.SphereGeometry(1,40,28);
+    const mt=matTex(),em=new T.MeshPhysicalMaterial({map:mt,emissive:'#ffffff',emissiveMap:mt,emissiveIntensity:.32,roughness:.12,clearcoat:1,clearcoatRoughness:.05}),tr=new T.MeshBasicMaterial({color:'#ffffff'}),mo_=new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthWrite:false}),den=new T.MeshBasicMaterial({color:'#07110c'}),nau=new T.MeshStandardMaterial({color:'#3a2117',roughness:.55}),cg=cungMat(),eg=new T.SphereGeometry(1,48,32);
     {const p=eg.attributes.position,uv=eg.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+1)/2,(p.getY(i)+1)/2);}
     this.mat_=['T','P'].map((k,i)=>{const a=gltf.getObjectByName('Mat'+k).position,h=gltf.getObjectByName('MatHuong'+k).position.clone().sub(a),g=new T.Group(),cau=new T.Group();g.position.copy(a).sub(h0);g.rotation.order='YXZ';g.rotation.set(-Math.atan2(h.y,Math.hypot(h.x,h.z)),Math.atan2(h.x,h.z),0);
-      const e=new T.Mesh(eg,em);e.scale.set(.190,.236,.078);const s1=new T.Mesh(eg,tr),s2=new T.Mesh(eg,tr);s1.position.set(-.045,.080,.062);s1.scale.set(.050,.058,.018);s2.position.set(.058,-.070,.062);s2.scale.set(.024,.028,.010);const s3=new T.Mesh(eg,tr);s3.position.set(-.078,-.02,.066);s3.scale.set(.014,.017,.008);cau.add(e,s1,s2,s3);
-      /* viền mi trên, hai sợi mi ngoài */
-      const sg=i?1:-1,vi=new T.CatmullRomCurve3([...Array(9)].map((_,j)=>{const a=PI*(.10+.80*j/8);return V(Math.cos(a)*.190,Math.sin(a)*.236,.018);}));cau.add(new T.Mesh(new T.TubeGeometry(vi,28,.0135,8),nau));
-      for(const [a,l] of [[.42,.075],[.70,.062]]){const x=sg*Math.cos(a)*.190,y=Math.sin(a)*.236;cau.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(x,y,.018),V(x+sg*l*.6,y+l*.35,.012),V(x+sg*l,y+l*.85,0)]),8,.0085,6),nau));}
-      const c=new T.Mesh(cg,nau);c.position.z=.022;g.add(cau,c);hd.add(g);return {g,cau,c,s1,s2,p0:g.position.clone()};});
+      const sg=i?1:-1,RX=.198,RY=.222,e=new T.Mesh(nhanMat(eg,sg),em);e.scale.set(RX,RY,.078);
+      /* đồng tử bầu dục đứng, ôm theo mặt cầu */
+      const dt_=new T.Mesh(eg,den);dt_.position.set(0,-.004,.066);dt_.scale.set(.078,.140,.016);
+      const s1=new T.Mesh(eg,tr),s2=new T.Mesh(eg,tr),s3=new T.Mesh(eg,mo_);s1.position.set(-.058,.066,.080);s1.scale.set(.042,.046,.012);s2.position.set(.056,-.056,.081);s2.scale.set(.018,.019,.008);s3.position.set(.012,-.138,.062);s3.scale.set(.070,.022,.008);s3.material=mo_.clone();s3.material.opacity=.28;cau.add(e,dt_,s1,s2,s3);
+      /* mi trên dày, thuôn hai đầu, vuốt nhẹ ở đuôi mắt; mi dưới là nét mảnh */
+      const diem=(t,z)=>{const x=Math.cos(t);return V(x*RX*1.012,hanhNhan(x,Math.sin(t),sg)*RY*1.012,z);},net=(ds,day,mau)=>{const c=new T.CatmullRomCurve3(ds),N=40,R=8,g_=new T.TubeGeometry(c,N,1,R),p=g_.attributes.position;
+        for(let j=0;j<=N;j++){const u=j/N,o=c.getPointAt(u),k_=day(u);for(let m=0;m<=R;m++){const q=j*(R+1)+m;p.setXYZ(q,o.x+(p.getX(q)-o.x)*k_,o.y+(p.getY(q)-o.y)*k_,o.z+(p.getZ(q)-o.z)*k_);}}return new T.Mesh(g_,mau);};
+      const tren=[...Array(11)].map((_,j)=>diem(sg>0?PI*(.95-.91*j/10):PI*(.05+.91*j/10),.024)),cuoi=tren[tren.length-1];
+      tren.push(V(cuoi.x+sg*.040,cuoi.y+.024,.008));
+      cau.add(net(tren,u=>.0045+.0165*Math.pow(Math.sin(PI*clamp(u*.86+.07,0,1)),.8)*(u>.9?(1-u)*10:1),nau));
+      cau.add(net([...Array(11)].map((_,j)=>diem(PI*(1.08+.84*j/10),.014)),u=>.002+.0055*Math.sin(PI*u),nau));
+      const c=new T.Mesh(cg,nau);c.position.z=.022;g.add(cau,c);hd.add(g);return {g,cau,c,dt:dt_,s1,s2,p0:g.position.clone()};});
     this.le_=new T.Mesh(eg,new T.MeshPhysicalMaterial({color:'#a9dcff',roughness:.05,clearcoat:1,transparent:true,opacity:.85}));hd.add(this.le_);this.leT=0;
     this.luoiG=luoi();hd.add(this.luoiG);this.luoiO=V(0,1.80,1.60).sub(h0);
     /* tham số đang chạy */
@@ -257,7 +271,7 @@ export class Meo{
     this.mo=mo;const mt=clamp(mo,0,1.2),nham=mt<.17,cuoiNham=this.tu!=='ngu'&&n.nuoc<.5;
     /* mắt: hạt tròn co giãn, nhắm thì thành nét cong (cười ^ hoặc ngủ ‿) */
     const px=clamp((ty-this.ly)*.10+this.liec.x*.25,-.035,.035),py=clamp(-(tp-this.lp)*.10+this.liec.y*.25-(eat?.02:0),-.03,.03),to=1+.13*(n.pu-.4);
-    this.mat_.forEach((m,i)=>{const s=i?1:-1;m.cau.visible=!nham;m.c.visible=nham;m.cau.scale.set(to*(1+.10*(1-Math.min(1,mt))),to*mt,1);m.cau.position.set(px,py,0);m.c.rotation.z=cuoiNham?0:PI;m.c.position.y=cuoiNham?0:-.02;m.s1.scale.set(.050*(.85+.4*n.pu),.058*(.85+.4*n.pu),.018);});
+    this.mat_.forEach((m,i)=>{const s=i?1:-1;m.cau.visible=!nham;m.c.visible=nham;m.cau.scale.set(to*(1+.10*(1-Math.min(1,mt))),to*mt,1);m.cau.position.set(px,py,0);m.c.rotation.z=cuoiNham?0:PI;m.c.position.y=cuoiNham?0:-.02;this.dongTu=e('dongTu',this.dongTu??n.pu,n.pu,7);m.dt.scale.x=.064+.062*clamp(this.dongTu,0,1);m.dt.scale.y=.134+.016*clamp(this.dongTu,0,1);});
     /* mày, má, miệng */
     for(const [k,s] of [['T',-1],['P',1]]){const m=this['May'+k];m.rotation.z=-s*n.doc*.75;m.position.copy(this.may0[k]);m.position.y+=.045*(mt-1)+.03*n.pu-.01;}
     this.ham=e('ham',this.ham,Math.max(ham*1.7,this.act||eat?0:n.cuoi),24);const o=clamp(this.ham,0,1);

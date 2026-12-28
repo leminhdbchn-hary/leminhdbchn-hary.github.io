@@ -85,7 +85,7 @@ function veNha(){
   if(nha.firstElementChild!==b)nha.prepend(b);
   const anh=Mascot.src('meo3d-'+(gio()?'dem':'ngay')),im=b.firstChild;if(im.getAttribute('src')!==anh)im.src=anh;
   const s=meoState(),m=meoChuyenMoi();
-  $('nmHomeTt').textContent=m.some(x=>x.k==='hu'&&x.vao)?'Đang chờ xem xu rơi vào hũ':m.some(x=>x.k==='luong')?'Nghe tin có tiền về, vào xem nhé':m.length?'Có hạt mới, vào xem mèo ăn':
+  $('nmHomeTt').textContent=m.some(x=>x.k==='hu'&&x.vao)?'Đang chờ xem xu rơi vào hũ':m.some(x=>x.k==='luong')?'Nghe tin có tiền về, vào xem nhé':m.length?'Có cá mới, vào xem mèo ăn':
     s.cach<0?'Ghi khoản đầu tiên để cho mèo ăn':s.no<30?'Đang đói, đã '+s.cach+' ngày chưa ghi sổ':s.cach>0?'Đang chờ bạn ghi sổ':s.vui<40?'Hơi buồn, vào vuốt ve nhé':'No bụng và đang chơi';
   b.querySelectorAll('.nm-h-d i').forEach((e,i)=>{e.style.width=clamp([s.no,s.vui,s.hu.pct*100][i],0,100)+'%';});
 }

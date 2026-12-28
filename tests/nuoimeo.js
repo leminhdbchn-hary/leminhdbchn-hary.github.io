@@ -37,7 +37,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   await p.evaluate(() => { meoGhi(); setType('chi'); document.getElementById('amountInput').value = '50000'; selectedGroup = 'Ăn uống'; selectedItem = 'Cafe'; document.getElementById('accSelect').value = '1'; saveTx(); });
   await p.waitForTimeout(900);
   const an = await p.evaluate(() => ({ man: currentScreen(), tt: document.getElementById('nmTt').textContent, no: meoState().no, ban: __meo.ban }));
-  ok(an.man === 'meo' && an.ban && /bát|hạt/.test(an.tt) && an.no === 70, '8 lưu khoản mới thì quay lại màn mèo và mèo ra bát ăn', an);
+  ok(an.man === 'meo' && an.ban && /bát|cá/.test(an.tt) && an.no === 70, '8 lưu khoản mới thì quay lại màn mèo và mèo ra bát ăn', an);
 
   /* v129: nút chăm sóc, chân chạm thảm, cử động liền mạch */
   const nut = () => p.evaluate(() => [...document.querySelectorAll('#nmCs button')].map(b => b.innerText.replace(/\s+/g, ' ').trim() + (b.disabled ? '!' : '')).join('|'));
@@ -47,11 +47,14 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     const no = meoState().no; meoCham('an'); o.an = m.S.tt; o.no = meoState().no > no; chay(6); o.an2 = m.S.tt;
     meoCham('tam'); let bot = 0, tam = 0; for (let i = 0; i < 30 * 14; i++) { m.step(1 / 30); if (/bọt/.test(m.S.tt)) bot++; if (m.meo.tu === 'tam') tam++; } o.tam = [bot, tam]; chay(12);
     meoCham('ngu'); o.ngu = m.dangNgu; chay(14); o.tuNgu = m.meo.tu; chay(20); o.vanNgu = m.meo.tu; return o; });
-  ok(/bát/.test(cs.an) && cs.no && /ăn hạt/.test(cs.an2), '8c Cho ăn: mèo ra bát ăn, no hơn', cs);
+  ok(/bát/.test(cs.an) && cs.no && /ăn cá/.test(cs.an2), '8c Cho ăn: mèo ra bát ăn, no hơn', cs);
   ok(cs.tam[0] > 60 && cs.tam[1] > 60, '8d Tắm: ngồi chậu có bọt', cs.tam);
   ok(cs.ngu && cs.tuNgu === 'ngu' && cs.vanNgu === 'ngu' && /Gọi dậy/.test(await nut()), '8e Đi ngủ: ngủ yên tới khi gọi dậy', [cs, await nut()]);
   await p.click('#nmCs button[data-k="ngu"]'); ok(/Đi ngủ/.test(await nut()) && await p.evaluate(() => !__meo.dangNgu), '8f Gọi dậy');
   ok(await p.evaluate(() => JSON.stringify([txs, wallets, goals])) === so0, '8g chăm mèo không đổi sổ');
+  const nem = await p.evaluate(() => { const m = __meo, p_ = m.meo.g.position, o = { lan: 0 }, chay = g => { for (let i = 0; i < g * 30; i++) { m.step(1 / 30); if (m.meo.diTo > .3 && p_.z < -.21) o.lan++; } };
+    chay(15); meoCham('ngu'); chay(14); o.tren = [p_.y, p_.z]; m.ghi(); chay(30); o.xuong = [p_.y, p_.z]; return o; });
+  ok(nem.lan === 0 && nem.tren[0] > .35 && nem.tren[1] < -3 && nem.xuong[0] < .15, '8j lên, xuống nệm bằng cú nhảy, không đi bộ xuyên qua nệm', nem);
   const chan = await p.evaluate(() => { const m = __meo, M = m.meo, sk = M.g.children.find(o => o.isSkinnedMesh), g = sk.geometry.attributes, ten = sk.skeleton.bones.map(b => b.name), v = M.dauTG(), out = {};
     const chu = i => { let b = 0, w = -1; for (let k = 0; k < 4; k++) if (g.skinWeight.getComponent(i, k) > w) { w = g.skinWeight.getComponent(i, k); b = g.skinIndex.getComponent(i, k); } return ten[b]; };
     for (const tu of ['dung', 'ngoi', 'an']) { m.lam(tu, 99, {}); for (let i = 0; i < 120; i++) m.step(1 / 30); M.g.updateMatrixWorld(true); sk.skeleton.update(); const lo = {};
