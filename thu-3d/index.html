@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Heo đất và Mèo Xu 3D</title>
+<meta name="claude:search" content="Bản thử 3D cho app Sổ Thu Chi: mèo Mèo Xu vẫy tay, tung xu và đổi nét mặt theo ngân sách tháng; heo đất bụng kính nhận xu rơi và đầy dần theo mục tiêu tiết kiệm. Xoay bằng ngón tay, bấm nút để thử. Số liệu là ví dụ.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#2b1f1a,#fff4ea);--sub:light-dark(#54443b,#dccdc1);--meo:light-dark(#c9dcae,#2d4024);--heo:light-dark(#ffd0d6,#55242f);--card:light-dark(#fffaf4,#1d1714);--nut:light-dark(#2b1f1a,#fff1e2);--nutchu:light-dark(#fff,#2b1f1a);--vang:#f0a81e;--ray:light-dark(#e8dccf,#43372f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--card);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));min-height:100vh}
+section{display:flex;flex-direction:column}
+#o-meo{background:var(--meo)}#o-heo{background:var(--heo)}
+header{padding:28px clamp(16px,3vw,40px) 0}
+h1,h2{margin:0;font-size:clamp(28px,3.4vw,42px);line-height:1.1;font-weight:800;letter-spacing:-.02em}
+header p{margin:8px 0 0;max-width:46ch;color:var(--sub)}
+.san{position:relative;flex:1;min-height:clamp(330px,52vh,620px)}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;outline-offset:-6px}
+canvas:active{cursor:grabbing}
+.cho{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;color:var(--sub)}
+.bang{background:var(--card);margin:0 clamp(12px,3vw,40px) 28px;border-radius:22px;padding:18px}
+.dong{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 12px}
+.dong b{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.bang p{margin:4px 0 0;color:var(--sub);font-size:15px;min-height:3em}
+.nut{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{flex:1 1 auto;min-height:46px;padding:0 14px;border:0;border-radius:14px;background:var(--nut);color:var(--nutchu);font:600 16px "Be Vietnam Pro",system-ui,sans-serif;white-space:nowrap;cursor:pointer}
+button.phu{background:none;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ray)}
+button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--vang);outline-offset:2px}
+input[type=range]{width:100%;height:44px;margin:4px 0 0;accent-color:var(--vang);cursor:pointer}
+.thanh{height:12px;border-radius:9px;background:var(--ray);overflow:hidden;margin:12px 0 4px}
+.thanh i{display:block;height:100%;width:0;border-radius:9px;background:var(--vang);transition:width .7s}
+.vd{grid-column:1/-1;margin:0;padding:14px 20px;text-align:center;font-size:14px;color:var(--sub)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}header{padding-top:22px}.san{flex:none;height:min(104vw,58vh);min-height:300px}.bang{padding:16px}}
+@media(prefers-reduced-motion:reduce){.thanh i{transition:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="o-meo">
+  <header><h1>Mèo Xu 3D</h1><p>Chạm để Mèo Xu vẫy tay hoặc tung xu. Vuốt ngang để xoay.</p></header>
+  <div class="san"><div class="cho">Đang mở Mèo Xu…</div><canvas id="c-meo" tabindex="0" role="img" aria-label="Mèo Xu 3D, chạm để vẫy tay hoặc tung xu"></canvas></div>
+  <div class="bang">
+    <div class="dong"><label for="chi">Đã chi tháng này</label><b id="chi-so"></b></div>
+    <input id="chi" type="range" min="0" max="13" step="0.1" value="5.2">
+    <p id="chi-loi" aria-live="polite"></p>
+    <div class="nut"><button id="vay">Vẫy tay</button><button id="tung">Tung xu</button></div>
+  </div>
+</section>
+<section id="o-heo">
+  <header><h2>Heo đất 3D</h2><p>Gửi tiền thì xu rơi vào bụng. Vuốt ngang để xoay quanh heo.</p></header>
+  <div class="san"><div class="cho">Đang mở heo đất…</div><canvas id="c-heo" tabindex="0" role="img" aria-label="Heo đất 3D bụng kính, xu đầy dần theo mục tiêu"></canvas></div>
+  <div class="bang">
+    <div class="dong"><span>Mục tiêu: Đi Đà Lạt</span><b id="heo-pt"></b></div>
+    <div class="thanh"><i id="heo-thanh"></i></div>
+    <p id="heo-loi" aria-live="polite"></p>
+    <div class="nut" id="gui"><button data-v="200000">+200k</button><button data-v="500000">+500k</button><button data-v="2000000">+2 triệu</button><button class="phu" data-v="-1000000">Rút 1 triệu</button></div>
+  </div>
+</section>
+<p class="vd">Bản thử riêng, số liệu là ví dụ, chưa nằm trong app Sổ Thu Chi.</p>
+</main>
+<script type="module">
+const $=i=>document.getElementById(i),tien=v=>Math.round(v).toLocaleString('vi-VN')+' đ',HAN=10e6,DICH=10e6;
+let st={co:3500000},meo,heo;
+function veChi(){
+  const v=$('chi').value*1e6,p=v/HAN,m=p<.8?0:p<=1?1:2;$('chi-so').textContent=tien(v);
+  $('chi-loi').textContent=m===0?`Ngân sách ${tien(HAN)}, còn ${tien(HAN-v)}. Mèo Xu vui.`:m===1?(HAN-v<1?`Vừa hết ngân sách ${tien(HAN)}. Mèo Xu đang lo.`:`Chỉ còn ${tien(HAN-v)} trong ngân sách ${tien(HAN)}. Mèo Xu đang lo.`):`Vượt ngân sách ${tien(v-HAN)}. Mèo Xu buồn.`;
+  meo?.mood(m);
+}
+function veHeo(now){
+  const p=st.co/DICH;$('heo-pt').textContent=Math.round(p*100)+'%';$('heo-thanh').style.width=p*100+'%';
+  $('heo-loi').textContent=p>=1?`Đủ ${tien(DICH)} rồi, đi thôi!`:`Đã có ${tien(st.co)} trên ${tien(DICH)}, còn thiếu ${tien(DICH-st.co)}.`;
+  document.querySelectorAll('#gui button').forEach(b=>b.disabled=b.dataset.v>0?p>=1:p<=0);
+  heo?.set(p,now);
+}
+$('chi').addEventListener('input',veChi);
+$('vay').addEventListener('click',()=>meo?.wave());$('tung').addEventListener('click',()=>meo?.toss());
+$('gui').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.co=Math.min(DICH,Math.max(0,st.co+ +b.dataset.v));veHeo();});
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({co:st.co,chi:$('chi').value}));
+const mo=d=>{if(d?.co>=0)st.co=d.co;if(d?.chi)$('chi').value=d.chi;veChi();veHeo(true);};
+if(hot?.ready)hot.ready(mo);else mo(hot?.data);
+try{
+  const {meoXu,heoDat,run}=await import('./canh.js');
+  meo=await meoXu($('c-meo'));veChi();
+  heo=await heoDat($('c-heo'));veHeo(true);
+  document.querySelectorAll('.cho').forEach(e=>e.remove());
+  window.thu3d={meo,heo};
+  if(!window.dungVe)run([meo,heo]);
+}catch(e){
+  console.error(e);document.querySelectorAll('.cho').forEach(e=>e.textContent='Máy này không mở được cảnh 3D.');
+}
+</script>
+</body>
+</html>
