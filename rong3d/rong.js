@@ -227,10 +227,14 @@ export class Rong{
       l.k.forEach((n,i)=>{const r=new T.Quaternion().setFromUnitVectors(rest[i].clone().normalize(),cur[i].clone().normalize());B[n].quaternion.copy(par.clone().invert().multiply(r));par=r;});
     });
     /* đuôi: từng đốt theo hướng, không chui xuống sàn (gốc đuôi to nên sàn cao hơn) */
-    let par=Q('hong'),pos=B.duoi0.position.clone().applyMatrix4(M.hong);const [lift,curl,side]=p.d;let el=lift,yaw=PI-p.bend*.6;const san=-tha*2;
+    let par=Q('hong'),pos=B.duoi0.position.clone().applyMatrix4(M.hong);const [lift,curl,side0]=p.d,side=side0*(1+(side0>.15?(this.co.cuon||0):0));let el=lift,yaw=PI-p.bend*.6;const san=-tha*2,vat=(this.vat||[]).map(o=>{const q=this.g.worldToLocal(V(o.x,this.g.position.y,o.z)),k=this.g.scale.x;return {x:q.x,z:q.z,r:o.r/k,cao:(o.cao-this.g.position.y)/k};});
     for(let i=0;i<7;i++){
       const L=this.dr[i].length(),v=this.vay*(1-.6*w),day=san+.13+.30*Math.pow(1-(i+1)/7,1.25);el+=curl*(1-w)+.03*Math.sin(t*1.3-i*.6)*v*(1-side*1.5);yaw+=side*(i?1:.4)+v*(.05+.018*i)*Math.sin(t*(1.2+.9*v)-i*.65)*(side>.2?.5:1);
-      let y=Math.sin(el)*L;if(pos.y+y<day)y=clamp(day-pos.y,-L*.92,L*.92);const c=Math.sqrt(Math.max(.02,L*L-y*y)),cv=V(Math.sin(yaw)*c,y,Math.cos(yaw)*c);
+      let y=Math.sin(el)*L;if(pos.y+y<day)y=clamp(day-pos.y,-L*.92,L*.92);const c=Math.sqrt(Math.max(.02,L*L-y*y));
+      /* đuôi gặp hũ xu, tổ trứng thì lượn vòng qua, không xuyên */
+      const y0=yaw;for(const o of vat){if(pos.y>o.cao)continue;const R=o.r+.10+.24*Math.pow(1-(i+1)/7,1.2),qx=pos.x+Math.sin(yaw)*c-o.x,qz=pos.z+Math.cos(yaw)*c-o.z,d=Math.hypot(qx,qz);if(d<R){const m=R/Math.max(d,.05);yaw=Math.atan2(o.x+qx*m-pos.x,o.z+qz*m-pos.z);}}
+      yaw=y0+e('ne'+i,this['ne'+i]||0,clamp(Math.atan2(Math.sin(yaw-y0),Math.cos(yaw-y0)),-1.5,1.5),6);this['ne'+i]=yaw-y0;
+      const cv=V(Math.sin(yaw)*c,y,Math.cos(yaw)*c);
       const r=new T.Quaternion(),ry=new T.Quaternion().setFromAxisAngle(Y,yaw-PI),back=cv.clone().applyQuaternion(ry.clone().invert());r.setFromUnitVectors(this.dr[i].clone().normalize(),back.normalize()).premultiply(ry);
       B['duoi'+i].quaternion.copy(par.clone().invert().multiply(r));par=r;pos.add(cv);
     }

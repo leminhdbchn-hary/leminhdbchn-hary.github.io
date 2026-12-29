@@ -48,8 +48,10 @@ class Hu{
 T.ShaderChunk.tonemapping_pars_fragment=T.ShaderChunk.tonemapping_pars_fragment.replace('color = agxDefaultContrastApprox( color );','color = agxDefaultContrastApprox( color );color=pow(max(color,vec3(0.)),vec3(1.28));{float l=dot(color,vec3(.2126,.7152,.0722));color=max(vec3(0.),mix(vec3(l),color,1.12));}');
 
 const BAT=V(3.05,.12,1.0),HUV=V(-3.25,.12,-.4),TO=V(.6,.24,-3.3);
+/* vật rắn (tròn) mà rồng phải tránh */
+const VAT=[{x:HUV.x,z:HUV.z,r:1.12,cao:2.1},{x:.6,z:-3.55,r:2.05,cao:1.5}];
 /* 4 giai đoạn: k = cỡ người (đầu → cuối giai đoạn), canh = cỡ cánh, cui* = cúi thêm khi ăn cho mõm vừa chạm đĩa */
-export const CO=[{k:[.66,.80],canh:.42,cui:[0,-.10]},{k:[.82,.94],canh:.74,guc:.35},{k:[.96,1.06],canh:1.15,cui:[.16,.06],guc:.82},{k:[1.08,1.18],canh:1.55,cui:[.34,.10],guc:.90}];
+export const CO=[{k:[.66,.80],canh:.42,cui:[0,-.10]},{k:[.82,.94],canh:.74,guc:.35},{k:[.96,1.06],canh:1.15,cui:[.16,.06],guc:.82,cuon:.30},{k:[1.08,1.18],canh:1.55,cui:[.34,.10],guc:.90,cuon:.48}];
 const kho={},taiMau=i=>kho[i]??=import('./gd'+(i+1)+'.js').then(m=>m.default).catch(e=>{delete kho[i];throw e;});
 /* máy quay phải khớp tools/3d/phong_that.py để mèo đứng đúng trên nền đã render */
 const FOV=22,TL=2000/1050,MAY=V(0,4.9,19),NHIN=V(0,1.75,0);
@@ -101,7 +103,7 @@ export async function phong(canvas,dem,mucDau,dau){
   /* hũ xu và mèo */
   const hg=await load(HU);
   async function taoRong(mau,gd,tien){
-    const c=CO[gd],d=new Rong(await load(await taiMau(gd)),GD[gd],MAU[mau],{k:lerp(...c.k,clamp(tien,0,1)),canh:c.canh,cuiCo:c.cui?.[0],cuiDau:c.cui?.[1],guc:c.guc});d.mau=mau;d.gd=gd;d.co0=d.k;
+    const c=CO[gd],d=new Rong(await load(await taiMau(gd)),GD[gd],MAU[mau],{k:lerp(...c.k,clamp(tien,0,1)),canh:c.canh,cuiCo:c.cui?.[0],cuiDau:c.cui?.[1],guc:c.guc,cuon:c.cuon});d.mau=mau;d.gd=gd;d.vat=VAT;d.co0=d.k;
     if(gd===0){const m=d.mu=muTrung(mau);m.scale.setScalar(.92);m.position.set(.05,.66,.30);m.rotation.set(-.04,.4,-.10);d.F.add(m);}
     /* đo xem khi cúi ăn mõm ở đâu, để đứng đúng chỗ cho mõm vừa chạm cá */
     d.g.scale.setScalar(d.k);d.tuThe('an');for(let i=0;i<70;i++){d.anT=.45;d.update(1/30);}d.g.updateMatrixWorld(true);const m=d.momTG();d.tamAn=m.z;d.caoAn=m.y;
@@ -155,6 +157,7 @@ export async function phong(canvas,dem,mucDau,dau){
     let w=(near?yaw:Math.atan2(dx,dz))-a.y;w=Math.atan2(Math.sin(w),Math.cos(w));this.w=lerp(this.w||0,clamp(w*5,-3.2,3.2),1-Math.exp(-dt*9));const turn=this.w;a.y+=turn*dt;
     const v=near?0:(nhanh?2.5:1.6)*clamp(1.15-Math.abs(w)*.8,.12,1)*clamp(d/.5,.35,1);this.v=lerp(this.v||0,v,1-Math.exp(-dt*7));p.x+=Math.sin(a.y)*this.v*dt;p.z+=Math.cos(a.y)*this.v*dt;
     if(!near&&d<.9&&Math.abs(w)>.5){p.x+=dx/d*dt*.9;p.z+=dz/d*dt*.9;}
+    {const o=VAT[0],ex=p.x-o.x,ez=p.z-o.z,q=Math.hypot(ex,ez),R=o.r+1.0*meo.k;if(q<R){p.x=o.x+ex/q*R;p.z=o.z+ez/q*R;}}
     p.z=Math.max(p.z,-.2);   /* mép trước tổ trứng: không lấn vào */
     meo.diTo=clamp(Math.max(this.v/1.35,Math.abs(turn)*.22),0,1);meo.nhip=Math.max(.9,this.v/(.74*meo.k));look=null;
     if((near&&Math.abs(w)<.06&&Math.abs(turn)<.5)||this.g>9){meo.diTo=0;return true;}}});
