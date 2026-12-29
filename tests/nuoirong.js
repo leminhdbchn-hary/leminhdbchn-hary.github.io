@@ -1,0 +1,89 @@
+/* Kiểm thử v133: màn Nuôi bầy rồng 3D, chỉ chủ app. Chạy: python3 -m http.server 8765  rồi  node tests/nuoirong.js */
+const { chromium } = require('playwright');
+const BASE = process.env.BASE || 'http://localhost:8765/index.html';
+let pass = 0, fail = 0; const fails = [];
+function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undefined ? ' → ' + JSON.stringify(x).slice(0, 500) : '')); } }
+const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.clear(); ['tc_cloud_gate_skip', 'tc_onboarded', 'tc_swipe_hint'].forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('tc_last_backup', String(Date.now()));
+  if (chu) localStorage.setItem('tc_owner', '1');
+  const d = n => { const x = new Date(); x.setDate(x.getDate() - n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+  localStorage.setItem('tc_wallets', JSON.stringify([{ id: 1, name: 'Tiền mặt', type: 'cash', balance: 9000000 }]));
+  localStorage.setItem('tc_goals', JSON.stringify([{ id: 5, name: 'Du lịch', emoji: '🏖️', target: 10000000, saved: 3000000, deadline: '', history: [] }]));
+  localStorage.setItem('tc_txs', JSON.stringify([{ id: 100, type: 'chi', amount: 50000, group: 'Ăn uống', item: 'Cafe', icon: 'e:☕', walletId: 1, date: d(3), time: '08:00', note: '' }])); };
+(async () => {
+  const browser = await chromium.launch(); const errs = [], bad = [];
+  const mo = async chu => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); const p = await ctx.newPage(); p.reqs = [];
+    p.on('pageerror', e => errs.push(e.message)); p.on('request', r => p.reqs.push(r.url())); p.on('response', r => { if (r.url().startsWith('http://localhost') && r.status() >= 400) bad.push(r.url()); });
+    await p.addInitScript(GIEO, chu); await p.goto(BASE); await p.waitForTimeout(1800); return p; };
+  const in3d = p => p.reqs.filter(u => u.includes('/rong3d/')).length;
+
+  /* 1. người dùng khác: không có dấu vết nào */
+  const k = await mo(false);
+  const an = await k.evaluate(() => { showScreen('more'); toggleMoreSort(); const sx = document.getElementById('moreSortList').innerText; toggleMoreSort(); showScreen('rong'); const man = currentScreen();
+    return { man, sx: /rồng/i.test(sx), dom: ['nrHome', 'more-rong', 'screen-rong'].filter(i => document.getElementById(i)), tab: !!document.querySelector('.tab[data-s="rong"]'), chu: /nuôi bầy rồng|nuôi mèo/i.test(document.body.textContent.replace(/\s+/g, ' ')) && [...document.body.querySelectorAll('*:not(script)')].some(e => !e.children.length && e.tagName !== 'SCRIPT' && /nuôi bầy rồng|nuôi mèo/i.test(e.textContent)), pl: 'rong' in buildCloudPayload(), luu: localStorage.getItem('tc_rong') }; });
+  ok(an.man === 'home' && !an.sx && !an.dom.length && !an.tab && !an.chu && !an.pl && !an.luu, '1 người dùng khác không thấy gì, gọi thẳng màn rồng cũng về Tổng quan', an);
+  await k.evaluate(() => { applyCloudPayload(Object.assign(buildCloudPayload(), { rong: { rong: [{ m: 0, d: 500 }] } })); renderHome(); });
+  ok(in3d(k) === 0 && await k.evaluate(() => !document.getElementById('nrHome') && Rong.trangThai().rong[0].d === 0), '2 người dùng khác không tải cảnh 3D, không nhận dữ liệu rồng');
+
+  /* 2. chủ app */
+  const p = await mo(true);
+  const nha = () => p.evaluate(() => { const b = document.getElementById('nrHome'); return b ? b.innerText.trim() : null; });
+  const tt = () => p.evaluate(() => Rong.trangThai());
+  ok(in3d(p) === 0, '3 mở app không tải cảnh 3D');
+  ok(/đói, đã 3 ngày/i.test(await nha()), '4 thẻ Tổng quan báo rồng đói khi 3 ngày chưa ghi', await nha());
+  const vt = await p.evaluate(() => { const b = document.getElementById('nrHome'), r = b.getBoundingClientRect(), d = document.querySelector('.balance-card').getBoundingClientRect(), i = b.querySelector('img'); return { dau: b === document.querySelector('#screen-home > .inner').firstElementChild, duoi: r.top >= d.bottom - 1, thay: r.bottom < innerHeight - 90, anh: i.complete && i.naturalWidth > 0, ds: (() => { const g = document.getElementById('more-goals'), m = document.getElementById('more-rong'); return !!(g.compareDocumentPosition(m) & 4); })() }; });
+  ok(vt.dau && vt.duoi && vt.thay && vt.anh && vt.ds, '5 thẻ có hình ngay dưới Tổng số dư, có mục trong Cài đặt', vt);
+  const t0 = await tt();
+  ok(t0.rong.length === 1 && t0.rong[0].m === 0 && t0.rong[0].d === 0 && t0.trung.length === 6, '6 bắt đầu bằng 1 bé và 6 quả trứng', t0);
+  const so = () => p.evaluate(() => JSON.stringify([txs, wallets, goals])); const so0 = await so();
+  await p.click('#nrHome'); await p.waitForFunction(() => window.__rong, null, { timeout: 60000 });
+  const m1 = await p.evaluate(() => ({ cho: document.getElementById('nrCho').hidden, tt: document.getElementById('nrTt').textContent, hu: document.getElementById('nr-s-hu').textContent, be: __rong.be.length, trung: __rong.trungs.length, nut: document.querySelectorAll('#nrTro button:disabled').length, ov: document.documentElement.scrollWidth - innerWidth }));
+  ok(m1.cho && m1.tt.length > 5 && m1.hu === '30%' && m1.be === 1 && m1.trung === 6 && m1.nut === 5 && m1.ov <= 1, '7 mở màn: 1 bé, 6 trứng, hũ 30%, trò cần nhiều bé thì khoá', m1);
+  const cs = await p.evaluate(() => { const bam = k => document.querySelector('#nrCs [data-k="' + k + '"]').click(), o = [], d = () => o.push(Rong.trangThai().rong[0].d); bam('an'); d(); bam('an'); d(); bam('tam'); d(); bam('ngu'); d(); o.push(__rong.dangNgu); bam('ngu'); o.push(__rong.dangNgu); d(); bam('tai'); d(); return o; });
+  ok(JSON.stringify(cs) === '[1,1,2,3,true,false,3,4]', '8 cho ăn, tắm, ngủ, chơi: mỗi việc 1 điểm, một lần mỗi ngày', cs);
+  ok(await so() === so0, '9 chăm rồng không đổi dữ liệu sổ');
+
+  /* ghi khoản mới từ màn rồng → quay lại, có điểm ghi sổ */
+  await p.click('#nrGhi'); await p.evaluate(() => { setType('chi'); document.getElementById('amountInput').value = '50000'; selectedGroup = 'Ăn uống'; selectedItem = 'Cafe'; document.getElementById('accSelect').value = '1'; saveTx(); });
+  await p.waitForTimeout(700);
+  const gh = await p.evaluate(() => ({ man: currentScreen(), d: Rong.trangThai(), tt: document.getElementById('nrTt').textContent }));
+  ok(gh.man === 'rong' && gh.d.rong[0].d === 6 && gh.d.ngay.ghi === 2 && /ăn/.test(gh.tt), '10 ghi sổ xong quay lại màn rồng, +2 điểm, cả bầy ra ăn', gh);
+  await p.evaluate(() => { goals[0].saved = 4000000; saveAll(); showScreen('home'); showScreen('rong'); }); await p.waitForTimeout(500);
+  const tk = await p.evaluate(() => ({ d: Rong.trangThai().rong[0].d, h: document.getElementById('nrHomNay').textContent, tt: document.getElementById('nrTt').textContent }));
+  ok(tk.d === 8 && /8\/8/.test(tk.h) && /hũ/.test(tk.tt), '11 góp mục tiêu: +2 điểm, đủ 8/8, xu rơi vào hũ', tk);
+  await p.evaluate(() => { for (let i = 0; i < 5; i++) { saveAll(); renderHome(); } document.querySelector('#nrCs [data-k="an"]').click(); });
+  ok((await tt()).rong[0].d === 8, '12 không vượt 8 điểm mỗi ngày');
+  await p.evaluate(() => { showScreen('home'); txs.unshift({ id: Date.now() + 2000, type: 'chi', amount: 5000000, group: 'Khác', item: 'Khác', walletId: 1, date: todayStr(), time: '09:10' }); saveAll(); showScreen('rong'); }); await p.waitForTimeout(500);
+  const cl = await p.evaluate(() => ({ d: Rong.trangThai().rong[0].d, tt: document.getElementById('nrTt').textContent }));
+  ok(cl.d === 8 && /buồn/.test(cl.tt), '13 chi lớn: rồng buồn nhưng không bị nhỏ lại', cl);
+
+  /* nở trứng: chỉ khi bấm */
+  await p.click('#nrTo button[data-m="4"]'); ok(/Ngọc/.test(await p.innerText('#nrHoi')) && (await tt()).trung.length === 6, '14 chọn trứng thì hỏi trước, chưa nở');
+  await p.click('#nrNo'); await p.waitForFunction(() => __rong.dangNo);
+  const nở = await p.evaluate(async () => { for (let i = 0; i < 60 && Rong.trangThai().rong.length < 2; i++) { for (let j = 0; j < 20; j++) __rong.step(1 / 30); await new Promise(r => setTimeout(r, 30)); } for (let j = 0; j < 200; j++) __rong.step(1 / 30); return { d: Rong.trangThai(), be: __rong.be.length, to: document.querySelectorAll('#nrTo button').length, no: __rong.dangNo }; });
+  ok(nở.d.rong.length === 2 && nở.d.rong[1].m === 4 && nở.be === 2 && nở.to === 5 && !nở.no, '15 bấm Cho nở: bé Ngọc nhập bầy, còn 5 quả', nở);
+  const hong = await p.evaluate(() => { let n = 0; __rong.choi('duoi'); for (let i = 0; i < 400; i++) __rong.step(.04); __rong.scene.traverse(o => { if (!o.position.toArray().every(Number.isFinite)) n++; }); return n; });
+  ok(hong === 0, '16 chơi 16 giây không có vị trí hỏng', hong);
+
+  /* lớn lên khi qua mốc; đi cùng sao lưu; gộp không làm mất, không nhỏ lại */
+  const lon = await p.evaluate(async () => { const o = buildCloudPayload(); o.rong.rong[0].d = 250; applyCloudPayload(o); for (let i = 0; i < 80 && __rong.be.find(b => b.id === 0).d.gd < 1; i++) { for (let j = 0; j < 10; j++) __rong.step(1 / 30); await new Promise(r => setTimeout(r, 50)); } for (let j = 0; j < 400 && __rong.dangNo; j++) __rong.step(1 / 30); await new Promise(r => setTimeout(r, 900)); return { d: Rong.trangThai().rong[0].d, gd: __rong.be.find(b => b.id === 0).d.gd, ten: (document.querySelector('#nrBe [data-m="0"]').click(), document.getElementById('nrTen').textContent) }; });
+  ok(lon.d === 250 && lon.gd === 1 && /Cam · Thiếu niên/.test(lon.ten), '17 qua 200 điểm thì lớn thành thiếu niên', lon);
+  const gop = await p.evaluate(() => { const o = buildCloudPayload(); o.rong = { rong: [{ m: 0, d: 10 }, { m: 6, d: 33 }], ngay: { d: '2020-01-01', an: 1 } }; applyCloudPayload(o); const cu = buildCloudPayload(); delete cu.rong; applyCloudPayload(cu); return Rong.trangThai(); });
+  ok(gop.rong.map(r => r.m + ':' + r.d).join() === '0:250,4:0,6:33' && gop.trung.join() === '1,2,3,5' && gop.ngay.an === 1 && gop.ngay.d !== '2020-01-01', '18 gộp hai máy: giữ điểm cao hơn, giữ mọi bé đã nở, bản cũ không có rồng thì giữ nguyên', gop);
+  await p.waitForFunction(() => window.__rong && __rong.be.length === 3, null, { timeout: 60000 }); ok(true, '19 bầy đổi thì cảnh tự dựng lại');
+
+  /* tắt / bật lại, tải lại */
+  p.once('dialog', d => d.accept()); await p.click('#nrTat'); await p.waitForTimeout(400);
+  const off = await p.evaluate(() => ({ man: currentScreen(), cv: !!document.querySelector('#nrSan canvas'), g: window.__rong, t: document.getElementById('more-rong').innerText }));
+  await p.evaluate(() => showScreen('home')); ok(off.man === 'more' && !off.cv && !off.g && /đang tắt/.test(off.t) && await nha() === null, '20 tắt: ẩn thẻ, trả bộ nhớ, Cài đặt ghi "đang tắt"', off);
+  await p.evaluate(() => { showScreen('more'); document.getElementById('more-rong').click(); }); await p.waitForFunction(() => window.__rong, null, { timeout: 60000 });
+  await p.reload(); await p.waitForTimeout(1500); ok((await tt()).rong.length === 3 && !!(await nha()), '21 bật lại từ Cài đặt, tải lại app vẫn đủ 3 bé');
+  /* đăng xuất / đổi sang tài khoản khác: gỡ sạch */
+  const ra = await p.evaluate(() => { showScreen('rong'); localStorage.removeItem('tc_owner'); window.dispatchEvent(new Event('cloud-auth-changed')); return { man: currentScreen(), dom: ['nrHome', 'more-rong', 'screen-rong'].filter(i => document.getElementById(i)), tab: !!document.querySelector('.tab[data-s="rong"]'), pl: 'rong' in buildCloudPayload() }; });
+  ok(ra.man === 'home' && !ra.dom.length && !ra.tab && !ra.pl, '22 không còn là chủ app thì gỡ hết', ra);
+  /* máy không có WebGL */
+  await p.evaluate(() => { localStorage.setItem('tc_owner', '1'); const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t) { return /webgl/.test(t) ? null : g.apply(this, arguments); }; renderHome(); showScreen('rong'); });
+  await p.waitForFunction(() => /Chưa mở được/.test(document.getElementById('nrCho').innerText), null, { timeout: 60000 }).then(() => ok(true, '23'), () => ok(false, '23 máy không có 3D: báo rõ'));
+  ok(errs.length === 0 && bad.length === 0, '24 không lỗi JS, không thiếu tệp', [errs, bad]);
+  await browser.close();
+  console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);
+})();
