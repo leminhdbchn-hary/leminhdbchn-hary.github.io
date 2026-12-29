@@ -17,7 +17,7 @@ const SEED = {
   const browser = await chromium.launch(); let total = 0;
   for (const skin of SKINS) for (const vp of [{ width: 390, height: 844 }, { width: 1400, height: 900 }]) {
     const ctx = await browser.newContext({ viewport: vp, hasTouch: vp.width < 800, isMobile: vp.width < 800 }); const p = await ctx.newPage(); p.on('dialog', d => d.accept());
-    await p.addInitScript(([s, k]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.clear(); localStorage.setItem('tc_cloud_gate_skip', '1'); localStorage.setItem('tc_onboarded', '1'); localStorage.setItem('tc_swipe_hint', '1'); localStorage.setItem('tc_skin', k);
+    await p.addInitScript(([s, k]) => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.clear(); localStorage.setItem('tc_cloud_gate_skip', '1'); localStorage.setItem('tc_onboarded', '1'); localStorage.setItem('tc_swipe_hint', '1'); localStorage.setItem('tc_skin', k); localStorage.setItem('tc_owner', '1'); /* chủ app: quét cả màn Nuôi bầy rồng */
       Object.entries(s).forEach(([a, v]) => localStorage.setItem(a, JSON.stringify(v))); } }, [SEED, skin]);
     await p.goto(BASE); await p.waitForTimeout(1500);
     const bad = await p.evaluate(async () => {
