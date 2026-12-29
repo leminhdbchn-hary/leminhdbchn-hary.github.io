@@ -64,6 +64,13 @@ const GIEO = rong => { if (sessionStorage.getItem('s')) return; sessionStorage.s
     await p.click('#nrSt [data-g="26"]'); ok(/rồng lai/.test(await p.innerText('#nrCtG')), '28 giống chưa có thì cho gợi ý cách lai');
     await p.click('#screen-rong [data-t="bay"]'); await p.click('#nrCt [data-pk="nonla"]'); const m1 = await tt(p); await p.click('#nrCt [data-pk="nonla"]'); const m2 = await tt(p);
     ok(m1.rong.find(r => r.m === e.m).pk.dau === 'nonla' && !(m2.rong.find(r => r.m === e.m).pk || {}).dau, '29 chạm để mặc, chạm lại để cởi');
+    /* v136: cho nghỉ thì bay vào hang, gọi ra thì từ hang bay ra */
+    await p.click('#nrCt [data-v="san"]'); await cho(() => __rong.dangBay === 1); await buoc(1); const h1 = await p.evaluate(m => ({ be: __rong.be.length, con: __rong.be.some(b => b.id === m), tt: document.getElementById('nrTt').innerText }), e.m);
+    let bay = 0; for (let i = 0; i < 20 && await p.evaluate(() => __rong.dangBay); i++) { await buoc(1); bay++; } await p.waitForTimeout(100);
+    ok(h1.be === 5 && !h1.con && /về hang nghỉ/.test(h1.tt) && bay > 2 && bay < 20 && (await p.evaluate(() => JSON.parse(localStorage.tc_rong_san).length)) === 5 && (await tt(p)).rong.length === 7, '34 cho nghỉ: bé bay về hang rồi khuất, vẫn còn trong bầy', [h1, bay]);
+    await xong(); await p.click('#nrCt [data-v="san"]'); await cho(m => __rong.be.some(b => b.id === m), e.m); const khoa = await p.evaluate(() => __rong.dangNo && Rong.trangThai().rong.length === 7); await xong(); await p.waitForTimeout(100);
+    const h2 = await p.evaluate(m => { const b = __rong.be.find(b => b.id === m), q = b.d.g.position; return { n: __rong.be.length, x: q.x, y: q.y, z: q.z, ban: __rong.dangNo, san: JSON.parse(localStorage.tc_rong_san).includes(m), gan: Math.min(...__rong.be.filter(o => o !== b).map(o => Math.hypot(o.d.g.position.x - q.x, o.d.g.position.z - q.z))) }; }, e.m);
+    ok(khoa && h2.n === 6 && !h2.ban && h2.san && h2.y < .3 && h2.z > -.5 && Math.abs(h2.x) < 2.2 && h2.gan > .3, '35 gọi ra: bé từ hang bay ra, đáp xuống sân, nút mở lại', [khoa, h2]);
     await p.click('#nrCanh [data-c="vuon"]'); await cho(() => localStorage.tc_rong_canh === 'vuon'); await p.waitForTimeout(200);
     const n1 = await ngoc(p); await p.click('#nrCanh [data-c="co"]'); const hoi = await ngoc(p) === n1 && /Bấm lại/.test(await p.innerText('#nrCanh [data-c="co"]')); await p.click('#nrCanh [data-c="co"]'); await cho(() => localStorage.tc_rong_canh === 'co');
     ok(hoi && await ngoc(p) === n1 - 30 && (await tt(p)).mo.includes('co'), '30 vườn miễn phí; bãi cỏ hỏi lại rồi mới mở, tốn 30 ngọc', [n1, await ngoc(p)]);

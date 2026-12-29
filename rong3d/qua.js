@@ -28,7 +28,7 @@ export function taoQua(s,THAM){
         b.add(day([V(0,0,0),V(.02,h*.5,0),V(0,h,0)],.018,la));const l=mesh(canh,la,.10,h*.42,0);l.scale.set(.12,.03,.055);l.rotation.z=.5;b.add(l);
         const m=vl(c);for(let j=0;j<6;j++){const a=j*PI/3,p=mesh(canh,m,Math.cos(a)*.10,h+Math.sin(a)*.10,.02);p.scale.set(.075,.055,.03);p.rotation.z=a;b.add(p);}const n=mesh(canh,nhuy,0,h,.05);n.scale.setScalar(.05);b.add(n);
         const g0=b.rotation.z;return t=>{b.rotation.z=g0+.035*Math.sin(t*1.1+i);};});},
-    g=>{const goc=V(-.72,THAM,-1.2);g.add(mesh(new T.CylinderGeometry(.13,.16,.14,18),vl('#c29a5c'),goc.x,goc.y+.07,goc.z));
+    g=>{const goc=V(-1.12,THAM,-1.2);g.add(mesh(new T.CylinderGeometry(.13,.16,.14,18),vl('#c29a5c'),goc.x,goc.y+.07,goc.z));
       return [[-.40,2.35,0,'#ff6f61'],[.12,2.75,-.15,'#4bb7e8'],[.55,2.22,.05,'#ffc94d']].map(([x,y,z,c],i)=>{const q=new T.Group();q.position.copy(goc);g.add(q);
         q.add(day([V(0,.1,0),V(x*.3,y*.5,z),V(x,y-.36,z)],.009,choi));const b=mesh(new T.SphereGeometry(.31,26,20),vl(c,{roughness:.18,clearcoat:1,clearcoatRoughness:.12}),x,y,z);b.scale.y=1.18;const nut=mesh(new T.CylinderGeometry(.01,.05,.07,10),b.material,x,y-.38,z);q.add(b,nut);
         return t=>{q.rotation.z=.03*Math.sin(t*.8+i*1.7);q.rotation.x=.02*Math.sin(t*.6+i);};});},
