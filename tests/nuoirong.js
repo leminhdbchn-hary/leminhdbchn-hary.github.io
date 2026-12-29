@@ -13,7 +13,7 @@ const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.se
   const browser = await chromium.launch(); const errs = [], bad = [];
   const mo = async chu => { const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, serviceWorkers: 'block' }); const p = await ctx.newPage(); p.reqs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('request', r => p.reqs.push(r.url())); p.on('response', r => { if (r.url().startsWith('http://localhost') && r.status() >= 400) bad.push(r.url()); });
-    await p.addInitScript(GIEO, chu); await p.goto(BASE); await p.waitForTimeout(1800); return p; };
+    await p.addInitScript(GIEO, chu); await p.addInitScript(() => { Date.prototype.getHours = () => +(sessionStorage.getItem('gio') || 14); }); await p.goto(BASE); await p.waitForTimeout(1800); return p; };
   const in3d = p => p.reqs.filter(u => u.includes('/rong3d/')).length;
 
   /* 1. người dùng khác: không có dấu vết nào */
@@ -95,6 +95,22 @@ const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.se
   await p.evaluate(() => showScreen('home')); ok(off.man === 'more' && !off.cv && !off.g && /đang tắt/.test(off.t) && await nha() === null, '20 tắt: ẩn thẻ, trả bộ nhớ, Cài đặt ghi "đang tắt"', off);
   await p.evaluate(() => { showScreen('more'); document.getElementById('more-rong').click(); }); await p.waitForFunction(() => window.__rong, null, { timeout: 60000 });
   await p.reload(); await p.waitForTimeout(1500); ok((await tt()).rong.length === 7 && !!(await nha()), '21 bật lại từ Cài đặt, tải lại app vẫn đủ 7 bé');
+  /* v134: đặt tên, quà theo chuỗi 7 ngày, nhật ký, ngủ khuya và chào sáng */
+  const moRong = async gio => { await p.evaluate(g => sessionStorage.setItem('gio', g), String(gio)); await p.reload(); await p.waitForTimeout(1500); await p.evaluate(() => showScreen('rong')); await p.waitForFunction(() => window.__rong, null, { timeout: 60000 }); await p.waitForTimeout(600); };
+  await moRong(14);
+  p.once('dialog', d => d.accept(' <b>Bông</b> bé nhỏ xinh ')); await p.click('#nrDoi'); await p.waitForTimeout(200);
+  const dt = await p.evaluate(() => ({ t: Rong.trangThai().rong.map(r => r.t).filter(Boolean), dom: document.querySelectorAll('#nrBe b,#nrNk figcaption b b').length, ten: document.getElementById('nrTen').textContent, pl: buildCloudPayload().rong.rong.some(r => r.t) }));
+  ok(dt.t.length === 1 && Array.from(dt.t[0]).length <= 14 && !dt.dom && dt.ten.includes(dt.t[0]) && dt.pl, '25 đặt tên: cắt 14 chữ, không chèn được HTML, đi cùng đồng bộ', dt);
+  const q = await p.evaluate(() => { const n0 = Rong.trangThai().qua.n, x = new Date(), out = []; for (let i = 0; i < 7; i++) { const y = new Date(x.getFullYear(), x.getMonth(), x.getDate() - i, 12), d = y.getFullYear() + '-' + String(y.getMonth() + 1).padStart(2, '0') + '-' + String(y.getDate()).padStart(2, '0'); txs.push({ id: 9e5 + i, type: 'chi', amount: 1000, group: 'Ăn uống', item: 'Cafe', icon: 'e:☕', walletId: 1, date: d, time: '08:00', note: '' }); if (i === 5) { saveAll(); out.push(Rong.trangThai().qua.n - n0); } } saveAll(); out.push(Rong.trangThai().qua.n - n0); saveAll(); out.push(Rong.trangThai().qua.n - n0); return out; });
+  ok(q.join() === '0,1,1', '26 đủ 7 ngày liên tiếp mới được quà, không tặng hai lần', q);
+  await p.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('tc_rong_anh') || '{}')).length > 0, null, { timeout: 30000 }).catch(() => {});
+  const nk = await p.evaluate(() => ({ a: Object.values(JSON.parse(localStorage.getItem('tc_rong_anh') || '{}')).every(x => /^data:image\/jpeg/.test(x)), n: Object.keys(JSON.parse(localStorage.getItem('tc_rong_anh') || '{}')).length, pl: /data:image/.test(JSON.stringify(buildCloudPayload().rong)), o: document.querySelectorAll('#nrNk figure').length }));
+  ok(nk.a && nk.n > 0 && !nk.pl && nk.o === 3, '27 nhật ký tự chụp ảnh, ảnh không vào bản đồng bộ', nk);
+  await moRong(14); const qd = await p.evaluate(() => __rong.quaDang.length); await p.click('#nrQua [data-i="0"]');
+  ok(qd === 1 && await p.evaluate(() => __rong.quaDang.length === 0 && /Đang cất/.test(document.querySelector('#nrQua [data-i="0"]').innerText)), '28 quà bày trong phòng, bấm để cất', qd);
+  await moRong(23); ok(await p.evaluate(() => __rong.dangNgu && __rong.be.every(b => b.d.tu === 'ngu')), '29 khuya mở màn: cả bầy ngủ sẵn');
+  await moRong(7); const ch = await p.evaluate(() => localStorage.getItem('tc_rong_chao')); await p.waitForFunction(() => /chào buổi sáng/.test(document.getElementById('nrTt').textContent), null, { timeout: 30000 }).then(() => ok(!!ch, '30'), () => ok(false, '30 sáng: cả bầy dậy chào', ch));
+  await moRong(14);
   /* đăng xuất / đổi sang tài khoản khác: gỡ sạch */
   const ra = await p.evaluate(() => { showScreen('rong'); localStorage.removeItem('tc_owner'); window.dispatchEvent(new Event('cloud-auth-changed')); return { man: currentScreen(), dom: ['nrHome', 'more-rong', 'screen-rong'].filter(i => document.getElementById(i)), tab: !!document.querySelector('.tab[data-s="rong"]'), pl: 'rong' in buildCloudPayload() }; });
   ok(ra.man === 'home' && !ra.dom.length && !ra.tab && !ra.pl, '22 không còn là chủ app thì gỡ hết', ra);

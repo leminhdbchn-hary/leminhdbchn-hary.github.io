@@ -2,10 +2,14 @@
    - CHỈ chủ app (isOwner()) có tính năng này: thẻ ở Tổng quan, mục trong Cài đặt, tab máy tính và màn hình đều do tệp này
      dựng lên khi đúng tài khoản, gỡ sạch khi không phải; người khác không thấy gì và không tải gì trong rong3d/.
    - Cảnh 3D nằm trong rong3d/ (Three.js + mô hình Blender) và CHỈ tải khi mở màn này; rời màn 45 giây thì trả lại bộ nhớ.
-   - Trạng thái bầy: tc_rong = {rong:[{m: mã màu, d: điểm lớn}], trung:[mã màu chưa nở], ngay:{d: ngày, …điểm từng việc}}.
+   - Trạng thái bầy: tc_rong = {rong:[{m: mã màu, d: điểm lớn, t: tên bạn đặt, tt: lúc đặt, n: ngày nở, n1/n2: ngày thành
+     thiếu niên/trưởng thành}], trung:[mã màu chưa nở], ngay:{d: ngày, …điểm từng việc}, qua:{n: số quà, moc: ngày được quà gần nhất}}.
      Đi kèm bản sao lưu và đồng bộ Google của chủ app; khi nhận bản khác thì GỘP lấy phần lớn hơn, rồng không bao giờ nhỏ lại.
    - Điểm mỗi ngày (cả bầy cùng được, tối đa 8): cho ăn 1, tắm 1, ngủ 1, chơi hoặc vuốt ve 1, có ghi sổ hôm nay 2,
      góp tiết kiệm hôm nay 2 (hoặc 1 nếu tháng này thu nhiều hơn chi). Lớn ở 200 và 600 điểm. Chi nhiều chỉ làm rồng buồn.
+   - Quà: cứ 7 ngày ghi sổ liên tiếp được một món trang trí phòng (QUA, hình trong rong3d/qua.js); đứt chuỗi không mất quà cũ.
+   - Khuya (22h–5h) mở màn thì cả bầy ngủ sẵn; buổi sáng mở lần đầu thì cả bầy dậy chào.
+   - Ảnh nhật ký (tc_rong_anh) chỉ nằm trên máy, không vào bản sao lưu; máy khác sẽ tự chụp ảnh của tuổi hiện tại.
    - tc_rong_off = '1': tắt; mục trong Cài đặt vẫn còn để bật lại. */
 (function(){
 const $=id=>document.getElementById(id);
@@ -21,16 +25,23 @@ const MAU={no:'#d98f3e',vui:'#dc5f73',hu:'#eab032'};
 /* cùng thứ tự với MAU, KIEU trong rong3d/rong.js */
 const BE=[{t:'Cam',a:'#ffb52e',b:'#ff8f1f',d:'khoan thai'},{t:'Đào',a:'#ffa6bd',b:'#ff7fa8',d:'nhảy chân sáo'},{t:'Tím',a:'#bb9dff',b:'#9b78f0',d:'rón rén'},{t:'Đỏ',a:'#ff6440',b:'#ec3a2c',d:'phi nước đại'},{t:'Ngọc',a:'#5fdcab',b:'#28bd93',d:'uốn lượn'},{t:'Biển',a:'#77c3ff',b:'#3d9cf5',d:'lạch bạch'},{t:'Tuyết',a:'#f3f7ff',b:'#c5d3ee',d:'lướt êm'}];
 const MOC=[0,200,600,900],TUOI=['Rồng con','Thiếu niên','Trưởng thành'];
+const QUA=[['🎏','Dây cờ'],['🏮','Đèn lồng'],['🪴','Chậu hoa'],['🎈','Bóng bay'],['⭐','Dây đèn sao'],['🌙','Trăng khuyết']],CHUOI=7;
+const khuya=()=>{const h=new Date().getHours();return h>=22||h<5;},sang=()=>{const h=new Date().getHours();return h>=5&&h<11;};
+const H=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const NGAY=/^\d{4}-\d\d-\d\d$/,laNgay=x=>typeof x==='string'&&NGAY.test(x)?x:'';
+const gonTen=t=>Array.from(String(t||'').replace(/\s+/g,' ').trim()).slice(0,14).join('');
 const VIEC={an:1,tam:1,ngu:1,choi:1,ghi:2,tk:2};
 const gd=d=>d>=MOC[2]?2:d>=MOC[1]?1:0,tien=d=>{const g=gd(d);return clamp((d-MOC[g])/(MOC[g+1]-MOC[g]),0,1);};
 
 /* ---------- Trạng thái bầy rồng ---------- */
 function sach(x){
   const rong=[],co=new Set();
-  ((x&&Array.isArray(x.rong))?x.rong:[]).forEach(r=>{const m=r&&+r.m;if(!BE[m]||co.has(m))return;co.add(m);rong.push({m:m,d:Math.max(0,Math.floor(+r.d||0))});});
-  if(!rong.length){rong.push({m:0,d:0});co.add(0);}
+  ((x&&Array.isArray(x.rong))?x.rong:[]).forEach(r=>{const m=r&&+r.m;if(!BE[m]||co.has(m))return;co.add(m);const o={m:m,d:Math.max(0,Math.floor(+r.d||0))},t=typeof r.t==='string'?gonTen(r.t):'';
+    if(t)o.t=t;if(+r.tt>0)o.tt=+r.tt;['n','n1','n2'].forEach(k=>{if(laNgay(r[k]))o[k]=r[k];});rong.push(o);});
+  if(!rong.length){rong.push({m:0,d:0,n:todayStr()});co.add(0);}
   const n=x&&x.ngay&&typeof x.ngay.d==='string'?x.ngay:{d:''},ngay={d:n.d};Object.keys(VIEC).forEach(k=>{if(+n[k]>0)ngay[k]=Math.min(VIEC[k],+n[k]);});
-  return {rong:rong,trung:BE.map((_,i)=>i).filter(i=>!co.has(i)),ngay:ngay};   /* bé chưa nở thì luôn còn trứng */
+  const q=x&&x.qua;
+  return {rong:rong,trung:BE.map((_,i)=>i).filter(i=>!co.has(i)),ngay:ngay,qua:{n:q&&+q.n>0?Math.min(999,Math.floor(+q.n)):0,moc:q?laNgay(q.moc):''}};   /* bé chưa nở thì luôn còn trứng */
 }
 let D=sach(json('tc_rong'));
 let chon=+get('tc_rong_chon')||0,chonTrung=0;
@@ -39,11 +50,12 @@ const ghiMay=()=>put('tc_rong',JSON.stringify(D));
 function luu(){ghiMay();try{saveAll();}catch(e){console.error(e);}}
 /* gộp hai bản: mỗi bé lấy điểm cao hơn, đã nở ở đâu thì là đã nở */
 function gop(a,b){
-  a=sach(a);b=sach(b);const r=a.rong.map(x=>{const y=b.rong.find(z=>z.m===x.m);return {m:x.m,d:Math.max(x.d,y?y.d:0)};});
+  a=sach(a);b=sach(b);const r=a.rong.map(x=>{const y=b.rong.find(z=>z.m===x.m);if(!y)return x;const o={m:x.m,d:Math.max(x.d,y.d)},z=(y.tt||0)>(x.tt||0)?y:x;   /* tên: lấy lần đặt sau cùng */
+    if(z.t)o.t=z.t;if(z.tt)o.tt=z.tt;['n','n1','n2'].forEach(k=>{const v=[x[k],y[k]].filter(Boolean).sort()[0];if(v)o[k]=v;});return o;});
   b.rong.forEach(y=>{if(!r.some(x=>x.m===y.m))r.push(y);});
   const ngay=a.ngay.d>=b.ngay.d?Object.assign({},a.ngay):Object.assign({},b.ngay);
   if(a.ngay.d===b.ngay.d)Object.keys(VIEC).forEach(k=>{const v=Math.max(a.ngay[k]||0,b.ngay[k]||0);if(v)ngay[k]=v;});
-  return sach({rong:r,ngay:ngay});
+  return sach({rong:r,ngay:ngay,qua:{n:Math.max(a.qua.n,b.qua.n),moc:a.qua.moc>b.qua.moc?a.qua.moc:b.qua.moc}});
 }
 const homNay=()=>Object.keys(VIEC).reduce((s,k)=>s+(D.ngay.d===todayStr()?D.ngay[k]||0:0),0);
 /* tính điểm một việc: mỗi việc chỉ tính một lần trong ngày, cả bầy cùng được */
@@ -51,8 +63,24 @@ function diem(k,n){
   if(!chu()||tat())return 0;
   const nay=todayStr();if(D.ngay.d!==nay)D.ngay={d:nay};
   const them=Math.min(VIEC[k],n===undefined?VIEC[k]:n)-(D.ngay[k]||0);if(them<=0)return 0;
-  D.ngay[k]=(D.ngay[k]||0)+them;D.rong.forEach(r=>{r.d+=them;});return them;
+  D.ngay[k]=(D.ngay[k]||0)+them;D.rong.forEach(r=>{const g=gd(r.d);r.d+=them;for(let i=g+1;i<=gd(r.d);i++)r['n'+i]=nay;});return them;
 }
+
+const goi=r=>r.t||BE[r.m].t;   /* tên bạn đặt, chưa đặt thì gọi theo màu */
+/* chuỗi ngày ghi sổ liên tiếp, tính tới hôm nay (hôm nay chưa ghi thì tới hôm qua), chỉ đếm sau lần nhận quà gần nhất */
+const luiNgay=(s,n)=>{const [y,m,d]=s.split('-').map(Number),x=new Date(y,m-1,d-n,12);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');};
+function chuoi(){
+  const nay=todayStr(),co=new Set();txs.forEach(t=>{if(t&&t.date&&t.date<=nay)co.add(t.date);});
+  let x=co.has(nay)?nay:luiNgay(nay,1);const cuoi=x;let n=0;while(n<CHUOI&&x>D.qua.moc&&co.has(x)){n++;x=luiNgay(x,1);}
+  return {n:n,cuoi:cuoi,nay:co.has(nay)};
+}
+/* đủ chuỗi thì tặng quà; trả về true nếu vừa có quà mới. Chỉ ghi trên máy như điểm từ sổ */
+function xetQua(){
+  if(!chu()||tat())return false;const c=chuoi();if(c.n<CHUOI)return false;
+  D.qua={n:D.qua.n+1,moc:c.cuoi};ghiMay();return true;
+}
+const soQua=()=>Math.min(QUA.length,D.qua.n),cat=()=>{const x=json('tc_rong_cat');return Array.isArray(x)?x:[];};
+const dangBay=()=>QUA.map((_,i)=>i).filter(i=>i<soQua()&&!cat().includes(i));
 
 /* ---------- Tâm trạng tính từ sổ ---------- */
 function chamHomNay(){const v=json('tc_rong_vuot');return v&&v.d===todayStr()?{v:+v.v||0,an:+v.an||0}:{v:0,an:0};}
@@ -72,7 +100,7 @@ function tamTrang(){
 }
 /* ---------- Chuyện mới từ lần xem trước ---------- */
 const idMax=()=>txs.reduce((m,t)=>Math.max(m,+t.id||0),0);
-function ghiNho(){const h=huXu(),g={};D.rong.forEach(r=>{g[r.m]=gd(r.d);});put('tc_rong_xem',JSON.stringify({id:idMax(),co:h.co,gd:g}));}
+function ghiNho(){const h=huXu(),g={};D.rong.forEach(r=>{g[r.m]=gd(r.d);});put('tc_rong_xem',JSON.stringify({id:idMax(),co:h.co,gd:g,qua:soQua()}));}
 /* trả nợ, trả lãi vay, trả thẻ là việc tốt: không làm rồng buồn */
 const traNo=t=>!!(t.loanId||t.loanHistId)||/^trả (lãi|nợ|gốc|thẻ|góp)/i.test(t.item||'')||/^(trả|vay) ?nợ/i.test(t.group||'');
 function chuyenMoi(){
@@ -85,6 +113,7 @@ function chuyenMoi(){
   return out;
 }
 const sapLon=()=>{const x=json('tc_rong_xem'),g=x&&x.gd;return g?D.rong.filter(r=>g[r.m]!==undefined&&g[r.m]<gd(r.d)):[];};
+const quaMoi=()=>{const x=json('tc_rong_xem');return !!x&&soQua()>(x.qua||0);};
 /* điểm từ sổ: hôm nay có ghi khoản nào, có góp tiết kiệm hay tháng này còn dư */
 function diemSo(){
   if(!chu()||tat())return 0;
@@ -94,7 +123,7 @@ function diemSo(){
   else if(v.nay!==s.hu.co)put('tc_rong_hu',JSON.stringify({d:nay,co:v.co,nay:s.hu.co}));
   const goc=json('tc_rong_hu'),gui=txs.some(t=>t&&t.date===nay&&(t.savOf||/^Gửi tiết kiệm/.test(t.note||'')));
   if(gui||(goc&&s.hu.co>goc.co))n+=diem('tk',2);else if(s.hn>0&&s.thu>s.chi)n+=diem('tk',1);
-  if(n)ghiMay();return n;   /* chỉ ghi trên máy: đi cùng lần lưu sổ kế tiếp, không tự làm hai máy lệch nhau */
+  if(n)ghiMay();xetQua();return n;   /* chỉ ghi trên máy: đi cùng lần lưu sổ kế tiếp, không tự làm hai máy lệch nhau */
 }
 
 /* ---------- Giao diện ---------- */
@@ -110,7 +139,9 @@ function dungMan(){
     '<div class="nr-cs" id="nrCs">'+NUT.map(([k,e,t])=>'<button type="button" data-k="'+k+'" disabled><span class="nr-e" aria-hidden="true">'+e+'</span><span>'+t+'</span></button>').join('')+'</div>'+
     '<div class="nr-the"><h3>Rủ cả bầy chơi</h3><div class="nr-chon" id="nrTro">'+TRO.map(([k,t,n])=>'<button type="button" data-k="'+k+'" data-it="'+n+'" disabled>'+t+'</button>').join('')+'</div></div>'+
     '<div class="nr-the"><div class="nr-dau"><h3>Bầy rồng</h3><span id="nrSo"></span></div><div class="nr-chon" id="nrBe"></div>'+
-      '<div class="nr-dau nr-ten"><b id="nrTen"></b><span id="nrDiem"></span></div><div class="nr-thanh nr-lon"><i id="nrLon"></i></div><p class="nr-mo" id="nrCon"></p><p class="nr-mo" id="nrHomNay"></p></div>'+
+      '<div class="nr-dau nr-ten"><span class="nr-t2"><b id="nrTen"></b><button type="button" id="nrDoi">Đổi tên</button></span><span id="nrDiem"></span></div><div class="nr-thanh nr-lon"><i id="nrLon"></i></div><p class="nr-mo" id="nrCon"></p><p class="nr-mo" id="nrHomNay"></p></div>'+
+    '<div class="nr-the"><div class="nr-dau"><h3 id="nrNkT"></h3><button type="button" class="nr-lk" id="nrChup" disabled>Chụp ảnh mới</button></div><div class="nr-nk" id="nrNk"></div></div>'+
+    '<div class="nr-the"><div class="nr-dau"><h3>Quà trang trí phòng</h3><span id="nrQuaSo"></span></div><div class="nr-chuoi" id="nrChuoi" role="img"></div><p class="nr-mo" id="nrChuoiT"></p><div class="nr-qua" id="nrQua"></div></div>'+
     '<div class="nr-the"><div class="nr-dau"><h3>Tổ trứng</h3><span id="nrSoTrung"></span></div><div class="nr-to" id="nrTo"></div>'+
       '<div class="nr-hoi" id="nrHoi" hidden><span id="nrHoiT"></span><button type="button" class="save-btn" id="nrNo">Cho nở</button></div><p class="nr-mo" id="nrToMo"></p></div>'+
     '<div class="nr-do">'+do_('no','No bụng',MAU.no)+do_('vui','Vui vẻ',MAU.vui)+do_('hu','Hũ xu',MAU.hu)+'</div>'+
@@ -119,20 +150,47 @@ function dungMan(){
   const goc=$('screen-goals');goc.parentNode.insertBefore(s,goc.nextSibling);
   const bam=(id,f)=>{$(id).onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)f(b);};};
   bam('nrCs',b=>chamSoc(b.dataset.k));
-  bam('nrTro',b=>{if(!p)return;hang=[];if(b.dataset.k==='dao')p.dao();else p.choi(b.dataset.k);xong('choi');len();});
+  bam('nrTro',b=>{if(!p)return;hang=[];lanCuoi=Date.now();if(b.dataset.k==='dao')p.dao();else p.choi(b.dataset.k);xong('choi');len();});
   bam('nrBe',b=>{chonBe(+b.dataset.m);if(p)p.chonBe(chon);len();});
   bam('nrTo',b=>{const m=+b.dataset.m;chonTrung=chonTrung===m?0:m;veBay();});
   $('nrNo').onclick=()=>{if(p&&chonTrung&&p.no(chonTrung)){hang=[];chonTrung=0;veBay();len();}};
+  $('nrDoi').onclick=doiTen;
+  $('nrChup').onclick=()=>{if(chup(be().m,true))showMiniToast('Đã chụp ảnh bé '+goi(be()));};
+  bam('nrQua',b=>{const i=+b.dataset.i,c=cat();put('tc_rong_cat',JSON.stringify(c.includes(i)?c.filter(x=>x!==i):c.concat(i)));if(p)p.bayQua(dangBay());veQua();});
   $('nrGhi').onclick=()=>{quayLai=true;showScreen('add');};
   $('nrTat').onclick=tatDi;
 }
 const len=()=>{const s=$('nrSan');if(s)s.scrollIntoView({block:'center',behavior:'smooth'});};
+function doiTen(){
+  const r=be(),v=prompt('Đặt tên cho bé '+BE[r.m].t+' (tối đa 14 chữ). Để trống thì gọi theo màu.',r.t||'');if(v===null)return;
+  const t=gonTen(v);if(t===(r.t||''))return;if(t)r.t=t;else delete r.t;r.tt=Date.now();luu();if(p)p.datTen(r.m,t);veBay();veNha();
+}
+const ngayVN=s=>s.slice(8)+'/'+s.slice(5,7)+'/'+s.slice(0,4);
+/* nhật ký lớn lên của bé đang chọn: ba mốc, mỗi mốc một ảnh và ngày */
+function veNk(){
+  const r=be(),g=gd(r.d),a=json('tc_rong_anh')||{};
+  $('nrNkT').textContent='Nhật ký của bé '+goi(r);
+  $('nrNk').innerHTML=TUOI.map((t,i)=>{const im=a[r.m+'-'+i],toi=i<=g,ng=r[['n','n1','n2'][i]];
+    return '<figure class="'+(toi?'':'cho')+'"><span class="nr-anh">'+(toi&&typeof im==='string'&&/^data:image\/jpeg;base64,[\w+/=]+$/.test(im)?'<img alt="Bé '+H(goi(r))+' lúc là '+t.toLowerCase()+'" src="'+im+'">':'<span>'+(toi?'Chưa có ảnh':'Còn '+(MOC[i]-r.d)+' điểm')+'</span>')+'</span><figcaption><b>'+t+'</b><small>'+(!toi?'Chưa tới':ng?(i?'':'Nở ')+ngayVN(ng):i?'Không rõ ngày':'Từ những ngày đầu')+'</small></figcaption></figure>';}).join('');
+}
+function veQua(){
+  const n=soQua(),c=chuoi(),dem=c.n,ct=cat();
+  $('nrQuaSo').textContent=n+'/'+QUA.length+' món';
+  $('nrChuoi').innerHTML=Array.from({length:CHUOI},(_,i)=>'<i class="'+(i<dem?'co':'')+'"></i>').join('');$('nrChuoi').setAttribute('aria-label','Chuỗi ghi sổ '+dem+' trên '+CHUOI+' ngày');
+  $('nrChuoiT').textContent=n>=QUA.length?'Bạn đã có đủ '+QUA.length+' món.':'Đã ghi sổ '+dem+'/'+CHUOI+' ngày liên tiếp, đủ '+CHUOI+' ngày được '+QUA[n][1].toLowerCase()+'.'+(c.nay||D.qua.moc===todayStr()?'':' Hôm nay chưa ghi khoản nào.');
+  $('nrQua').innerHTML=QUA.map(([e,t],i)=>'<button type="button" data-i="'+i+'"'+(i<n?' aria-pressed="'+!ct.includes(i)+'"':' disabled')+'><span class="nr-e" aria-hidden="true">'+e+'</span><span>'+t+'</span><small>'+(i>=n?'Chưa có':ct.includes(i)?'Đang cất':'Đang bày')+'</small></button>').join('');
+}
+/* chụp chân dung một bé ở tuổi đang hiện trên màn; lai = chụp đè ảnh cũ */
+function chup(m,lai){
+  const b=p&&p.be.find(x=>x.id===m);if(!b)return false;const a=json('tc_rong_anh')||{},k=m+'-'+b.d.gd;if(a[k]&&!lai)return false;
+  let u=null;try{u=p.chup(m);}catch(e){console.warn(e);}if(!u)return false;a[k]=u;put('tc_rong_anh',JSON.stringify(a));if($('nrNk'))veNk();return true;
+}
 function chonBe(m){chon=m;put('tc_rong_chon',String(m));veBay();}
 function veBay(){
   if(!$('screen-rong'))return;const r=be(),g=gd(r.d);
   $('nrSo').textContent=D.rong.length+' bé';
-  $('nrBe').innerHTML=D.rong.map(x=>'<button type="button" data-m="'+x.m+'" aria-pressed="'+(x===r)+'"><i style="background:'+BE[x.m].b+'"></i>'+BE[x.m].t+'</button>').join('');
-  $('nrTen').textContent='Bé '+BE[r.m].t+' · '+TUOI[g];$('nrDiem').textContent=r.d+' điểm';$('nrLon').style.width=(g+tien(r.d))/3*100+'%';
+  $('nrBe').innerHTML=D.rong.map(x=>'<button type="button" data-m="'+x.m+'" aria-pressed="'+(x===r)+'"><i style="background:'+BE[x.m].b+'"></i>'+H(goi(x))+'</button>').join('');
+  $('nrTen').textContent='Bé '+goi(r)+' · '+TUOI[g];$('nrDiem').textContent=r.d+' điểm';$('nrLon').style.width=(g+tien(r.d))/3*100+'%';
   $('nrCon').textContent=(g<2?'Còn '+(MOC[g+1]-r.d)+' điểm nữa thành '+TUOI[g+1].toLowerCase()+'.':'Đã trưởng thành, biết cưỡi mây và phun lửa.')+' Dáng đi: '+BE[r.m].d+'.';
   const h=homNay(),n=D.ngay.d===todayStr()?D.ngay:{},con=[];if(!n.an)con.push('cho ăn');if(!n.tam)con.push('tắm');if(!n.ngu)con.push('cho ngủ');if(!n.choi)con.push('chơi cùng');if(!n.ghi)con.push('ghi sổ');if((n.tk||0)<2)con.push('góp tiết kiệm');
   $('nrHomNay').textContent='Hôm nay cả bầy được '+h+'/8 điểm.'+(con.length?' Còn: '+con.join(', ')+'.':' Đã đủ cho hôm nay.');
@@ -143,7 +201,7 @@ function veBay(){
   $('nrTo').innerHTML=D.trung.map(m=>'<button type="button" data-m="'+m+'" aria-pressed="'+(m===chonTrung)+'"><i style="background:linear-gradient('+BE[m].a+','+BE[m].b+')"></i>'+BE[m].t+'</button>').join('');
   $('nrHoi').hidden=!chonTrung;if(chonTrung)$('nrHoiT').textContent='Cho quả trứng '+BE[chonTrung].t+' nở?';
   $('nrToMo').textContent=D.trung.length?'Trứng nằm yên trong tổ, chỉ nở khi bạn chọn rồi bấm Cho nở.':'Cả bảy bé đã về đủ.';
-  veNut();
+  veNk();veQua();veNut();
 }
 function veDo(){
   if(!$('screen-rong'))return;
@@ -158,6 +216,7 @@ let banNo=false;
 function veNut(){
   if(!$('screen-rong'))return;const b=!p||p.dangNo;banNo=!!(p&&p.dangNo);
   document.querySelectorAll('#nrCs button,#nrTro button,#nrNo').forEach(x=>{x.disabled=b||(x.dataset.it&&D.rong.length<+x.dataset.it);});
+  $('nrChup').disabled=b;
   document.querySelectorAll('#nrBe button').forEach(x=>{x.disabled=banNo;});
   const n=document.querySelector('#nrCs [data-k="ngu"]'),d=!!(p&&p.dangNgu);n.firstChild.textContent=d?'☀️':'🌙';n.lastChild.textContent=d?'Gọi dậy':'Đi ngủ';
 }
@@ -168,7 +227,7 @@ function xong(k){
 }
 function lonLen(){if(p)D.rong.forEach(r=>p.doi(r.m,gd(r.d),tien(r.d)));if(p&&dangXem())ghiNho();}
 function chamSoc(k){
-  if(!p)return;hang=[];
+  if(!p)return;hang=[];lanCuoi=Date.now();
   if(k==='an'){cham(0,10);p.ghi();xong('an');}
   else if(k==='tam'){cham(5,0);p.tam();xong('tam');}
   else if(k==='tai'){p.taiNang();xong('choi');}
@@ -185,8 +244,8 @@ function veNha(){
   if(nha.firstElementChild!==b)nha.prepend(b);
   const anh=Mascot.src('rong-'+(gio()?'dem':'ngay')),im=b.firstChild;if(im.getAttribute('src')!==anh)im.src=anh;
   const s=tamTrang(),m=chuyenMoi(),l=sapLon(),con=8-homNay();
-  $('nrHomeTt').textContent=l.length?'Bé '+BE[l[0].m].t+' sắp lớn, vào xem nhé':m.some(x=>x.k==='hu'&&x.vao)?'Đang chờ xem xu rơi vào hũ':m.some(x=>x.k==='luong')?'Nghe tin có tiền về, vào xem nhé':m.some(x=>x.k==='chiLon')?'Hơi buồn vì khoản chi lớn, vào dỗ nhé':m.length?'Có cá mới, vào xem cả bầy ăn':
-    s.cach<0?'Ghi khoản đầu tiên để cho rồng ăn':s.no<30?'Đang đói, đã '+s.cach+' ngày chưa ghi sổ':s.cach>0?'Đang chờ bạn ghi sổ':s.vui<40?'Hơi buồn, vào vuốt ve nhé':con>0?'Hôm nay còn '+con+' điểm chăm sóc':'No bụng và đang chơi';
+  $('nrHomeTt').textContent=quaMoi()?'Có quà mới cho phòng rồng, vào xem nhé':l.length?'Bé '+goi(l[0])+' sắp lớn, vào xem nhé':m.some(x=>x.k==='hu'&&x.vao)?'Đang chờ xem xu rơi vào hũ':m.some(x=>x.k==='luong')?'Nghe tin có tiền về, vào xem nhé':m.some(x=>x.k==='chiLon')?'Hơi buồn vì khoản chi lớn, vào dỗ nhé':m.length?'Có cá mới, vào xem cả bầy ăn':
+    khuya()?'Cả bầy đang ngủ say':sang()&&get('tc_rong_chao')!==todayStr()?'Cả bầy sắp dậy, vào chào nhé':s.cach<0?'Ghi khoản đầu tiên để cho rồng ăn':s.no<30?'Đang đói, đã '+s.cach+' ngày chưa ghi sổ':s.cach>0?'Đang chờ bạn ghi sổ':s.vui<40?'Hơi buồn, vào vuốt ve nhé':con>0?'Hôm nay còn '+con+' điểm chăm sóc':'No bụng và đang chơi';
   b.querySelectorAll('.nr-h-d i').forEach((e,i)=>{e.style.width=clamp([s.no,s.vui,s.hu.pct*100][i],0,100)+'%';});
 }
 /* mục trong Cài đặt + tab máy tính: dựng khi là chủ app, gỡ khi không phải */
@@ -214,7 +273,7 @@ function tatDi(){
 }
 
 /* ---------- Cảnh 3D ---------- */
-let p=null,dangMo=null,hen=0,nhip=0,hang=[],sau=0,luot=0,mauDem=null;
+let lanCuoi=0,p=null,dangMo=null,hen=0,nhip=0,hang=[],sau=0,luot=0,mauDem=null;
 const dangXem=()=>currentScreen()==='rong';
 function cho(html){const c=$('nrCho');if(!c)return;c.hidden=!html;c.innerHTML=html||'';}
 function huy(){
@@ -232,15 +291,15 @@ function mo(){
       const {phong}=await import('./rong3d/phong.js');if(l!==luot)return;
       /* bé nào lớn từ lần xem trước thì mở màn vẫn ở tuổi cũ, rồi lớn lên cho bạn xem */
       const x=json('tc_rong_xem'),cu=(x&&x.gd)||{};
-      const dau=D.rong.map(r=>{const g=gd(r.d),t=Math.min(g,cu[r.m]===undefined?g:cu[r.m]);return {id:r.m,mau:r.m,gd:t,tien:t<g?1:tien(r.d)};});
-      mauDem=gio();q=await phong(c,mauDem,+get('tc_rong_net')||0,{be:dau,chon:be().m,trung:D.trung.slice()});
+      const dau=D.rong.map(r=>{const g=gd(r.d),t=Math.min(g,cu[r.m]===undefined?g:cu[r.m]);return {id:r.m,mau:r.m,ten:r.t||'',gd:t,tien:t<g?1:tien(r.d)};});
+      mauDem=gio();q=await phong(c,mauDem,+get('tc_rong_net')||0,{be:dau,chon:be().m,trung:D.trung.slice(),qua:dangBay().filter(i=>!x||i<(x.qua||0))});
       if(l!==luot){q.huy();return;}
       p=q;window.__rong=q;
       c.addEventListener('webglcontextlost',e=>{e.preventDefault();if(p===q){huy();if(dangXem())loi();}});
       q.S.onTT=t=>{$('nrTt').textContent=t+'.';};q.S.onTT(q.S.tt);
-      q.S.onDoi=()=>{cham(1.5,0);xong('choi');};q.S.onDoi2=veNut;q.onMuc=m=>put('tc_rong_net',String(m));
+      q.S.onDoi=()=>{lanCuoi=Date.now();cham(1.5,0);xong('choi');};q.S.onDoi2=veNut;q.onMuc=m=>put('tc_rong_net',String(m));
       q.S.onChon=chonBe;q.S.onTrung=m=>{if(!p||p.dangNo)return;chonTrung=m;veBay();};
-      q.S.onNo=m=>{D=sach({rong:D.rong.concat([{m:m,d:0}]),ngay:D.ngay});luu();ghiNho();chonBe(m);};
+      q.S.onNo=m=>{D=sach({rong:D.rong.concat([{m:m,d:0,n:todayStr()}]),ngay:D.ngay,qua:D.qua});luu();ghiNho();chonBe(m);};
       q.S.onLoi=()=>{$('nrTt').textContent='Chưa tải được mô hình. Kiểm tra mạng rồi thử lại.';veBay();};
       veBay();cho('');q.chay();
     }catch(e){if(l===luot){console.warn('Nuôi bầy rồng',e);huy();loi();}}
@@ -255,12 +314,21 @@ async function vao(){
   if(gio()!==mauDem){mauDem=gio();p.sang(mauDem);}
   const h=huXu(),coHu=moi.some(x=>x.k==='hu');
   p.hu0(coHu&&h.dich?clamp(truoc.co/h.dich,0,1):h.pct);veDo();
-  const lon=sapLon().length>0;ghiNho();
+  const lon=sapLon().length>0,qm=quaMoi();ghiNho();p.bayQua(dangBay(),qm&&!lon);
+  if(qm){showMiniToast('Quà mới: '+QUA[soQua()-1][1].toLowerCase()+' cho phòng rồng');sau=Date.now()+6000;}
   if(lon){lonLen();sau=Date.now()+12000;}
-  hang=moi;clearInterval(nhip);const tiep=()=>{if(!p||!dangXem())return;if(p.dangNo!==banNo)veNut();if(hang.length&&Date.now()>=sau&&!p.dangNo)dien(hang.shift());};
-  if(hang.length&&!lon)dien(hang.shift());   /* chuyện mới thì diễn ngay */
+  hang=moi;lanCuoi=Date.now();
+  if(!lon&&!hang.length&&!qm){   /* khuya: ngủ sẵn; sáng: dậy chào, mỗi ngày một lần */
+    if(khuya())nguKhuya(true);else if(sang()&&get('tc_rong_chao')!==todayStr()&&p.chao()){put('tc_rong_chao',todayStr());sau=Date.now()+9000;}
+  }
+  clearInterval(nhip);const tiep=()=>{if(!p||!dangXem())return;
+    if(khuya()&&!p.dangNgu&&!p.dangNo&&!hang.length&&Date.now()-lanCuoi>45000)nguKhuya(false);
+    if(!p.dangNgu&&!p.dangNo&&Date.now()-lanCuoi>5000&&Date.now()>=sau){const b=p.be.find(x=>!(json('tc_rong_anh')||{})[x.id+'-'+x.d.gd]);if(b)chup(b.id);}if(p.dangNo!==banNo)veNut();if(hang.length&&Date.now()>=sau&&!p.dangNo)dien(hang.shift());};
+  if(hang.length&&!lon&&!qm)dien(hang.shift());   /* chuyện mới thì diễn ngay */
   nhip=setInterval(tiep,400);
 }
+/* buổi khuya cả bầy tự ngủ thì cũng tính là đã ngủ; chỉ ghi trên máy, đi cùng lần lưu sổ kế tiếp */
+function nguKhuya(san){if(!p||!p.nguKhuya(san))return;if(diem('ngu')){ghiMay();lonLen();veBay();}veNut();veDo();}
 function ra(){clearInterval(nhip);nhip=0;clearTimeout(hen);hen=setTimeout(huy,45000);}
 
 /* ---------- Gắn vào app ---------- */
@@ -293,7 +361,7 @@ window.applyCloudPayload=function(o){
   const r=_ap.apply(this,arguments);
   try{if(o&&o.rong&&chu()){
     const cu=D.rong.map(x=>x.m).join();D=gop(D,o.rong);ghiMay();
-    if(D.rong.map(x=>x.m).join()!==cu&&(p||dangMo)){huy();if(dangXem())vao();}else lonLen();
+    if(D.rong.map(x=>x.m).join()!==cu&&(p||dangMo)){huy();if(dangXem())vao();}else{lonLen();if(p){D.rong.forEach(x=>{const b=p.be.find(y=>y.id===x.m);if(b)b.ten=x.t||'';});p.bayQua(dangBay());}}
     veBay();
   }}catch(e){console.error(e);}
   return r;
