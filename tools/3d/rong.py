@@ -23,9 +23,9 @@ from meo_that import A, blend, cone, ell, occlusion, smin, ss  # noqa: E402
 N0 = A([0, -.70, 1.48])                 # gốc xương đầu ở kích thước chuẩn
 # hs: cỡ đầu · co: cổ vươn (y, z) · bung/nguc: độ mập · chan: độ to chân · duoi: độ dài đuôi · mom: mõm dài · sung/tai/gai: cỡ sừng, vây tai, gai
 GD = [
-    dict(hs=1.00, co=(0, .04), bung=1.06, nguc=.94, chan=1.02, duoi=.92, mom=0, sung=.72, tai=1.0, gai=.80, bom=.90),
-    dict(hs=.86, co=(-.06, .34), bung=1.06, nguc=1.02, chan=1.08, duoi=1.08, mom=.02, sung=.86, tai=1.0, gai=1.0, bom=1.0),
-    dict(hs=.70, co=(-.16, 1.02), bung=1.10, nguc=1.20, chan=1.20, duoi=1.35, mom=.10, sung=1.10, tai=1.1, gai=1.30, bom=1.05),
+    dict(hs=1.00, co=(0, .04), bung=1.16, nguc=1.00, chan=1.16, duoi=.98, mom=0, sung=.98, tai=1.0, gai=.95, bom=1.0),
+    dict(hs=.86, co=(-.06, .34), bung=1.14, nguc=1.08, chan=1.20, duoi=1.12, mom=.02, sung=1.10, tai=1.05, gai=1.15, bom=1.05),
+    dict(hs=.70, co=(-.16, 1.02), bung=1.16, nguc=1.26, chan=1.28, duoi=1.40, mom=.10, sung=1.30, tai=1.15, gai=1.45, bom=1.12),
 ]
 
 
@@ -57,8 +57,9 @@ def head(p, g):
     q = p.copy()
     q[..., 0] = np.abs(q[..., 0])
     m = g['mom']
-    d = blend([ell(q, (0, -.94, 2.22), (.97, .82, .78)), ell(q, (.46, -1.12, 1.90), (.55, .58, .42))], .24)
-    snout = blend([ell(q, (0, -1.52 - m, 1.95), (.50, .44, .27)), ell(q, (.17, -1.66 - m, 1.97), (.30, .30, .20)), ell(q, (0, -1.42 - m * .8, 1.70), (.44, .40, .25))], .14)
+    d = blend([ell(q, (0, -.90, 2.30), (.97, .86, .90)), ell(q, (.44, -1.02, 1.92), (.58, .62, .46))], .28)
+    d = smin(d, ell(q, (.47, -1.42, 2.30), (.27, .30, .36)), .05)      # mắt hơi lồi
+    snout = blend([ell(q, (0, -1.46 - m, 1.92), (.56, .44, .29)), ell(q, (.13, -1.64 - m, 2.02), (.27, .26, .18)), ell(q, (0, -1.38 - m * .8, 1.68), (.48, .44, .28))], .20)
     return smin(d, snout, .20)
 
 
@@ -69,7 +70,9 @@ def field(p, g, tail, n):
     trunk = blend([cone(p, (0, .74, 1.10), (0, -.36, 1.16), .60 * b, .55 * c), ell(p, (0, .30, .96), (.66 * b, .80, .50))], .2)
     if g['co'][1] > .1:
         dai = np.clip(g['co'][1], 0, 1.0)
-        trunk = smin(trunk, cone(p, (0, -.42, 1.30), tuple(n + A([0, -.10, .10])), .52 * c, .40 * g['hs'] + .05 + .04 * dai), .22)
+        gi = (0, -.44 + .10 * dai, 1.30 + (n[2] - 1.30) * .50)             # cổ thon dần, hơi lượn chữ S
+        r1 = .40 * g['hs'] + .05 + .04 * dai
+        trunk = blend([trunk, cone(p, (0, -.42, 1.30), gi, .54 * c, .44 * c), cone(p, gi, tuple(n + A([0, -.10, .10])), .44 * c, r1), ell(p, (0, -.46 - .10 * dai, 1.28), (.52 * c, .46 * c, .50 * c))], .22)
     hs = g['hs']
     hd = head(N0 + (p - n) / hs, g) * hs
     fore = blend([cone(q, (.36, -.40, 1.02), (.38, -.36, .62), .27 * k, .22 * k), cone(q, (.38, -.36, .62), (.38, -.45, .20), .215 * k, .205 * k),
@@ -121,20 +124,20 @@ def weights(p, faces, B, g, n):
     return names, W / W.sum(1, keepdims=True)
 
 
-def lock(p0, d, L, W, nm, bend=(0, 0, 0), flat=.42, seg=8, rows=9):
-    """Một lọn bờm hình lá: gốc p0, hướng d, mặt rộng quay về nm, cong theo bend; trả về (đỉnh, mặt, t)."""
+def lock(p0, d, L, W, nm, bend=(0, 0, 0), flat=.42, seg=8, rows=9, cong=0, nhon=2.1):
+    """Một lọn bờm mập, đầu nhọn: gốc p0, hướng d, mặt rộng quay về nm, cong theo bend; cong > 0: ngọn uốn ngược lại kiểu chữ S."""
     p0, d, nm, bend = Vector(p0), Vector(d).normalized(), Vector(nm).normalized(), Vector(bend)
     vs, fs, ts = [], [], []
     for i in range(rows):
         t = i / (rows - 1)
-        c = p0 + d * (L * t) + bend * (L * t * t)
-        tg = (d + bend * 2 * t).normalized()
+        c = p0 + d * (L * t) + bend * (L * (t * t - cong * t ** 4))
+        tg = (d + bend * (2 * t - 4 * cong * t ** 3)).normalized()
         wd = tg.cross(nm).normalized()
         n2 = wd.cross(tg)
-        w = W * (math.sin(math.pi * min(1, .16 + .84 * t)) ** .85 * (1 - .25 * t) + .002)
+        w = W * ((min(1, .55 + 1.6 * t) if t < .28 else 1) * (1 - ((t - .28) / .72) ** nhon if t > .28 else 1) + .002)
         for j in range(seg):
             a = 2 * math.pi * j / seg
-            vs.append(c + wd * (w * math.cos(a)) + n2 * (w * flat * math.sin(a) * (1 + .25 * math.cos(2 * a))))
+            vs.append(c + wd * (w * math.cos(a)) + n2 * (w * flat * math.sin(a)))
             ts.append(t)
     for i in range(rows - 1):
         for j in range(seg):
@@ -165,9 +168,9 @@ class Bom:
 
 def rau(s, m, i):
     """Râu rồng: sợi mảnh uốn chữ S từ mép mõm."""
-    p = [(s * .46, -1.60 - m, 1.97), (s * .72, -1.72 - m, 1.90), (s * .98, -1.70 - m, 1.96), (s * 1.20, -1.60 - m, 2.12), (s * 1.42, -1.50 - m, 2.12), (s * 1.50, -1.46 - m, 2.00)]
-    v, f = tube(p, lambda t: .026 * (1 - .60 * t), 7, 6, 3)
-    x0, x1 = .46, 1.50
+    p = [(s * .58, -1.46 - m, 1.96), (s * .84, -1.62 - m, 1.84), (s * 1.12, -1.62 - m, 1.86), (s * 1.38, -1.52 - m, 2.04), (s * 1.62, -1.46 - m, 2.12), (s * 1.80, -1.42 - m, 2.02), (s * 1.80, -1.40 - m, 1.86)]
+    v, f = tube(p, lambda t: .036 * (1 - .55 * t), 8, 6, 3)
+    x0, x1 = .58, 1.80
     return v, f, [float(np.clip((abs(q.x) - x0) / (x1 - x0), 0, 1)) for q in v]
 
 
@@ -175,71 +178,51 @@ def bom_dau(g, face):
     b, k, i = Bom(), g['bom'], 0
     rnd = lambda a: .5 + .5 * math.sin(a * 12.9898 + 4.1)
     lon = g['co'][1] > .8
-    for s in (-1, 1):
-        # viền kem quanh má: ba lớp, lớp sau dài hơn
-        for lop, (y, L, W, tu, den, n) in enumerate(((-.60, .66, .225, 16, -84, 7), (-.80, .54, .205, 6, -76, 6), (-1.00, .36, .155, -6, -56, 4))):
-            for j in range(n):
-                a = math.radians(tu + (den - tu) * (j + .5 * (lop % 2)) / (n - 1 + .5 * (lop % 2)))
-                x, z = .90 * math.cos(a), 2.05 + .56 * math.sin(a)
-                l = L * k * (.80 + .45 * rnd(i))
-                b.them(lock((s * x * .92, y, z), (s * math.cos(a) * 1.0, .28 + .12 * lop, math.sin(a) - .28), l, W * k * (.85 + .3 * rnd(i + 7)), (s * .35 * math.cos(a), -1, .1), (s * .02, .26, .34 * math.cos(a) - .02)), 0, i)
-                i += 1
-        # chỏm kem cạnh sừng, chỏm lửa sau tai
-        for a, y, L, W, c in ((60, -.92, .42, .17, 0), (44, -.84, .50, .18, 0), (42, -.48, .70, .21, 1), (22, -.44, .68, .21, 1), (2, -.42, .60, .20, 1)):
-            a = math.radians(a)
-            b.them(lock((s * .80 * math.cos(a), y, 2.22 + .66 * math.sin(a)), (s * math.cos(a), .45, math.sin(a) + .10), L * k, W * k, (s * .3, -1, .2), (s * .05, .25, .18)), c, i)
-            i += 1
-        b.them(rau(s, g['mom'], i), .5, i)
+
+    def them(p, loai):
+        nonlocal i
+        b.them(p, loai, i)
         i += 1
+    for s in (-1, 1):
+        # bờm má kem: lọn to, mập, xếp lớp; càng xuống dưới càng rủ, ngọn hất nhẹ ra ngoài
+        for y, L, W, ds in ((-.46, .66, .27, (12, -8, -28, -48, -68, -88)), (-.70, .54, .25, (0, -22, -44, -66, -90)), (-.92, .38, .20, (-12, -36, -60, -84))):
+            for a0 in ds:
+                a = math.radians(a0)
+                x, z = .88 * math.cos(a), 2.02 + .54 * math.sin(a)
+                them(lock((s * x, y, z), (s * (math.cos(a) + .10), .20, math.sin(a) - .62), L * k * (.88 + .28 * rnd(i)), W * k * (.86 + .3 * rnd(i + 5)), (s * .35 * math.cos(a), -1, .15), (s * (.10 + .30 * rnd(i + 2)), .04 - .16 * rnd(i + 4), .06 + .16 * rnd(i + 1)), .55, cong=-.1, nhon=1.7), 0)
+        # chỏm kem cạnh sừng và trên tai, lọn lửa sau tai
+        for a, y, L, W, c in ((52, -.88, .46, .20, 0), (34, -.84, .50, .21, 0), (40, -.46, .84, .27, 1), (14, -.46, .80, .26, 1)):
+            a = math.radians(a)
+            them(lock((s * .78 * math.cos(a), y, 2.28 + .72 * math.sin(a)), (s * math.cos(a), .35, math.sin(a) + .05), L * k, W * k, (s * .3, -1, .2), (s * .10, .20, .34), .46, cong=.2), c)
         if lon:   # bờm dài bay ra sau
-            for j in range(9):
-                a = math.radians(70 - 17 * j)
-                L = 1.30 + .55 * rnd(i)
-                b.them(lock((s * .66 * math.cos(a), -.42, 2.16 + .62 * math.sin(a)), (s * .42 * math.cos(a), 1, .30 * math.sin(a) - .05), L, .20 + .05 * rnd(i + 3), (s * 1, .2, .3), (s * .10, .05, .30 * math.sin(j * 1.7) - .12), rows=13), (0, .5, 1)[j % 3], i)
-                i += 1
-    # mào lửa trên trán: quạt lọn dựng, lớp sau cao hơn; giữa là chiếc lá vàng
-    for y, z, n, L, W, mo, c in ((-1.10, 2.86, 5, .60, .200, 40, 1), (-.78, 2.90, 5, .72, .215, 44, 1), (-.42, 2.78, 4, .66, .21, 48, 1), (-1.36, 2.72, 3, .40, .150, 40, .5)):
-        for j in range(n):
-            u = j / (n - 1) * 2 - 1
-            a = math.radians(u * mo)
-            b.them(lock((u * .20, y, z - .05 * u * u), (math.sin(a) * .9, .42, math.cos(a)), L * k * (1 - .28 * abs(u)) * (.9 + .2 * rnd(i)), W * k, (0, -1, .35), (.22 * u, .50, -.02)), c, i)
-            i += 1
+            for j in range(7):
+                a = math.radians(66 - 21 * j)
+                them(lock((s * .62 * math.cos(a), -.40, 2.16 + .60 * math.sin(a)), (s * .46 * math.cos(a), 1, .30 * math.sin(a) - .05), 1.45 + .55 * rnd(i), .27 + .05 * rnd(i + 3), (s * 1, .2, .3), (s * .14, .05, .34 * math.sin(j * 1.7) + .10), .42, rows=12, cong=.5), (0, .5, 1)[j % 3])
+    # mào lửa: vài lọn to vuốt ngược, ngọn uốn cùng một chiều như lửa bay
+    for x, y, z, u, L, W, c in ((0, -.36, 3.02, -.10, 1.05, .30, 1), (-.28, -.42, 2.96, -.52, .86, .26, 1), (.28, -.42, 2.96, .30, .92, .27, 1), (-.16, -.78, 3.12, -.38, .92, .27, 1), (.14, -.78, 3.12, .06, .98, .28, 1), (.30, -.86, 3.04, .55, .66, .22, 1),
+                             (-.02, -1.10, 3.08, -.18, .74, .22, .75), (-.20, -1.14, 3.02, -.62, .52, .18, 1), (.18, -1.14, 3.04, .30, .56, .19, .75)):
+        them(lock((x, y, z), (math.sin(u), .10, math.cos(u)), L * k, W * k, (-.2 * u, -1, .30), (.62, .60, -.10), .50, cong=.35, nhon=1.45), c)
     return b
 
 
 def bom_duoi(g, e):
-    """Chóp đuôi như ngọn lửa."""
-    b, k = Bom(), .85 + .25 * (g['gai'] - .8)
-    for i, (x, z, L, c) in enumerate(((0, .60, .84, 1), (.50, .50, .72, 1), (-.50, .50, .72, 1), (.10, -.05, .92, .75), (.80, .0, .62, .75), (-.80, .0, .62, .75), (.40, -.55, .66, 1), (-.40, -.55, .66, 1), (0, 1.3, .60, .75), (0, -.9, .50, 1))):
-        b.them(lock(tuple(e + A([x * .10, -.10, z * .08])), (x, 1, z), L * k, .205 * k, (1, .1, .2) if abs(x) < .2 else (-z, .2, abs(x)), (-x * .30, .15, .45 if z >= 0 else .25)), c, i)
+    """Chóp đuôi như ngọn lửa: lọn to uốn cùng chiều, xoè hai bên."""
+    b, k = Bom(), .95 + .25 * (g['gai'] - .9)
+    for i, (x, z, L, c) in enumerate(((0, .75, .95, 1), (.55, .62, .82, 1), (-.55, .62, .82, 1), (.22, .05, 1.10, .75), (-.25, .0, 1.02, 1), (.85, .05, .66, .75), (-.85, .05, .66, .75), (.42, -.60, .74, 1), (-.42, -.60, .74, 1), (0, -.75, .70, .75), (0, 1.35, .58, 1))):
+        b.them(lock(tuple(e + A([x * .11, -.14, z * .08])), (x, 1, z), L * k, .27 * k, (1, .1, .2) if abs(x) < .3 else (-z, .2, abs(x)), (-x * .25 + .22, .05, .80), .5, cong=.30, nhon=1.5), c, i)
     return b
 
 
 def tai(s, k):
     """Tai lá: mặt ngoài màu da, lòng tai là tấm riêng."""
     d, nm = (s * 1, .18, .30), (s * .28, -1, .10)
-    v, f, _ = lock((0, 0, 0), d, .66 * k, .235 * k, nm, (s * .02, .10, .10), .30, 14, 14)
+    v, f, _ = lock((0, 0, 0), d, .80 * k, .27 * k, nm, (s * .02, .10, .16), .30, 14, 14)
     o = Vector(nm).normalized() * (.050 * k)
-    v2, f2, _ = lock(tuple(o + Vector((s * .08, 0, .02))), d, .50 * k, .150 * k, nm, (s * .02, .10, .10), .26, 12, 12)
+    v2, f2, _ = lock(tuple(o + Vector((s * .08, 0, .02))), d, .62 * k, .180 * k, nm, (s * .02, .10, .16), .26, 12, 12)
     return (v, f), (v2, f2)
 
 
-def mouth(w, h, n=17):
-    """Viền miệng cười: mép trên hơi nhô giữa, đáy tròn; cùng số điểm để JS nội suy ngậm <-> há."""
-    y = moi
-    top = [(-w + 2 * w * i / n, y(-w + 2 * w * i / n)) for i in range(n + 1)]
-    return top + [(w * math.cos(math.pi * i / n), y(w) + (y(0) - y(w) - h) * math.sin(math.pi * i / n) ** .72) for i in range(1, n)]
-
-
-def moi(x):
-    return 1.80 + .085 * (x / .30) ** 2 - .022 * math.cos(min(1, abs(x) / .22) * math.pi)
-
-
-def tongue(w, h, n=24):
-    return [(w * math.cos(2 * math.pi * i / n), 1.80 - h * .70 + h * .27 * math.sin(2 * math.pi * i / n)) for i in range(n)]
-
-
-def build(no, out, target=6800):
+def build(no, out, target=5600):
     g = GD[no]
     reset()
     B, tail, n = rig(g)
@@ -281,7 +264,7 @@ def build(no, out, target=6800):
     y1 = tail[6][1] + .10
     while y < y1:
         u = (y - n[1]) / (y1 - n[1])
-        sz = .30 * (1 - .50 * u)
+        sz = .36 * (1 - .50 * u)
         top.append((y, sz))
         y += sz * .80 * g['gai'] ** .8 + .02
     for y, sz in top:
@@ -291,12 +274,12 @@ def build(no, out, target=6800):
         up = Vector((0, nr.y, max(.35, nr.z))).normalized()
         h = sz * g['gai'] ** .8
         fw = Vector((0, up.z, -up.y))
-        rigid(lock(hit - up * .06 * h - fw * .25 * h, up * .85 + fw * .55, 1.35 * h, .42 * h, (1, 0, 0), tuple(fw * .45), .50)[:2], 1, at=hit)
+        rigid(lock(hit - up * .06 * h - fw * .25 * h, up * .95 + fw * .35, 1.30 * h, .46 * h, (1, 0, 0), tuple(fw * .70), .50)[:2], 1, at=hit)
     e = A(tail[7])
     for s, h in ((-1, 'T'), (1, 'P')):
         for bone, cx, cy in (('ct3', .38, -.78), ('cs4', .42, .33)):
             for dx in (-.135, 0, .135):
-                rigid(ball((s * (cx + dx), cy + abs(dx) * .4 - .105, .115), (.066, .095, .070), 10, 8,
+                rigid(ball((s * (cx + dx), cy + abs(dx) * .4 - .105, .115), (.078, .105, .080), 10, 8,
                            lambda x, y, z: (x * (1 - .35 * max(0, -y)), y, z - .25 * max(0, -y) ** 2)), 2, bone=bone + h)
     o = add('Rong', vs, fs, da)
     o.data.calc_loop_triangles()
@@ -350,44 +333,31 @@ def build(no, out, target=6800):
     o.parent = arm
     o.modifiers.new('a', 'ARMATURE').object = arm
 
-    # nét mặt ở kích thước chuẩn; JS gắn vào xương đầu với tỉ lệ hs, gốc N0
+    # mắt, mày, miệng vẽ thẳng trên da bằng shader (rong3d/rong.js); ở đây chỉ có sừng, tai, bờm. JS gắn vào xương đầu với tỉ lệ hs, gốc N0
     hv, hf = cubes(lambda q: head(q, g), [-1.1, -2.5, 1.2], [1.1, .1, 3.2], .04)
     face = Skin(([Vector(q) for q in hv], [tuple(int(i) for i in q) for q in hf]))
-    nau, sung, vay = mat('Net', '#4a2a2a', .5), mat('Sung', '#ffffff', .35), mat('Vay', '#ffffff', .55)
+    sung, vay = mat('Sung', '#ffffff', .35), mat('Vay', '#ffffff', .55)
     for s, h in ((-1, 'T'), (1, 'P')):
-        q, nr = face.at(s * .475, 2.30)
-        empty('Mat' + h, tuple(q))
-        empty('MatHuong' + h, tuple(q + nr))
-        m = face.at(s * .44, 2.70, .02)[0]
-        add('May' + h, *tube(face.line([(s * .29, 2.665), (s * .37, 2.715), (s * .47, 2.720), (s * .57, 2.660)], .030), lambda t: .046 * math.sin(math.pi * (.14 + .80 * t)) ** .8, 10, 6, 4), mat('May', '#ffffff', .6), pivot=tuple(m))
-        k = g['sung']                            # sừng nai: thân cong ra ngoài, hai nhánh tròn đầu
-        b0 = Vector((s * .40, -.76, 2.80))
+        empty('Mat' + h, tuple(face.at(s * .47, 2.30)[0]))
+        k = g['sung']                            # sừng nai mập, đầu tròn: thân cong ra ngoài, nhánh trước thấp, nhánh trên ngắn
+        b0 = Vector((s * .42, -.78, 2.92))
         P = lambda x, y, z: b0 + Vector((s * x, y, z)) * k
-        R = lambda a, b: (lambda t: (a + (b - a) * t) * k ** .7)
-        add('Sung' + h, *join(tube([b0, P(.13, .02, .20), P(.32, .06, .40), P(.40, .08, .64), P(.36, .06, .88)], R(.160, .105), 14, 7, 6),
-                              tube([P(.26, .05, .34), P(.48, .0, .40), P(.68, -.03, .50), P(.76, -.03, .66)], R(.108, .084), 12, 6, 6),
-                              tube([P(.39, .08, .60), P(.52, .16, .70), P(.60, .20, .82)], R(.092, .076), 12, 6, 6)), sung, pivot=tuple(b0))
-        pv = Vector((s * .84, -.70, 2.36))
+        R = lambda a, b: (lambda t: (a + (b - a) * t) * k ** .8)
+        add('Sung' + h, *join(tube([b0, P(.13, .03, .20), P(.30, .08, .40), P(.38, .10, .64), P(.33, .06, .90)], R(.185, .118), 16, 7, 6),
+                              tube([P(.22, .06, .30), P(.44, -.03, .33), P(.64, -.07, .43), P(.72, -.07, .60)], R(.125, .092), 14, 6, 6),
+                              tube([P(.37, .10, .58), P(.50, .16, .68), P(.58, .19, .82)], R(.108, .084), 14, 6, 6)), sung, pivot=tuple(b0))
+        pv = Vector((s * .84, -.72, 2.36))
         a, b = tai(s, g['tai'])
         add('Tai' + h, [pv + q for q in a[0]], a[1], vay, pivot=tuple(pv))
         add('Trong' + h, [pv + q for q in b[0]], b[1], mat('Trong', '#ffffff', .6), pivot=tuple(pv))
-        q, nr = face.at(s * .135, 2.085)
-        add('Mui' + h, *ball(q + nr * .002, (.032, .020, .017), 14, 10), nau)
     b = bom_dau(g, face)
     b.xuat('Bom', mat('Bom', '#ffffff', .6), (0, 0, 0))
+    b = Bom()                                    # râu để riêng vì không đổ bóng (bóng râu làm bẩn ngực)
+    for s in (-1, 1):
+        b.them(rau(s, g['mom'], 0), .5, s)
+    b.xuat('Rau', mat('Bom', '#ffffff', .6), (0, 0, 0))
     b = bom_duoi(g, e)
     b.xuat('LongDuoi', mat('Bom', '#ffffff', .6), tuple(tail[6]))
-    lines = [tube(face.line([(x, moi(x) + (.02 if abs(x) > .36 else 0)) for x in (-.40, -.34, -.27, -.20, -.10, 0, .10, .20, .27, .34, .40)], .004), lambda t: .0125 * (.5 + .5 * math.sin(math.pi * t)), 8, 5, 3)]
-    add('Mieng', *join(*lines), nau)
-    dark, pink = mat('Mom', '#7a2433', .6), mat('Luoi', '#f58a92', .5)
-    for k, w, h in (('Mo', .295, .335), ('Ngam', .20, .006)):
-        add('Mom' + k, *face.patch(mouth(w, h), .020, 7), dark)
-        add('Luoi' + k, *face.patch(tongue(w * .62, h), .036, 6), pink)
-    fg = []
-    for s in (-1, 1):
-        q, nr = face.at(s * .185, moi(.185) + .012, .012)
-        fg.append(ball(q + Vector((0, 0, -.036)), (.030, .022, .052), 12, 10, lambda x, y, z: (x * (.35 + .65 * min(1, (z + 1) / 1.1)), y, z)))
-    add('Nanh', *join(*fg), mat('Nanh', '#ffffff', .3))
     export(os.path.join(out, f'rong-{no + 1}.glb'), attributes=True)
     print('giai đoạn', no + 1, 'đỉnh', len(p), 'cổ', n)
     return dict(hs=hs, n=[float(n[0]), float(n[2]), float(-n[1])], mom=g['mom'])
