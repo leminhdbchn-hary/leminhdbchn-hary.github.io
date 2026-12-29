@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lai giống rồng</title>
-<meta name="claude:search" content="Bản thử trò lai giống rồng 3D. Chọn hai bé rồng hoạt hình để ghép ra trứng mới, chăm sóc cho trứng nở, con pha màu, sừng, cánh của bố mẹ. Có cuốn sưu tập 12 giống từ thường tới cực hiếm. Tương tự Dragon City, nuôi thú ảo.">
+<meta name="claude:search" content="Bản thử trò lai giống rồng 3D. Chọn hai bé rồng hoạt hình để ghép ra trứng mới, chăm sóc cho trứng nở, con pha màu, sừng, cánh của bố mẹ. Có cuốn sưu tập 30 giống, mỗi giống một tài riêng, năm tuổi, bốn cảnh chơi, tủ phụ kiện và Ngọc Rồng. Tương tự Dragon City, nuôi thú ảo.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff6ec,#1d1715);--the:light-dark(#fff,#2a211e);--ink:light-dark(#33211b,#f8ece2);--mo:light-dark(#78604f,#c3ab9b);--nhan:light-dark(#0c7a6c,#4fd0bc);--chu:light-dark(#fff,#0f2925);--ke:light-dark(#ecd9c6,#44352f);--b1:light-dark(#2f63c4,#8ab4ff);--b2:light-dark(#a85a00,#ffc24a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -14,6 +14,10 @@ section{background:var(--the);border-radius:18px;padding:14px;margin-top:12px}[h
 #cho{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px;color:var(--mo)}#tt{font-weight:650;min-height:1.5em;margin:10px 2px 0}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--nhan);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
 .tab{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--the);border-radius:15px;padding:4px;margin-top:10px}.tab button{border:0;background:none;border-radius:12px;min-height:44px;font-weight:650;color:var(--mo)}.tab button[aria-selected=true]{background:var(--nhan);color:var(--chu)}
+.nho{margin:14px 0 0;font-size:14px;font-weight:700}.chip{background:var(--bg);border:1.5px solid transparent;border-radius:12px;padding:7px 12px;min-height:44px;font-size:14px}.chip[aria-pressed=true]{border-color:var(--nhan);font-weight:700}.chip small{display:block;color:var(--mo);font-size:12px;font-weight:400}
+.canhs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}.canhs button{background:var(--the);border:2px solid transparent;border-radius:14px;padding:4px 4px 6px;font-size:13px;line-height:1.25}.canhs button[aria-pressed=true]{border-color:var(--nhan);font-weight:700}.canhs span{display:block;height:44px;border-radius:10px;margin-bottom:4px;background-size:cover;background-position:50% 40%}.canhs small{display:block;color:var(--mo);font-size:12px;font-weight:400}
+.kiem{list-style:none;margin:8px 0 0;padding:0}.kiem li{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:4px 0;font-size:15px}.kiem small{display:block;color:var(--mo)}.kiem .vien{min-width:92px}
+#boqua{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;border:0;border-radius:12px;padding:9px 15px;min-height:44px;font-size:14px;font-weight:650}
 .mo{color:var(--mo);font-size:14px;margin:8px 0 0}
 .chinh{display:block;width:100%;background:var(--nhan);color:var(--chu);border:0;border-radius:14px;padding:13px 18px;font-weight:700;min-height:48px}
 .vien{background:none;border:1px solid var(--ke);border-radius:12px;padding:9px 13px;min-height:44px;font-size:14px}.hang{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
@@ -28,7 +32,8 @@ dialog{border:0;border-radius:22px;background:var(--the);color:var(--ink);width:
 @media(prefers-reduced-motion:reduce){.th i{transition:none}}
 </style></head><body><main>
 <div class="dong dau"><h1>Lai giống rồng</h1><span class="ngoc" id="ngoc" aria-label="Số ngọc"></span></div>
-<div id="san"><canvas id="c" tabindex="0" role="img" aria-label="Bầy rồng 3D trong phòng, sau lưng là tổ trứng. Chạm vào một bé để vuốt ve."></canvas><div id="cho">Đang gọi cả bầy ra…</div></div>
+<div id="san"><canvas id="c" tabindex="0" role="img" aria-label="Bầy rồng 3D trong phòng, sau lưng là tổ trứng. Chạm vào một bé để vuốt ve."></canvas><div id="cho">Đang gọi cả bầy ra…</div><button id="boqua" hidden>Bỏ qua</button></div>
+<div class="canhs" id="canhs" role="group" aria-label="Cảnh chơi"></div>
 <div id="tt" aria-live="polite"></div>
 <section id="moi" hidden></section>
 <div class="tab" role="tablist"><button role="tab" data-t="lai">Lai giống</button><button role="tab" data-t="bay">Bầy rồng</button><button role="tab" data-t="st">Sưu tập</button></div>
@@ -38,93 +43,136 @@ dialog{border:0;border-radius:22px;background:var(--the);color:var(--ink);width:
 </div>
 <div id="t-bay" hidden><section><div class="dong"><h2>Bầy rồng</h2><span class="mo" id="sobe" style="margin:0"></span></div><div class="luoi" id="be"></div></section><section id="ctbe"></section></div>
 <div id="t-st" hidden><section><div class="dong"><h2>Cuốn sưu tập</h2><b id="sost"></b></div><span class="th" style="margin-top:8px"><i id="thst"></i></span><div class="luoi st" id="st"></div><p class="mo">Chạm vào một ô để xem giống đó, hoặc xem gợi ý nếu chưa có.</p></section></div>
-<section><h2>Nút chơi thử</h2><div class="hang" id="sk"></div><p class="mo">Phần này chỉ có ở bản thử. Trong app thật, ngọc và điểm ấp trứng đến từ việc chăm rồng, ghi sổ và góp tiết kiệm mỗi ngày.</p></section>
+<section><div class="dong"><h2>Kiếm Ngọc Rồng</h2><b id="ngayso"></b></div><ul class="kiem" id="kiem"></ul><p class="mo">Đây là bản thử nên bạn bấm thay cho việc thật. Trong app, ngọc tự cộng khi bạn ghi sổ, nhận lương, góp tiết kiệm. Tiêu nhiều không bị trừ ngọc.</p><div class="hang"><button class="chinh" data-s="ngay" id="ngay">Sống trọn một ngày</button></div></section>
+<section><h2>Nút chơi thử</h2><div class="hang" id="sk"></div></section>
 </main><dialog id="hop" aria-labelledby="hopt"></dialog>
 <script type="module">
 import {MAU,KIEU} from './rong3d/rong.js';
-import {GIONG,BAC,SUNG,CANH,HE,CAN_NO,GIA,DU_LON,HEN,tiLe,laiGiong,bangMau} from './rong3d/giong.js';
-const $=i=>document.getElementById(i),MOC=[0,200,600,900],TUOI=['Rồng con','Thiếu niên','Trưởng thành'],KHOA='rong_lai1',TOI_DA=5;
+import {GIONG,BAC,SUNG,CANH,DANG_TEN,TAI,PK,O_PK,HE,NGAY_NO,GIA,GIA_CANH,DU_LON,TUOI,MOC,KIEM,tiLe,laiGiong,bangMau} from './rong3d/giong.js';
+const $=i=>document.getElementById(i),KHOA='rong_lai2',TOI_DA=6,KHACH=900;
 const H=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-/* be: mọi bé đang có {m: mã, d: điểm lớn, và với bé lai: g giống, bm bố mẹ, sungL, canhL, tuS, tuC, tuK, kieu, mau}; trung: như be, thêm ap = điểm đã ấp; phong: mã các bé đang ở trong phòng */
-const DAU=()=>({ngoc:40,be:[640,120,260,60,330,90,40].map((d,m)=>({m,d})),trung:[],phong:[0,1,3,5],co:[],xui:0,so:7,ngay:0,chon:0});
-let D=DAU(),p=null,cap=[],dem=false,ban=null,xemHet=false,xoa=0,tab='lai';
-try{const x=JSON.parse(localStorage.getItem(KHOA));if(x&&x.be?.length>=7&&Array.isArray(x.trung))D={...DAU(),...x};}catch{}
+const CANHS={nha:['Trong nhà','./rong3d/phong-ngay.jpg'],vuon:['Khu vườn','./rong3d/canh-vuon-ngay.jpg'],co:['Bãi cỏ','./rong3d/canh-co-ngay.jpg'],may:['Trên mây','./rong3d/canh-may-ngay.jpg']};
+/* be: mọi bé đang có {m: mã, d: điểm lớn, pk: đồ đang mặc, và với bé lai: g giống, bm bố mẹ, sungL, canhL, tuS, tuC, tuK, kieu, mau}; trung: như be, thêm no = ngày nở;
+   phong: mã các bé đang ở ngoài sân; tu: phụ kiện đã có; mo: cảnh đã mở; ngay: ngày thứ mấy; lam: việc đã làm {mã: [ngày làm gần nhất, số lần trong ngày]} */
+const DAU=()=>({ngoc:20,be:[640,300,120,40,8,520,90].map((d,m)=>({m,d,pk:{}})),trung:[],phong:[0,1,3,4],co:[],xui:0,so:7,ngay:1,chuoi:0,chon:0,tu:['nonla','no','kinhtron','khan'],mo:['nha','vuon'],canh:'nha',lam:{}});
+let D=DAU(),p=null,cap=[],dem=false,ban=null,xemHet=false,xoa=0,tab='lai',khach=null;
+const doc=k=>{try{return JSON.parse(localStorage.getItem(k));}catch{return null;}};
+{const x=doc(KHOA);if(x&&x.be?.length>=7&&Array.isArray(x.trung))D={...DAU(),...x};
+  else{const c=doc('rong_lai1');   /* bản thử trước: giữ lại các bé, trứng và sưu tập */
+    if(c&&c.be?.length>=7&&Array.isArray(c.trung))D={...DAU(),ngoc:c.ngoc||20,be:c.be,trung:c.trung.map(({ap,...t})=>({...t,no:1})),phong:c.phong||[0],co:c.co||[],so:c.so||7};}}
 const luu=()=>{try{localStorage.setItem(KHOA,JSON.stringify(D));}catch{}};
-[...D.be,...D.trung].forEach(c=>{if(c.g!==undefined)MAU[c.m]=bangMau(c);});
-const gd=d=>d>=600?2:d>=200?1:0,tien=d=>{const g=gd(d);return Math.min(1,(d-MOC[g])/(MOC[g+1]-MOC[g]));},be=m=>D.be.find(x=>x.m===m),co=()=>new Set(D.co),coCaTrung=()=>new Set([...D.co,...D.trung.map(t=>t.g)]);   /* giống đã có, tính cả trứng đang ấp */
+const napMau=c=>{MAU[c.m]=bangMau(c);MAU[c.m].pk=c.pk;};
+[...D.be,...D.trung].forEach(c=>{c.pk||={};if(c.g!==undefined)napMau(c);});
+const gd=d=>{let g=4;while(g&&d<MOC[g])g--;return g;},tien=d=>{const g=gd(d);return Math.min(1,(d-MOC[g])/(MOC[g+1]-MOC[g]));},be=m=>D.be.find(x=>x.m===m),co=()=>new Set(D.co),coCaTrung=()=>new Set([...D.co,...D.trung.map(t=>t.g)]);   /* giống đã có, tính cả trứng đang ấp */
 const ten=c=>c.t||(c.g===undefined?HE[c.m]:GIONG[c.g].ten),tenMa=m=>{const c=be(m);return c?ten(c):'';};
-const anh=(c,g=gd(c.d))=>`./rong3d/anh/${c.g===undefined?c.m:7+c.g}-${g?2:0}.webp`,anhG=(g,t=0)=>`./rong3d/anh/${7+g}-${t}.webp`,im=(src,k='')=>`<img src="${src}" alt="" width="256" height="256" class="${k}">`;
-const Hoa=t=>t[0].toUpperCase()+t.slice(1),pt=v=>{const x=v*100;return x<1?'<1%':Math.round(x)+'%';},bac=g=>`<small class="b${GIONG[g].bac}">${BAC[GIONG[g].bac]}</small>`;
-const vatly=q=>({id:q.m,mau:q.m,ten:ten(q),gd:gd(q.d),tien:tien(q.d)}),mm=c=>({m:c.m,g:c.g,mm:MAU[c.m]});
+const anh=(c,g=gd(c.d))=>`./rong3d/anh/${c.g===undefined?c.m:7+c.g}-${g>2?2:0}.webp`,anhG=(g,t=0)=>`./rong3d/anh/${7+g}-${t}.webp`,im=(src,k='')=>`<img src="${src}" alt="" width="256" height="256" loading="lazy" class="${k}">`;
+const Hoa=t=>t[0].toUpperCase()+t.slice(1),pt=v=>{const x=v*100;return x<1?'<1%':x<5?(Math.round(x*10)/10+'%').replace('.',','):Math.round(x)+'%';},bac=g=>`<small class="b${GIONG[g].bac}">${BAC[GIONG[g].bac]}</small>`;
+const vatly=q=>({id:q.m,mau:q.m,ten:ten(q),gd:gd(q.d),tien:tien(q.d),pk:q.pk}),mm=c=>({m:c.m,g:c.g,pk:c.pk,mm:MAU[c.m]});
 const vo=m=>`<span class="tr" style="background:radial-gradient(circle at 50% 0,#0000 7px,${m.than} 7.5px 8.5px,#0000 9px) 0 0/12px 10px,linear-gradient(${m.sang},${m.than})"></span>`;
+const nghi=()=>!p||p.dangNo;
 /* nét di truyền của một bé lai */
-const net=c=>{const tu=m=>m>=0&&tenMa(m)?' giống bé '+H(tenMa(m)):'';return [Hoa(SUNG[c.sungL])+tu(c.tuS),Hoa(CANH[c.canhL])+tu(c.tuC),'Màu pha từ bé '+H(tenMa(c.bm[0]))+' và bé '+H(tenMa(c.bm[1])),'Dáng đi '+KIEU[c.kieu].ten+tu(c.tuK)];};
+const net=c=>{const G=GIONG[c.g],tu=m=>m>=0&&tenMa(m)?' giống bé '+H(tenMa(m)):'',mac=Object.values(c.pk||{}).map(k=>PK[k].ten.toLowerCase());
+  return ['Tài: '+TAI[c.g].ten+'. '+TAI[c.g].ta,G.dang&&Hoa(DANG_TEN[G.dang]),Hoa(SUNG[c.sungL])+tu(c.tuS),c.canhL!=='khong'&&Hoa(CANH[c.canhL])+tu(c.tuC),'Màu pha từ bé '+H(tenMa(c.bm[0]))+' và bé '+H(tenMa(c.bm[1])),'Dáng đi '+KIEU[c.kieu].ten+tu(c.tuK),mac.length&&'Đang mặc '+mac.join(', ')].filter(Boolean);};
 
+/* ---------- Ngọc Rồng ---------- */
+const lanLam=k=>{const x=D.lam[k];return x&&x[0]===D.ngay?x[1]:0;};
+const conHan=([k,,,nhip,toiDa=1])=>{const x=D.lam[k];if(nhip==='ngày')return lanLam(k)<toiDa&&(k!=='them'||lanLam('ghi')>0);return nhip==='tuần'?!x||D.ngay-x[0]>=7:nhip==='tháng'?!x||D.ngay-x[0]>=30:false;};
+function cong(k){const v=KIEM.find(x=>x[0]===k);if(!conHan(v))return 0;D.lam[k]=[D.ngay,lanLam(k)+1];let n=v[2];
+  if(k==='ghi'||k==='cham')lonThem(4);   /* chăm đủ và ghi sổ, mỗi thứ nửa ngày lớn */
+  if(k==='ghi'&&++D.chuoi%7===0){n+=10;noi('Bảy ngày ghi sổ liền, thưởng thêm 10 ngọc');}
+  D.ngoc+=n;return n;}
+function lonThem(n){for(const c of D.be){const g=gd(c.d);c.d+=n;if(p&&D.phong.includes(c.m)){p.doi(c.m,gd(c.d),tien(c.d));}}}   /* bé trong hang vẫn lớn */
+function quaNgay(){if(!lanLam('ghi'))D.chuoi=0;D.ngay++;cong('mo');}
+function songMotNgay(){const n0=D.ngoc;['ghi','them','them','cham'].forEach(cong);quaNgay();return D.ngoc-n0;}
+if(!lanLam('mo')){D.lam.mo=[D.ngay,1];}
+
+function veKiem(){$('ngayso').textContent='Ngày '+D.ngay;$('kiem').innerHTML=KIEM.map(v=>{const [k,t,n,nhip,toi=1]=v,x=D.lam[k],tay=k!=='mo'&&k!=='chuoi',xong=!conHan(v);
+    const gc=k==='chuoi'?`Đang được ${D.chuoi%7}/7 ngày`:nhip==='ngày'?(toi>1?`Tối đa ${toi} lần mỗi ngày`:'Mỗi ngày một lần'):`Mỗi ${nhip} một lần`+(x&&xong?`, còn ${(nhip==='tuần'?7:30)-(D.ngay-x[0])} ngày`:'');
+    return `<li><span>${t}<small>${gc}</small></span>${tay?`<button class="vien" data-k="${k}"${xong?' disabled':''}>+${n} ngọc</button>`:`<b>+${n} ngọc</b>`}</li>`;}).join('');}
+function veCanh(){$('canhs').innerHTML=Object.entries(CANHS).map(([k,[t,a]])=>`<button data-c="${k}" aria-pressed="${D.canh===k}"${!p?' disabled':''}><span style="background-image:url(${a})"></span>${t}${D.mo.includes(k)?'':`<small>Mở ${GIA_CANH} ngọc</small>`}</button>`).join('');}
 function veLai(){
   cap=cap.filter(m=>be(m));const [a,b]=cap.map(be),tim='<svg viewBox="0 0 64 60" aria-hidden="true"><path d="M32 56C-8 28 12 2 32 20 52 2 72 28 32 56"/></svg>',o=(c,i)=>`<button data-i="${i}" class="${c?'co':''}">${c?im(anh(c))+'<b>'+H(ten(c))+'</b>':i?'Chọn bé thứ hai':'Chọn bé thứ nhất'}</button>`;
   $('cap').innerHTML=o(a,0)+tim+o(b,1);
-  let t='';if(a&&b){const c=co(),r=tiLe(mm(a),mm(b),coCaTrung(),D.xui);t='<h2>Có thể ra</h2><ul class="ra">'+r.map(([g,v])=>`<li>${im(anhG(g),c.has(g)?'':'kin')}<span>${c.has(g)?GIONG[g].ten:'Giống chưa có'} <small class="b${GIONG[g].bac}" style="color:var(--mo)">${BAC[GIONG[g].bac].toLowerCase()}</small><span class="th"><i style="width:${v*100}%"></i></span></span><b>${pt(v)}</b></li>`).join('')+'</ul>';}
+  let t='';if(a&&b){const c=co(),r=tiLe(mm(a),mm(b),coCaTrung(),D.xui),dong=([g,v])=>`<li>${im(anhG(g),c.has(g)?'':'kin')}<span>${c.has(g)?GIONG[g].ten:'Giống chưa có'} <small class="b${GIONG[g].bac}">${BAC[GIONG[g].bac].toLowerCase()}</small><span class="th"><i style="width:${v*100}%"></i></span></span><b>${pt(v)}</b></li>`;
+    t='<h2>Có thể ra</h2><ul class="ra">'+r.slice(0,6).map(dong).join('')+'</ul>'+(r.length>6?`<details><summary>Xem thêm ${r.length-6} giống</summary><ul class="ra">${r.slice(6).map(dong).join('')}</ul></details>`:'');}
   $('ra').innerHTML=t;
-  const non=[a,b].filter(c=>c&&c.d<DU_LON),day=D.trung.length>=6;
-  $('lai').textContent=`Ghép đôi, tốn ${GIA} ngọc`;$('lai').disabled=!p||p.dangNo||!a||!b||non.length>0||D.ngoc<GIA||day;
-  $('lydo').textContent=day?'Tổ đã đủ 6 quả trứng, cho nở bớt rồi lai tiếp.':non.length?`Bé ${ten(non[0])} còn nhỏ, cần thêm ${DU_LON-non[0].d} điểm chăm sóc nữa.`:D.ngoc<GIA?`Còn thiếu ${GIA-D.ngoc} ngọc. Mỗi điểm chăm sóc được một viên.`:D.xui>=HEN?'Bốn lần rồi chưa có giống mới, lần này chắc chắn ra giống mới nếu cặp này còn giống bạn chưa có.':`Bé từ ${DU_LON} điểm chăm sóc trở lên là ghép đôi được. Hai bé lai với nhau dễ ra con hiếm hơn.`;
-  $('chonbm').innerHTML=D.be.map(c=>`<button class="o" data-m="${c.m}" aria-pressed="${cap.includes(c.m)}"${c.d<DU_LON?' disabled':''}>${im(anh(c))}${H(ten(c))}${c.d<DU_LON?`<small>còn ${DU_LON-c.d} điểm</small>`:''}</button>`).join('');
-  $('to').innerHTML='<h2>Tổ trứng</h2>'+(D.trung.length?D.trung.map(c=>{const n=CAN_NO[GIONG[c.g].bac],x=Math.min(n,c.ap);return `<div class="trung">${vo(MAU[c.m])}<span>Trứng của ${H(tenMa(c.bm[0]))} và ${H(tenMa(c.bm[1]))}<span class="th"><i style="width:${x/n*100}%"></i></span><small class="mo">${x>=n?'Sẵn sàng nở':'Ấp được '+x+'/'+n+' điểm chăm sóc'}</small></span><button class="chinh" data-no="${c.m}"${x<n||!p||p.dangNo?' disabled':''}>Cho nở</button></div>`;}).join(''):'<p class="mo">Chưa có quả nào. Ghép đôi hai bé để có trứng.</p>');
+  const non=[a,b].filter(c=>c&&c.d<DU_LON),day=D.trung.length>=6,het=D.co.length+D.trung.length>=GIONG.length;
+  $('lai').textContent=`Ghép đôi, tốn ${GIA} ngọc`;$('lai').disabled=nghi()||!a||!b||non.length>0||D.ngoc<GIA||day;
+  $('lydo').textContent=day?'Tổ đã đủ 6 quả trứng, cho nở bớt rồi lai tiếp.':non.length?`Bé ${ten(non[0])} còn rất nhỏ, lớn tới tuổi Nhỏ mới ghép đôi được (thêm ${DU_LON-non[0].d} điểm).`:D.ngoc<GIA?`Còn thiếu ${GIA-D.ngoc} ngọc. Xem cách kiếm ở phía dưới.`:D.xui&&!het?'Lần trước ra giống trùng, nên lần này chắc chắn ra giống bạn chưa có.':'Bé từ tuổi Nhỏ trở lên là ghép đôi được. Hai bé lai với nhau dễ ra con hiếm hơn. Con có thể thừa hưởng phụ kiện bố mẹ đang mặc.';
+  $('chonbm').innerHTML=D.be.map(c=>`<button class="o" data-m="${c.m}" aria-pressed="${cap.includes(c.m)}"${c.d<DU_LON?' disabled':''}>${im(anh(c))}${H(ten(c))}<small>${TUOI[gd(c.d)]}</small></button>`).join('');
+  $('to').innerHTML='<h2>Tổ trứng</h2>'+(D.trung.length?D.trung.map(c=>{const n=NGAY_NO[GIONG[c.g].bac],con=Math.max(0,c.no-D.ngay);return `<div class="trung">${vo(MAU[c.m])}<span>Trứng của ${H(tenMa(c.bm[0]))} và ${H(tenMa(c.bm[1]))}<span class="th"><i style="width:${(n-con)/n*100}%"></i></span><small class="mo">${con?`Còn ${con} ngày nữa nở`:'Sẵn sàng nở'}</small></span><button class="chinh" data-no="${c.m}"${con||nghi()?' disabled':''}>Cho nở</button></div>`;}).join(''):'<p class="mo">Chưa có quả nào. Ghép đôi hai bé để có trứng.</p>');
 }
 function veBay(){
-  $('sobe').textContent=`${D.be.length} bé, ${D.phong.length} bé trong phòng`;
-  $('be').innerHTML=D.be.map(c=>`<button class="o" data-m="${c.m}" aria-pressed="${c.m===D.chon}">${im(anh(c))}${H(ten(c))}<small>${TUOI[gd(c.d)]}</small>${D.phong.includes(c.m)?'<i>Phòng</i>':''}</button>`).join('');
-  const c=be(D.chon)||D.be[0],g=gd(c.d),trong=D.phong.includes(c.m);
-  $('ctbe').innerHTML=`<div class="ct">${im(anh(c))}<div><h3>Bé ${H(ten(c))}</h3>${c.g===undefined?'<small class="mo">Bé gốc</small>':bac(c.g)}<ul>${(c.g===undefined?['Sừng nai vàng','Dáng đi '+KIEU[c.m].ten]:net(c)).map(x=>'<li>'+x+'</li>').join('')}</ul></div></div><span class="th" style="margin-top:12px"><i style="width:${(g+tien(c.d))/3*100}%"></i></span><p class="mo">${TUOI[g]}, ${c.d} điểm chăm sóc.${g<2?` Còn ${MOC[g+1]-c.d} điểm nữa thành ${TUOI[g+1].toLowerCase()}.`:''}</p><div class="hang"><button class="vien" data-v="phong"${!p||p.dangNo||(trong&&D.phong.length<2)?' disabled':''}>${trong?'Cho vào hang nghỉ':'Cho ra phòng chơi'}</button><button class="vien" data-v="tai"${!p||p.dangNo||!trong?' disabled':''}>Trổ tài</button><button class="vien" data-v="lon"${!p||p.dangNo||g>1?' disabled':''}>Cho lớn thử</button></div>`;
+  $('sobe').textContent=`${D.be.length} bé, ${D.phong.length}/${TOI_DA} bé ngoài sân`;
+  $('be').innerHTML=D.be.map(c=>`<button class="o" data-m="${c.m}" aria-pressed="${c.m===D.chon}">${im(anh(c))}${H(ten(c))}<small>${TUOI[gd(c.d)]}</small>${D.phong.includes(c.m)?'<i>Sân</i>':''}</button>`).join('');
+  const c=be(D.chon)||D.be[0],g=gd(c.d),trong=D.phong.includes(c.m),x=nghi()?' disabled':'';
+  $('ctbe').innerHTML=`<div class="ct">${im(anh(c))}<div><h3>Bé ${H(ten(c))}</h3>${c.g===undefined?'<small class="mo">Bé gốc</small>':bac(c.g)}<ul>${(c.g===undefined?['Sừng nai vàng','Dáng đi '+KIEU[c.m].ten]:net(c)).map(x=>'<li>'+x+'</li>').join('')}</ul></div></div><span class="th" style="margin-top:12px"><i style="width:${(g+tien(c.d))/5*100}%"></i></span><p class="mo">Tuổi ${TUOI[g]}.${g<4?` Còn khoảng ${Math.ceil((MOC[g+1]-c.d)/8)} ngày nữa thành ${TUOI[g+1].toLowerCase()}.`:''}</p>
+    <div class="hang"><button class="vien" data-v="tai"${x}>Trổ tài</button><button class="vien" data-v="phong"${x||(trong&&D.phong.length<2?' disabled':'')}>${trong?'Cho vào hang nghỉ':'Cho ra sân chơi'}</button><button class="vien" data-v="lon"${g>3?' disabled':x}>Cho lớn thử</button></div>
+    <p class="nho">Tủ đồ ${D.tu.length}/${Object.keys(PK).length} món</p>${Object.entries(O_PK).map(([o,t])=>{const ds=D.tu.filter(k=>PK[k]?.o===o);return ds.length?`<div class="hang" role="group" aria-label="${t}">${ds.map(k=>`<button class="chip" data-pk="${k}" aria-pressed="${c.pk[o]===k}">${PK[k].ten}</button>`).join('')}</div>`:'';}).join('')}<p class="mo">Chạm để mặc, chạm lần nữa để cởi. Bé con nở ra có khi mang theo món mới, món đó vào tủ cho cả bầy dùng.</p>`;
 }
 function veSt(){
   const c=co(),n=c.size;$('sost').textContent=n+'/'+GIONG.length;$('thst').style.width=n/GIONG.length*100+'%';
-  $('st').innerHTML=GIONG.map((G,g)=>{const x=c.has(g)||xemHet;return `<button class="o" data-g="${g}">${im(anhG(g,x?2:0),x?'':'kin')}${x?G.ten:'Chưa có'}${bac(g)}</button>`;}).join('');
+  $('st').innerHTML=BAC.map((B,b)=>{const ds=GIONG.map((_,g)=>g).filter(g=>GIONG[g].bac===b);return `<h3 class="nho" style="grid-column:1/-1">${B} <span class="mo">${ds.filter(g=>c.has(g)).length}/${ds.length}</span></h3>`+ds.map(g=>{const x=c.has(g)||xemHet;return `<button class="o" data-g="${g}">${im(anhG(g,x?2:0),x?'':'kin')}${x?GIONG[g].ten:'Chưa có'}<small>${x?TAI[g].ten:''}</small></button>`;}).join('');}).join('');
 }
-function ve(){$('ngoc').textContent=D.ngoc+' ngọc';document.querySelectorAll('.tab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));for(const t of ['lai','bay','st'])$('t-'+t).hidden=t!==tab;veLai();veBay();veSt();$('sk').querySelectorAll('button').forEach(b=>b.disabled=b.dataset.s!=='het'&&b.dataset.s!=='lai'&&(!p||p.dangNo));ban=p?p.dangNo:null;}
+function ve(){$('ngoc').textContent=D.ngoc+' ngọc';document.querySelectorAll('.tab button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===tab));for(const t of ['lai','bay','st'])$('t-'+t).hidden=t!==tab;veLai();veBay();veSt();veKiem();veCanh();$('ngay').disabled=nghi();$('sk').querySelectorAll('button').forEach(b=>b.disabled=b.dataset.s!=='het'&&b.dataset.s!=='lai'&&nghi());ban=p?p.dangNo:null;}
 const noi=t=>{$('tt').textContent=/[.!?]$/.test(t)?t:t+'.';},len=()=>$('san').scrollIntoView({block:'start',behavior:'smooth'});
-/* đưa các bé cần thiết vào phòng, quá chỗ thì bé cũ nhất về hang */
+/* đưa các bé cần thiết ra sân, quá chỗ thì bé cũ nhất về hang */
 async function vaoPhong(can,toiDa=TOI_DA){let ds=D.phong.filter(m=>be(m));for(const m of can)if(!ds.includes(m))ds.push(m);while(ds.length>toiDa){const i=ds.findIndex(m=>!can.includes(m));if(i<0)break;ds.splice(i,1);}
-  if(ds.join()===D.phong.join())return true;const r=p.doiBay(ds.map(m=>vatly(be(m))));ve();const ok=await r;if(ok){D.phong=ds;luu();}ve();return ok;}
+  if(ds.join()===D.phong.join()&&khach===null)return true;const r=p.doiBay(ds.map(m=>vatly(be(m))));ve();const ok=await r;if(ok){D.phong=ds;khach=null;luu();}ve();return ok;}
 const loi=e=>{console.error(e);noi('Chưa tải được mô hình. Kiểm tra mạng rồi thử lại');ve();};
 /* gợi ý: hai cặp bé gốc dễ ra giống g nhất */
-function goiY(g){if(g===11)return 'Chỉ ra khi cả hai bên đều là rồng lai, cặp nào cũng được, tỉ lệ 8%.';if(g===10)return 'Cặp nào cũng có 3%, hai bên đều là rồng lai thì 6%.';
+function goiY(g){if(g===11)return 'Chỉ ra khi cả hai bên đều là rồng lai, cặp nào cũng được, tỉ lệ 4%.';if(g===10||g===28)return 'Cặp nào cũng có 1,5%, hai bên đều là rồng lai thì 2,5%.';
+  if(GIONG[g].bac===2){let m=null;for(let a=0;a<GIONG.length;a++)for(let b=a+1;b<GIONG.length;b++){if(GIONG[a].bac===2||GIONG[b].bac===2)continue;const v=tiLe({m:99,g:a},{m:98,g:b}).find(x=>x[0]===g);if(v&&(!m||v[1]>m[0]))m=[v[1],a,b];}return `Chỉ ra khi cả hai bên đều là rồng lai. Dễ nhất: ${GIONG[m[1]].ten} ghép ${GIONG[m[2]].ten} (${pt(m[0])}).`;}
   const r=[];for(let a=0;a<7;a++)for(let b=a+1;b<7;b++){const v=tiLe({m:a},{m:b}).find(x=>x[0]===g);if(v)r.push([v[1],a,b]);}r.sort((x,y)=>y[0]-x[0]);return 'Dễ ra nhất: '+r.slice(0,2).map(([v,a,b])=>`${HE[a]} ghép ${HE[b]} (${pt(v)})`).join(', ')+'.';}
-function moGiong(g){const G=GIONG[g],x=D.co.includes(g)||xemHet;$('hop').innerHTML=`<h3 id="hopt">${x?G.ten:'Giống chưa có'}</h3>${bac(g)}<div class="hai"><span>${im(anhG(g,0),x?'':'kin')}Rồng con</span><span>${im(anhG(g,2),x?'':'kin')}Trưởng thành</span></div>${x?`<p>${G.ta}</p><p class="mo">${Hoa(SUNG[G.sungL])}, ${CANH[G.canhL]}.</p>`:''}<p>${goiY(g)}</p><button class="chinh">Đóng</button>`;$('hop').showModal();}
-$('hop').onclick=e=>{if(e.target===$('hop')||e.target.closest('button'))$('hop').close();};
+function moGiong(g){const G=GIONG[g],x=D.co.includes(g)||xemHet;$('hop').innerHTML=`<h3 id="hopt">${x?G.ten:'Giống chưa có'}</h3>${bac(g)}<div class="hai"><span>${im(anhG(g,0),x?'':'kin')}Lúc nhỏ</span><span>${im(anhG(g,2),x?'':'kin')}Trưởng thành</span></div>${x?`<p>${G.ta}</p><p><b>Tài: ${TAI[g].ten}.</b> ${TAI[g].ta}.</p><p class="mo">${[G.dang&&Hoa(DANG_TEN[G.dang]),Hoa(SUNG[G.sungL]),Hoa(CANH[G.canhL])].filter(Boolean).join('. ')}.</p>`:''}<p>${goiY(g)}</p><div class="hang"><button class="chinh" data-moi="${g}"${nghi()?' disabled':''}>Mời ra sân xem tài</button><button class="vien" data-dong>Đóng</button></div><p class="mo">Nút mời chỉ có ở bản thử, bé khách không tính vào sưu tập.</p>`;$('hop').showModal();}
+$('hop').onclick=async e=>{const b=e.target.closest('button');if(e.target===$('hop')||b)$('hop').close();if(b?.dataset.moi)moiKhach(+b.dataset.moi);};
+async function moiKhach(g){if(nghi()||dangLai)return;dangLai=true;const G=GIONG[g],m=KHACH+g;try{
+    const pk={};if(G.ten==='Bò Sữa')pk.co='chuong';napMau({m,g,pk,sungL:G.sungL,canhL:G.canhL,kieu:g%7,mau:{}});len();noi('Đang mời '+G.ten);
+    const ds=D.phong.filter(x=>be(x)).slice(0,TOI_DA-1).map(x=>vatly(be(x)));ds.push({id:m,mau:m,ten:G.ten,gd:4,tien:.5,pk});const r=p.doiBay(ds);ve();if(await r){khach=m;p.chonBe(m);setTimeout(()=>{if(khach===m&&!nghi()){p.chonBe(m);p.taiNang();}},1400);}}
+  catch(x){loi(x);}finally{dangLai=false;ve();}}
 
 document.querySelector('.tab').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;ve();}};
 $('cap').onclick=e=>{const b=e.target.closest('button');if(b&&cap[+b.dataset.i]!==undefined){cap.splice(+b.dataset.i,1);veLai();}else if(b)$('chonbm').scrollIntoView({block:'center',behavior:'smooth'});};
 $('chonbm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=+b.dataset.m;cap=cap.includes(m)?cap.filter(x=>x!==m):cap.length<2?[...cap,m]:[cap[0],m];veLai();};
 let dangLai=false;
 $('lai').onclick=async()=>{
-  if(dangLai||!p||p.dangNo||cap.length<2||D.ngoc<GIA||D.trung.length>=6)return;dangLai=true;const [a,b]=cap.map(be);
-  try{$('moi').hidden=true;len();noi('Đang gọi hai bé ra phòng');if(!await vaoPhong([a.m,b.m]))return;
-    const c={m:D.so,d:0,ap:0,...laiGiong(mm(a),mm(b),coCaTrung(),D.xui)};MAU[c.m]=bangMau(c);
-    if(p.lai(a.m,b.m,c.m)){D.so++;D.ngoc-=GIA;D.xui=D.co.includes(c.g)||D.trung.some(t=>t.g===c.g)?D.xui+1:0;D.trung.push(c);luu();}ve();}
+  if(dangLai||nghi()||cap.length<2||D.ngoc<GIA||D.trung.length>=6)return;dangLai=true;const [a,b]=cap.map(be);
+  try{$('moi').hidden=true;len();noi('Đang gọi hai bé ra sân');if(!await vaoPhong([a.m,b.m]))return;
+    const {moi,...con}=laiGiong(mm(a),mm(b),coCaTrung(),D.xui),c={m:D.so,d:0,...con};c.no=D.ngay+NGAY_NO[GIONG[c.g].bac];napMau(c);
+    if(p.lai(a.m,b.m,c.m)){D.so++;D.ngoc-=GIA;D.xui=coCaTrung().has(c.g)?D.xui+1:0;D.trung.push(c);luu();}ve();}
   catch(e){loi(e);}finally{dangLai=false;}
 };
-$('to').onclick=async e=>{const b=e.target.closest('[data-no]');if(!b||!p||p.dangNo||dangLai)return;const m=+b.dataset.no;dangLai=true;try{$('moi').hidden=true;len();if(D.phong.length>=TOI_DA)await vaoPhong([],TOI_DA-1);p.no(m);ve();}catch(x){loi(x);}finally{dangLai=false;}};
-function daNo(m){const c=D.trung.find(x=>x.m===m);if(!c)return;D.trung=D.trung.filter(x=>x!==c);const moi=!D.co.includes(c.g),k=D.be.filter(x=>x.g===c.g).length;delete c.ap;if(k)c.t=GIONG[c.g].ten+' '+(k+1);D.be.push(c);D.phong.push(m);D.chon=m;if(moi)D.co.push(c.g);luu();const b=p.be.find(x=>x.id===m);if(b)b.ten=ten(c);
-  $('moi').innerHTML=`<div class="ct">${im(anh(c))}<div><h3>${moi?'Giống mới: ':'Thêm một bé '}${GIONG[c.g].ten}</h3>${bac(c.g)}<ul>${net(c).map(x=>'<li>'+x+'</li>').join('')}</ul></div></div><p class="mo">${GIONG[c.g].ta} Sưu tập ${D.co.length}/${GIONG.length}.</p>`;$('moi').hidden=false;ve();}
-$('be').onclick=e=>{const b=e.target.closest('button');if(!b)return;D.chon=+b.dataset.m;luu();if(p&&D.phong.includes(D.chon))p.chonBe(D.chon);veBay();};
-$('ctbe').onclick=async e=>{const k=e.target.closest('button')?.dataset.v,c=be(D.chon);if(!k||!p||p.dangNo)return;
-  try{if(k==='phong'){len();if(D.phong.includes(c.m)){const ds=D.phong.filter(m=>m!==c.m);const r=p.doiBay(ds.map(m=>vatly(be(m))));ve();if(await r)D.phong=ds;luu();}else if(await vaoPhong([c.m]))p.chonBe(c.m);ve();}
-    else if(k==='tai'){len();p.chonBe(c.m);p.taiNang();}
-    else if(k==='lon'){len();if(!D.phong.includes(c.m))await vaoPhong([c.m]);c.d=MOC[gd(c.d)+1];luu();p.doi(c.m,gd(c.d),tien(c.d));ve();}}catch(x){loi(x);}};
+$('boqua').onclick=()=>p?.boQua();
+$('to').onclick=async e=>{const b=e.target.closest('[data-no]');if(!b||nghi()||dangLai)return;const m=+b.dataset.no;dangLai=true;try{$('moi').hidden=true;len();if(D.phong.length>=TOI_DA||khach!==null)await vaoPhong([],TOI_DA-1);p.no(m);ve();}catch(x){loi(x);}finally{dangLai=false;}};
+function daNo(m){const c=D.trung.find(x=>x.m===m);if(!c)return;D.trung=D.trung.filter(x=>x!==c);const moi=!D.co.includes(c.g),k=D.be.filter(x=>x.g===c.g).length;delete c.no;if(k)c.t=GIONG[c.g].ten+' '+(k+1);D.be.push(c);D.phong.push(m);D.chon=m;if(moi)D.co.push(c.g);
+  const mon=Object.values(c.pk).filter(x=>!D.tu.includes(x));D.tu.push(...mon);luu();const b=p.be.find(x=>x.id===m);if(b)b.ten=ten(c);
+  $('moi').innerHTML=`<div class="ct">${im(anh(c))}<div><h3>${moi?'Giống mới: ':'Thêm một bé '}${GIONG[c.g].ten}</h3>${bac(c.g)}<ul>${net(c).map(x=>'<li>'+x+'</li>').join('')}</ul></div></div><p class="mo">${GIONG[c.g].ta} Sưu tập ${D.co.length}/${GIONG.length}.${mon.length?' Tủ đồ có thêm '+mon.map(x=>PK[x].ten.toLowerCase()).join(', ')+'.':''}</p>`;$('moi').hidden=false;ve();}
+$('be').onclick=e=>{const b=e.target.closest('button');if(!b)return;D.chon=+b.dataset.m;luu();if(p&&D.phong.includes(D.chon)&&!p.dangNo)p.chonBe(D.chon);veBay();};
+$('ctbe').onclick=async e=>{const t=e.target.closest('button'),k=t?.dataset.v,c=be(D.chon)||D.be[0];if(!t)return;
+  if(t.dataset.pk){const x=t.dataset.pk,o=PK[x].o;c.pk={...c.pk};if(c.pk[o]===x)delete c.pk[o];else c.pk[o]=x;if(MAU[c.m]&&c.g!==undefined)MAU[c.m].pk=c.pk;luu();if(p&&D.phong.includes(c.m))p.mac(c.m,c.pk);veBay();return;}
+  if(nghi()||dangLai)return;dangLai=true;
+  try{if(k==='phong'){len();if(D.phong.includes(c.m)){const ds=D.phong.filter(m=>m!==c.m);const r=p.doiBay(ds.map(m=>vatly(be(m))));ve();if(await r){D.phong=ds;khach=null;}luu();}else if(await vaoPhong([c.m]))p.chonBe(c.m);}
+    else if(k==='tai'){len();if(!D.phong.includes(c.m))await vaoPhong([c.m]);p.chonBe(c.m);p.taiNang();}
+    else if(k==='lon'){len();if(!D.phong.includes(c.m))await vaoPhong([c.m]);c.d=MOC[gd(c.d)+1];luu();p.doi(c.m,gd(c.d),tien(c.d));}}catch(x){loi(x);}finally{dangLai=false;ve();}};
 $('st').onclick=e=>{const b=e.target.closest('button');if(b)moGiong(+b.dataset.g);};
-$('sk').innerHTML=[['ngay','Chăm đủ một ngày (+8 điểm)'],['choi','Rủ cả bầy chơi'],['dao','Đi dạo'],['dem','Ngày / đêm'],['het','Xem hết 12 giống'],['lai','Chơi lại từ đầu']].map(([k,t])=>`<button class="vien" data-s="${k}">${t}</button>`).join('');
+$('canhs').onclick=async e=>{const b=e.target.closest('button');if(!b||!p||dangLai)return;const k=b.dataset.c;if(k===D.canh)return;
+  if(!D.mo.includes(k)){if(D.ngoc<GIA_CANH){noi(`Cảnh ${CANHS[k][0].toLowerCase()} mở bằng ${GIA_CANH} ngọc, còn thiếu ${GIA_CANH-D.ngoc} ngọc`);return;}
+    if(b.dataset.hoi!=='1'){b.dataset.hoi='1';b.querySelector('small').textContent='Bấm lại để mở';setTimeout(()=>{if(b.isConnected)veCanh();},3500);return;}}
+  dangLai=true;noi('Đang sang '+CANHS[k][0].toLowerCase());try{await p.canh(k);if(!D.mo.includes(k)){D.mo.push(k);D.ngoc-=GIA_CANH;}D.canh=k;luu();noi('Cả bầy đang ở '+CANHS[k][0].toLowerCase());}catch(x){console.error(x);noi('Chưa tải được cảnh này. Kiểm tra mạng rồi thử lại');}finally{dangLai=false;ve();}};
+$('kiem').onclick=e=>{const k=e.target.closest('[data-k]')?.dataset.k;if(!k||nghi())return;const n=cong(k);luu();ve();if(n)noi(`Được ${n} ngọc`);};
+$('ngay').onclick=()=>{if(nghi())return;const n=songMotNgay();luu();ve();if(!p.dangNo&&!p.tro)p.ghi();const s=D.trung.filter(t=>t.no<=D.ngay).length;noi(`Sang ngày ${D.ngay}: thêm ${n} ngọc${s?`, ${s} quả trứng sẵn sàng nở`:''}`);};
+$('sk').innerHTML=[['choi','Rủ cả bầy chơi'],['dao','Đi dạo'],['dem','Ngày / đêm'],['het','Xem hết 30 giống'],['ngoc','Thêm 50 ngọc'],['lai','Chơi lại từ đầu']].map(([k,t])=>`<button class="vien" data-s="${k}">${t}</button>`).join('');
 $('sk').onclick=e=>{const b=e.target.closest('button'),k=b?.dataset.s;if(!k)return;
-  if(k==='het'){xemHet=!xemHet;b.textContent=xemHet?'Che lại giống chưa có':'Xem hết 12 giống';if(xemHet)tab='st';ve();if(xemHet)$('t-st').scrollIntoView({behavior:'smooth'});return;}
-  if(k==='lai'){if(!xoa){b.textContent='Bấm lần nữa để xoá hết';xoa=setTimeout(()=>{xoa=0;b.textContent='Chơi lại từ đầu';},3500);return;}try{localStorage.removeItem(KHOA);}catch{}location.reload();return;}
-  if(!p||p.dangNo)return;
-  if(k==='ngay'){D.ngay++;D.ngoc+=8;D.trung.forEach(t=>t.ap+=8);let lon=false;D.be.forEach(c=>{const g=gd(c.d);c.d+=8;if(D.phong.includes(c.m)){if(gd(c.d)!==g)lon=true;p.doi(c.m,gd(c.d),tien(c.d));}});luu();if(!lon)p.ghi();ve();const s=D.trung.filter(t=>t.ap>=CAN_NO[GIONG[t.g].bac]).length;noi(`Ngày chăm thứ ${D.ngay}: thêm 8 ngọc, cả bầy thêm 8 điểm${s?`, ${s} quả trứng sẵn sàng nở`:''}`);}
+  if(k==='het'){xemHet=!xemHet;b.textContent=xemHet?'Che lại giống chưa có':'Xem hết 30 giống';if(xemHet)tab='st';ve();if(xemHet)$('t-st').scrollIntoView({behavior:'smooth'});return;}
+  if(k==='lai'){if(!xoa){b.textContent='Bấm lần nữa để xoá hết';xoa=setTimeout(()=>{xoa=0;b.textContent='Chơi lại từ đầu';},3500);return;}try{localStorage.removeItem(KHOA);localStorage.removeItem('rong_lai1');}catch{}location.reload();return;}
+  if(nghi())return;
+  if(k==='ngoc'){D.ngoc+=50;luu();ve();}
   else if(k==='dem'){dem=!dem;p.sang(dem);}else{len();k==='dao'?p.dao():p.choi();}};
 ve();
 try{
-  const {phong}=await import('./rong3d/phong.js');dem=new Date().getHours()>=18||new Date().getHours()<6;D.phong=D.phong.filter(m=>be(m));if(!D.phong.length)D.phong=[0];
-  p=window.__p=await phong($('c'),dem,0,{be:D.phong.map(m=>vatly(be(m))),chon:D.phong.includes(D.chon)?D.chon:D.phong[0],trung:D.trung.map(t=>t.m)});window.__D=()=>D;
-  p.S.onTT=noi;noi(p.S.tt);p.S.onDoi2=ve;p.S.onChon=m=>{D.chon=m;luu();veBay();};p.S.onNo=daNo;p.S.onTrung=()=>{tab='lai';ve();$('to').scrollIntoView({block:'center',behavior:'smooth'});};p.S.onLoi=()=>loi('mô hình');
-  p.hu0(.35);$('cho').hidden=true;ve();setInterval(()=>{if(p.dangNo!==ban)ve();},300);p.chay();
+  const {phong}=await import('./rong3d/phong.js');dem=new Date().getHours()>=18||new Date().getHours()<6;D.phong=D.phong.filter(m=>be(m)).slice(0,TOI_DA);if(!D.phong.length)D.phong=[0];
+  p=window.__p=await phong($('c'),dem,0,{nam5:true,canh:D.canh,be:D.phong.map(m=>vatly(be(m))),chon:D.phong.includes(D.chon)?D.chon:D.phong[0],trung:D.trung.map(t=>t.m)});window.__D=()=>D;
+  p.S.onTT=noi;noi(p.S.tt);p.S.onDoi2=ve;p.S.onChon=m=>{if(!be(m))return;D.chon=m;luu();veBay();};p.S.onNo=daNo;p.S.onTrung=()=>{tab='lai';ve();$('to').scrollIntoView({block:'center',behavior:'smooth'});};p.S.onLoi=()=>loi('mô hình');
+  p.hu0(.35);$('cho').hidden=true;ve();setInterval(()=>{if(p.dangNo!==ban)ve();$('boqua').hidden=!p.dangLai;},250);p.chay();
 }catch(e){console.error(e);$('cho').textContent='Chưa mở được cảnh 3D trên máy này. Thử tải lại trang.';}
 </script></body></html>
