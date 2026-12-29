@@ -127,7 +127,7 @@ export const KIEM=[['mo','Mở app',1,'ngày'],['ghi','Ghi giao dịch đầu ti
 const heCua=c=>c.g===undefined?[c.m,c.m]:GIONG[c.g].goc;
 
 /* a, b: {m: mã, g: giống (không có = bé gốc)}. coRoi: tập giống đã có; xui: số lần liên tiếp không ra giống mới. Trả về [[giống, xác suất]] từ cao xuống thấp */
-export function tiLe(a,b,coRoi=new Set(),xui=0){
+export function tiLe(a,b,coRoi=new Set(),xui=0,bui=false){
   const p=GIONG.map(()=>0),haiLai=a.g!==undefined&&b.g!==undefined,cuc=haiLai?CUC2:CUC1,con=1-2*cuc-(haiLai?.04+RIENG:0);CUC.forEach(g=>p[g]+=cuc);if(haiLai)p[11]+=.04;
   for(const x of heCua(a))for(const y of heCua(b)){if(haiLai)p[rieng(x,y)]+=RIENG/4;
     if(x===y){const r=[a,b].filter(c=>c.g!==undefined&&GIONG[c.g].bac<2).map(c=>c.g);   /* trùng hệ: con giống bố hoặc mẹ */
@@ -137,6 +137,7 @@ export function tiLe(a,b,coRoi=new Set(),xui=0){
     /* cặp này hết giống lạ thì mở ra mọi giống chưa có (giống riêng của rồng lai vẫn cần cả hai bên là rồng lai, trừ khi chỉ còn chúng) */
     if(!p.some((v,g)=>v>0&&!coRoi.has(g))){const con=GIONG.map((_,g)=>g).filter(g=>!coRoi.has(g)),ds=haiLai?con:con.filter(g=>!CHI_LAI.has(g));(ds.length?ds:con).forEach(g=>p[g]=[1,.5,.2][GIONG[g].bac]);}
     p.forEach((v,g)=>{if(coRoi.has(g))p[g]=0;else s+=v;});p.forEach((v,g)=>p[g]=v/s);}
+  if(bui){let s=0;p.forEach((v,g)=>s+=p[g]=v*(GIONG[g].bac?2:1));p.forEach((v,g)=>p[g]=v/s);}   /* bụi sao: giống hiếm và cực hiếm dễ ra gấp đôi */
   return p.map((v,g)=>[g,v]).filter(q=>q[1]>0).sort((q,r)=>r[1]-q[1]);
 }
 const HAI=[0,3,5,0,2,1,4];   /* hai bên cùng một hệ gốc mà không ai là giống thường: ra giống gần hệ đó nhất */
@@ -144,8 +145,8 @@ const so=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),hex=a=>'#'+a.map(v=>Math
 export const pha=(a,b,t)=>{const x=so(a),y=so(b);return hex(x.map((v,i)=>v+(y[i]-v)*t));};
 
 /* sinh một bé con. A, B: {m, g, mm: bảng màu đầy đủ của bố mẹ}; ngau: hàm ngẫu nhiên 0..1 */
-export function laiGiong(A,B,coRoi,xui,ngau=Math.random){
-  let r=ngau(),g=0;const t=tiLe(A,B,coRoi,xui);g=t[t.length-1][0];for(const [k,p] of t){if((r-=p)<0){g=k;break;}}
+export function laiGiong(A,B,coRoi,xui,ngau=Math.random,bui=false){
+  let r=ngau(),g=0;const t=tiLe(A,B,coRoi,xui,bui);g=t[t.length-1][0];for(const [k,p] of t){if((r-=p)<0){g=k;break;}}
   const G=GIONG[g],tu=(ten,goc)=>{const x=ngau();const c=x<.20?A:x<.40?B:null,v=c&&c.mm[ten];return v&&v!==goc&&v!=='khong'?[v,c.m]:[goc,-1];};
   const [sungL,tuS]=tu('sungL',G.sungL),[canhL,tuC]=tu('canhL',G.canhL),k=ngau()<.5?A:B;
   /* màu: giữ chất của giống, ngả về màu pha của bố mẹ; vàng kim và cầu vồng ngả rất ít */

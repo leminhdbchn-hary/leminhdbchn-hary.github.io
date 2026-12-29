@@ -7,7 +7,7 @@ const Hoa=t=>t[0].toUpperCase()+t.slice(1),pt=v=>{const x=v*100;return x<1?'<1%'
 const TIM='<svg viewBox="0 0 64 60" aria-hidden="true"><path d="M32 56C-8 28 12 2 32 20 52 2 72 28 32 56"/></svg>';
 
 export function taoLai(C){
-  const {$,H}=C;let cap=[],dang=false,xemG=-1,hoiCanh='';
+  const {$,H}=C;let cap=[],dang=false,rac=false,xemG=-1,hoiCanh='';
   const be=m=>C.D.rong.find(r=>r.m===m),ten=m=>{const r=be(m);return r?C.goi(r):'';},co=()=>new Set(C.D.rong.filter(C.la).map(r=>r.g)),coCaTrung=()=>new Set([...co(),...C.D.trungLai.map(t=>t.g)]);
   const napMau=r=>{MAU[r.m]=bangMau(r);MAU[r.m].pk=r.pk;},mm=r=>({m:r.m,g:r.g,pk:r.pk||{},mm:MAU[r.m]});
   const anhG=(g,t=0)=>`rong3d/anh/${7+g}-${t}.webp`,im=(src,k='')=>`<img src="${src}" alt="" width="256" height="256" loading="lazy" class="${k}">`,bac=g=>`<small class="nr-b${GIONG[g].bac}">${BAC[GIONG[g].bac]}</small>`;
@@ -20,13 +20,13 @@ export function taoLai(C){
 
   function veCanh(){dat('nrCanh',Object.entries(CANHS).map(([k,[t,a]])=>`<button type="button" data-c="${k}" aria-pressed="${C.canh()===k}"${C.ban()?' disabled':''}><span style="background-image:url(rong3d/${a}.jpg)"></span>${t}${C.D.mo.includes(k)?'':`<small>${hoiCanh===k?'Bấm lại để mở':'Mở '+GIA_CANH+' ngọc'}</small>`}</button>`).join(''));}
   function veCap(){
-    cap=cap.filter(be);const [a,b]=cap.map(be),D=C.D,ngoc=C.soNgoc(),o=(r,i)=>`<button type="button" data-i="${i}" class="${r?'co':''}">${r?im(C.anhBe(r))+'<b>'+H(C.goi(r))+'</b>':i?'Chọn bé thứ hai':'Chọn bé thứ nhất'}</button>`;
-    let t='';if(a&&b){const c=co(),r=tiLe(mm(a),mm(b),coCaTrung(),D.xui),dong=([g,v])=>`<li>${im(anhG(g),c.has(g)?'':'kin')}<span>${c.has(g)?GIONG[g].ten:'Giống chưa có'} <small class="nr-b${GIONG[g].bac}">${BAC[GIONG[g].bac].toLowerCase()}</small>${thanh(v*100)}</span><b>${pt(v)}</b></li>`;
+    cap=cap.filter(be);const nb=C.soVat('bui');if(!nb)rac=false;const [a,b]=cap.map(be),D=C.D,ngoc=C.soNgoc(),o=(r,i)=>`<button type="button" data-i="${i}" class="${r?'co':''}">${r?im(C.anhBe(r))+'<b>'+H(C.goi(r))+'</b>':i?'Chọn bé thứ hai':'Chọn bé thứ nhất'}</button>`;
+    let t='';if(a&&b){const c=co(),r=tiLe(mm(a),mm(b),coCaTrung(),D.xui,rac),dong=([g,v])=>`<li>${im(anhG(g),c.has(g)?'':'kin')}<span>${c.has(g)?GIONG[g].ten:'Giống chưa có'} <small class="nr-b${GIONG[g].bac}">${BAC[GIONG[g].bac].toLowerCase()}</small>${thanh(v*100)}</span><b>${pt(v)}</b></li>`;
       t='<h4>Có thể ra</h4><ul class="nr-ra">'+r.slice(0,5).map(dong).join('')+'</ul>'+(r.length>5?`<details><summary>Xem thêm ${r.length-5} giống</summary><ul class="nr-ra">${r.slice(5).map(dong).join('')}</ul></details>`:'');}
     const non=[a,b].filter(r=>r&&r.d<DU_LON),day=D.trungLai.length>=6,het=coCaTrung().size>=GIONG.length,lon=D.rong.filter(r=>r.d>=DU_LON).length,it=D.rong.length<2;
     const ly=it?'Cần ít nhất hai bé. Chọn một quả trứng trong tổ ở dưới rồi cho nở.':lon<2?`Cần hai bé từ tuổi Nhỏ. Mỗi ngày chăm và ghi sổ đủ được 8 điểm, tuổi Nhỏ cần ${DU_LON} điểm.`:day?'Tổ đã đủ 6 quả trứng lai, cho nở bớt rồi lai tiếp.':non.length?`Bé ${H(C.goi(non[0]))} còn rất nhỏ, thêm ${DU_LON-non[0].d} điểm nữa mới ghép đôi được.`:ngoc<GIA?`Còn thiếu ${GIA-ngoc} ngọc. Xem cách kiếm ở phía dưới.`:D.xui&&!het?'Lần trước ra giống trùng, nên lần này chắc chắn ra giống bạn chưa có.':'Con có thể thừa hưởng sừng, cánh, dáng đi và phụ kiện bố mẹ đang mặc.';
-    dat('nrLai',`<h3>Chọn hai bé để ghép đôi</h3><div class="nr-cap">${o(a,0)}${TIM}${o(b,1)}</div>${t}<button type="button" class="save-btn" data-lai${dang||C.ban()||!a||!b||non.length||ngoc<GIA||day?' disabled':''}>Ghép đôi, tốn ${GIA} ngọc</button><p class="nr-mo">${ly}</p><div class="nr-luoi">${D.rong.map(r=>`<button type="button" data-m="${r.m}" aria-pressed="${cap.includes(r.m)}"${r.d<DU_LON?' disabled':''}>${im(C.anhBe(r))}${H(C.goi(r))}<small>${TUOI[C.gd(r.d)]}</small></button>`).join('')}</div>`);
-    dat('nrToLai',D.trungLai.map(c=>{const n=NGAY_NO[GIONG[c.g].bac],con=ngayCon(c.no),M=MAU[c.m];return `<div class="nr-trung"><i style="background:linear-gradient(${M.sang},${M.than})"></i><span>Trứng của ${H(ten(c.bm[0])||'bé rồng')} và ${H(ten(c.bm[1])||'bé rồng')}${thanh(Math.max(0,n-con)/n*100)}<small>${con?`Còn ${con} ngày nữa nở`:'Sẵn sàng nở'}</small></span><button type="button" class="save-btn" data-no="${c.m}"${con||dang||C.ban()?' disabled':''}>Cho nở</button></div>`;}).join(''));
+    dat('nrLai',`<h3>Chọn hai bé để ghép đôi</h3><div class="nr-cap">${o(a,0)}${TIM}${o(b,1)}</div>${t}${nb?`<button type="button" class="nr-bui" data-bui aria-pressed="${rac}">${rac?'✓ Đã rắc':'Rắc'} bụi sao, gấp đôi cơ hội ra giống hiếm<small>Còn ${nb}</small></button>`:''}<button type="button" class="save-btn" data-lai${dang||C.ban()||!a||!b||non.length||ngoc<GIA||day?' disabled':''}>Ghép đôi, tốn ${GIA} ngọc</button><p class="nr-mo">${ly}</p><div class="nr-luoi">${D.rong.map(r=>`<button type="button" data-m="${r.m}" aria-pressed="${cap.includes(r.m)}"${r.d<DU_LON?' disabled':''}>${im(C.anhBe(r))}${H(C.goi(r))}<small>${TUOI[C.gd(r.d)]}</small></button>`).join('')}</div>`);
+    dat('nrToLai',D.trungLai.map(c=>{const n=NGAY_NO[GIONG[c.g].bac],con=ngayCon(c.no),M=MAU[c.m];return `<div class="nr-trung"><i style="background:linear-gradient(${M.sang},${M.than})"></i><span>Trứng của ${H(ten(c.bm[0])||'bé rồng')} và ${H(ten(c.bm[1])||'bé rồng')}${thanh(Math.max(0,n-con)/n*100)}<small>${con?`Còn ${con} ngày nữa nở`:'Sẵn sàng nở'}</small>${con&&!c.da&&C.soVat('da')?`<button type="button" class="nr-lk" data-da="${c.m}">Dùng đá ấp, nở sớm 1 ngày (còn ${C.soVat('da')})</button>`:''}</span><button type="button" class="save-btn" data-no="${c.m}"${con||dang||C.ban()?' disabled':''}>Cho nở</button></div>`;}).join(''));
   }
   function veKiem(){
     const c=C.chuoi(),nh={ngày:'Mỗi ngày một lần',tuần:'Mỗi tuần một lần',tháng:'Mỗi tháng một lần'};
@@ -55,13 +55,14 @@ export function taoLai(C){
     if(C.ban()||cap.length<2)return;const [a,b]=cap;C.dungHang();$('nrMoi').hidden=true;C.len();C.noi('Đang gọi hai bé ra sân');if(!await C.raSan([a,b]))return;
     const D=C.D,p=C.p,A=be(a),B=be(b);if(!p||!A||!B||A.d<DU_LON||B.d<DU_LON||C.soNgoc()<GIA||D.trungLai.length>=6)return;
     p.xepTrung(C.oTo(5));   /* chừa một chỗ trong tổ cho quả trứng mới */
-    const {moi,...con}=laiGiong(mm(A),mm(B),coCaTrung(),D.xui),nay=todayStr(),c={m:Date.now(),...con,no:C.luiNgay(nay,-NGAY_NO[GIONG[con.g].bac])};napMau(c);
-    if(p.lai(a,b,c.m)){D.xui=coCaTrung().has(c.g)?D.xui+1:0;D.trungLai.push(c);C.luu();}
+    const {moi,...con}=laiGiong(mm(A),mm(B),coCaTrung(),D.xui,Math.random,rac),nay=todayStr(),c={m:Date.now(),...con,no:C.luiNgay(nay,-NGAY_NO[GIONG[con.g].bac])};if(rac&&C.soVat('bui')>0)c.bs=1;napMau(c);
+    if(p.lai(a,b,c.m)){D.xui=coCaTrung().has(c.g)?D.xui+1:0;D.trungLai.push(c);rac=false;C.luu();}
   });
-  $('nrLai').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.lai!==undefined)return ghep();
+  $('nrLai').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.lai!==undefined)return ghep();if(b.dataset.bui!==undefined){rac=!rac;veCap();return;}
     if(b.dataset.i!==undefined){if(cap[+b.dataset.i]!==undefined){cap.splice(+b.dataset.i,1);veCap();}return;}
     const m=+b.dataset.m;cap=cap.includes(m)?cap.filter(x=>x!==m):cap.length<2?[...cap,m]:[cap[0],m];veCap();});
-  $('nrToLai').addEventListener('click',e=>{const b=e.target.closest('[data-no]');if(b&&!b.disabled&&!dang)C.choNo(+b.dataset.no);});
+  $('nrToLai').addEventListener('click',e=>{const d=e.target.closest('[data-da]');if(d){const c=C.D.trungLai.find(t=>t.m===+d.dataset.da);if(c&&!c.da&&C.soVat('da')>0){c.da=1;c.no=C.luiNgay(c.no,1);C.luu();C.veBay();showMiniToast(ngayCon(c.no)?'Trứng ấm hơn, mai là nở được':'Trứng đã sẵn sàng nở');}return;}
+    const b=e.target.closest('[data-no]');if(b&&!b.disabled&&!dang)C.choNo(+b.dataset.no);});
   $('nrSt').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;xemG=xemG===+b.dataset.g?-1:+b.dataset.g;veSt();const x=$('nrCtG');if(x)x.scrollIntoView({block:'nearest',behavior:'smooth'});});
   $('nrCanh').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b||b.disabled||dang||C.ban())return;const k=b.dataset.c,t=CANHS[k][0].toLowerCase();if(k===C.canh())return;
     const moi=!C.D.mo.includes(k);
