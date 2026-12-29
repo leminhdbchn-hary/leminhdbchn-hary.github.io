@@ -165,7 +165,7 @@ export async function phong(canvas,dem,mucDau,dau){
   const mau3d=gd=>khoGd[gd]??=taiMau(gd).then(load).catch(e=>{delete khoGd[gd];throw e;});
   const doAn={};   /* tư thế cúi ăn của từng giai đoạn, đo một lần ở cỡ 1 */
   /* bầy càng đông, càng lớn thì mỗi bé càng thu nhỏ, để luôn đủ chỗ đứng tách nhau */
-  const heSo=()=>Math.min(1.02,1.36/Math.pow(be.reduce((q,b)=>q+b.d.goc0,0)||.5,.74));
+  const heSo=()=>Math.min(1.02,1.28/Math.pow(be.reduce((q,b)=>q+b.d.goc0,0)||.5,.74));
   async function taoRong(mau,gd,tien){
     const c=CO[gd],goc=await mau3d(gd),d=new Rong(goc.clone(true),GD[gd],MAU[mau],{k:lerp(...c.k,clamp(tien,0,1)),canh:c.canh,kieu:mau,cuiCo:0,cuiDau:0,guc:c.guc,cuon:c.cuon});d.mau=mau;d.gd=gd;d.vat=VAT;d.goc0=d.k;
     if(!doAn[gd]){d.g.scale.setScalar(1);d.vat=[];d.tuThe('an');let m;for(let i=0;i<150;i++){d.anT=.45;d.update(1/30);if(i>50){d.g.updateMatrixWorld(true);m=d.momTG();if(m.y>.34)d.co.cuiCo+=.012;else if(m.y<.24)d.co.cuiDau-=.012;}}doAn[gd]={cuiCo:d.co.cuiCo,cuiDau:d.co.cuiDau,z:m.z};d.vat=VAT;d.anT=0;}
@@ -344,7 +344,7 @@ export async function phong(canvas,dem,mucDau,dau){
     const v=(m.nhay-(b.nhayC||0))/Math.max(dt,.001);b.nhayC=m.nhay;b.nen=m.no_('nen',b.nen||0,m.nhayBat?(m.nhay<.05?-.10:clamp(Math.abs(v)*.035,0,.08)):m.di*m.kieu.nhun*.35*Math.sin(m.buoc*4*PI),3.2,.42,dt);m.g.scale.set(1-.5*b.nen,1+b.nen,1-.5*b.nen).multiplyScalar(b.k);
   }
   /* giữ khoảng cách: mỗi bé là ba vòng tròn (đầu + bờm, hông, đuôi); chạm nhau thì đẩy ra từ từ, bé đang đi nhường nhiều hơn */
-  const VONG=[[.45,1.12],[-.75,.85],[-1.9,.50]];
+  const VONG=[[.45,1.12],[-.75,.85],[-2.15,.58]];
   const cham=(a,b)=>{const p=PP(a),q=PP(b),sa=Math.sin(a.d.g.rotation.y),ca=Math.cos(a.d.g.rotation.y),sb=Math.sin(b.d.g.rotation.y),cb=Math.cos(b.d.g.rotation.y);let m=0,nx=0,nz=0;
     for(const [u,r1] of VONG)for(const [v,r2] of VONG){const dx=q.x+sb*v*b.k-p.x-sa*u*a.k,dz=q.z+cb*v*b.k-p.z-ca*u*a.k,l=Math.hypot(dx,dz)||.01,o=r1*a.k+r2*b.k-l;if(o>m){m=o;nx=dx/l;nz=dz/l;}}return [m,nx,nz];};
   const DUNG_=new Set(['dung','vui']);

@@ -133,16 +133,17 @@ class Canh{
 
 /* Dáng đi của từng bé (theo màu). di/chay: nhịp đặt chân [trước trái, sau trái, trước phải, sau phải] khi đi và khi chạy; tru: phần thời gian chân bám đất;
    sai: sải chân; cad: số chu kỳ mỗi giây [ít nhất, nhiều nhất]; nang: nhấc chân; nhun: nhún người; lac: lắc hông; uon: uốn lưng; chom: chồm trước sau khi chạy;
-   ha: hạ thấp người; dau: gật đầu; duoi: đuôi vểnh; toc: nhanh chậm; tho: nhịp điệu các động tác; bat: nhảy cao */
+   ha: hạ thấp người; dau: gật đầu; duoi: đuôi vểnh; toc: nhanh chậm; tho: nhịp điệu các động tác; bat: nhảy cao;
+   ve: đuôi [biên độ vẫy, nhịp vẫy lúc nghỉ, độ dày sóng, gợn lên xuống] */
 const DI_BO=[.25,0,.75,.5],NUOC_KIEU=[0,.5,.5,0],PHI=[.52,0,.62,.10];
 export const KIEU=[
-  {ten:'khoan thai',   di:DI_BO,chay:NUOC_KIEU,tru:[.66,.52],sai:[.70,.80],cad:[.60,1.7],nang:.13,nhun:.022,lac:.050,uon:.060,chom:0,ha:.02,dau:.045,duoi:.02,toc:.86,tho:.86,bat:.80},
-  {ten:'nhảy chân sáo',di:NUOC_KIEU,chay:NUOC_KIEU,tru:[.46,.42],sai:[.44,.56],cad:[1.05,2.1],nang:.25,nhun:.105,lac:.020,uon:.030,chom:0,ha:.02,dau:.030,duoi:.16,toc:1.0,tho:1.12,bat:1.20},
-  {ten:'rón rén',      di:DI_BO,chay:NUOC_KIEU,tru:[.72,.54],sai:[.42,.56],cad:[.60,1.9],nang:.21,nhun:.008,lac:.022,uon:.030,chom:0,ha:.12,dau:.010,duoi:-.06,toc:.76,tho:.80,bat:.75},
-  {ten:'phi nước đại', di:NUOC_KIEU,chay:PHI,tru:[.54,.38],sai:[.58,.84],cad:[.90,2.0],nang:.19,nhun:.050,lac:.020,uon:.020,chom:.15,ha:.04,dau:.030,duoi:.10,toc:1.22,tho:1.20,bat:1.15},
-  {ten:'uốn lượn',     di:DI_BO,chay:DI_BO,tru:[.64,.56],sai:[.56,.66],cad:[.70,1.8],nang:.12,nhun:.014,lac:.030,uon:.19,chom:0,ha:.06,dau:.020,duoi:.0,toc:.98,tho:.95,bat:.95},
-  {ten:'lạch bạch',    di:[.08,0,.58,.5],chay:[.08,0,.58,.5],tru:[.58,.52],sai:[.34,.42],cad:[1.0,2.2],nang:.13,nhun:.030,lac:.165,uon:.035,chom:0,ha:.03,dau:.020,duoi:.06,toc:.84,tho:1.04,bat:.90},
-  {ten:'lướt êm',      di:DI_BO,chay:NUOC_KIEU,tru:[.62,.50],sai:[.58,.72],cad:[.75,1.8],nang:.16,nhun:.018,lac:.020,uon:.040,chom:0,ha:.0,dau:.015,duoi:.12,toc:1.06,tho:.92,bat:1.0},
+  {ten:'khoan thai',   di:DI_BO,chay:NUOC_KIEU,tru:[.66,.52],sai:[.70,.80],cad:[.60,1.7],nang:.13,nhun:.022,lac:.050,uon:.060,chom:0,ha:.02,dau:.045,duoi:.02,toc:.86,tho:.86,bat:.80,ve:[1,1.7,.62,.05]},
+  {ten:'nhảy chân sáo',di:NUOC_KIEU,chay:NUOC_KIEU,tru:[.46,.42],sai:[.44,.56],cad:[1.05,2.1],nang:.25,nhun:.105,lac:.020,uon:.030,chom:0,ha:.02,dau:.030,duoi:.16,toc:1.0,tho:1.12,bat:1.20,ve:[.95,2.7,.70,.10]},
+  {ten:'rón rén',      di:DI_BO,chay:NUOC_KIEU,tru:[.72,.54],sai:[.42,.56],cad:[.60,1.9],nang:.21,nhun:.008,lac:.022,uon:.030,chom:0,ha:.12,dau:.010,duoi:-.06,toc:.76,tho:.80,bat:.75,ve:[.75,1.25,.85,.035]},
+  {ten:'phi nước đại', di:NUOC_KIEU,chay:PHI,tru:[.54,.38],sai:[.58,.84],cad:[.90,2.0],nang:.19,nhun:.050,lac:.020,uon:.020,chom:.15,ha:.04,dau:.030,duoi:.10,toc:1.22,tho:1.20,bat:1.15,ve:[1.05,2.5,.60,.07]},
+  {ten:'uốn lượn',     di:DI_BO,chay:DI_BO,tru:[.64,.56],sai:[.56,.66],cad:[.70,1.8],nang:.12,nhun:.014,lac:.030,uon:.19,chom:0,ha:.06,dau:.020,duoi:.0,toc:.98,tho:.95,bat:.95,ve:[1.45,1.9,.88,.05]},
+  {ten:'lạch bạch',    di:[.08,0,.58,.5],chay:[.08,0,.58,.5],tru:[.58,.52],sai:[.34,.42],cad:[1.0,2.2],nang:.13,nhun:.030,lac:.165,uon:.035,chom:0,ha:.03,dau:.020,duoi:.06,toc:.84,tho:1.04,bat:.90,ve:[1.15,2.2,.55,.045]},
+  {ten:'lướt êm',      di:DI_BO,chay:NUOC_KIEU,tru:[.62,.50],sai:[.58,.72],cad:[.75,1.8],nang:.16,nhun:.018,lac:.020,uon:.040,chom:0,ha:.0,dau:.015,duoi:.12,toc:1.06,tho:.92,bat:1.0,ve:[1.2,1.45,.72,.09]},
 ];
 const DUNG=new Set(['dung','vui','an','giat','phun']);   /* các tư thế đứng trên bốn chân: bàn chân bám đất thật */
 const TU={ // cao hông, hông trước/sau, độ nghiêng (thế giới) hông-lưng-ngực-cổ-đầu, chân trước/sau [x,z,gập], đuôi [nâng, cong, xoè ngang], cánh khép
@@ -301,18 +302,30 @@ export class Rong{
       const cur=[E,d.clone().sub(E),...segs],rest=[...l.r,l.last];let par=Q(l.par);
       l.k.forEach((n,i)=>{const r=new T.Quaternion().setFromUnitVectors(rest[i].clone().normalize(),cur[i].clone().normalize());const q=par.clone().invert().multiply(r);if(l.co)B[n].quaternion.slerp(q,1-Math.exp(-dt*(l.w?(l.front&&i===2?32:62):26)));else B[n].quaternion.copy(q);par=r;});l.co=true;
     });
-    /* đuôi: từng đốt theo hướng, không chui xuống sàn (gốc đuôi to nên sàn cao hơn) */
-    let par=Q('hong'),pos=B.duoi0.position.clone().applyMatrix4(M.hong);const [lift,curl,side0]=p.d,side=side0*(1+(side0>.15?(this.co.cuon||0):0));const vq=this.vayS=e('vayS',this.vayS??this.vay,this.vay,3)*1;this.phD=(this.phD||0)+dt*(1.2+.9*vq*(1-.6*w));let el=lift+w*K.duoi,yaw=PI-p.bend*.6;const san=-tha*2,vat=(this.vat||[]).map(o=>{const q=this.g.worldToLocal(V(o.x,this.g.position.y,o.z)),k=this.g.scale.x;return {x:q.x,z:q.z,r:o.r/k,cao:(o.cao-this.g.position.y)/k};});
+    /* đuôi như dải lụa: sóng chạy từ gốc ra chóp, mỗi đốt là một lò xo đuổi theo đốt trước (trong phòng, không phải trong thân),
+       càng ra chóp càng mềm nên khi rẽ, dừng, nhún thì đuôi văng trễ rồi mới về; không chui xuống sàn */
+    let par=Q('hong'),pos=B.duoi0.position.clone().applyMatrix4(M.hong);const [lift,curl,side0]=p.d,side=side0*(1+(side0>.15?(this.co.cuon||0):0)),vq=this.vayS=e('vayS',this.vayS??this.vay,this.vay,3),[bien,nhipV,day_,gon]=K.ve;
+    this.phD=(this.phD||0)+dt*lerp(nhipV*(.62+.38*vq)*(this.tu==='ngu'?.5:1),cad*2*PI*(cad>1.3?.5:1),dangDi?w:0);this.phN=(this.phN||0)+dt;
+    const cuonT=smooth(clamp((side-.16)/.25,0,1)),tho=.80+.20*Math.sin(this.phN*.47)+.12*Math.sin(this.phN*.83+1),bd=bien*tho*lerp(Math.min(1.35,.55+.45*vq),.95-.25*cv_,w)*(1-.72*cuonT);
+    let el=lift+w*K.duoi,yaw=PI-p.bend*.6+sway*.8;const san=-tha*2,vat=(this.vat||[]).map(o=>{const q=this.g.worldToLocal(V(o.x,this.g.position.y,o.z)),k=this.g.scale.x;return {x:q.x,z:q.z,r:o.r/k,cao:(o.cao-this.g.position.y)/k};});
+    this.dY??=[];this.dE??=[];
     for(let i=0;i<7;i++){
-      const L=this.dr[i].length(),v=vq*(1-.6*w),day=san+.13+.30*Math.pow(1-(i+1)/7,1.25);el+=curl*(1-w*.45)-nv*(.03+.016*i)+w*cv_*.05*Math.sin(ph*2-1-i*.55)+.03*Math.sin(t*1.3-i*.6)*v*(1-side*1.5);yaw+=side*(i?1:.4)-re*(.05+.022*i)+v*(.05+.018*i)*Math.sin(this.phD-i*.65)*(side>.2?.5:1);
+      const u=i/6,L=this.dr[i].length(),day=san+.13+.30*Math.pow(1-(i+1)/7,1.25),pw=this.phD-i*day_,f=lerp(4.2,2.0,u),z=lerp(.80,.58,u);
+      /* đích của đốt: tiếp hướng đốt trước, cong thêm theo dáng và theo sóng */
+      const dy=side*(i?1:.4)+bd*(.17+.20*u)*Math.sin(pw)+bd*.09*u*Math.sin(pw*.5+1.3),de=curl*(1-w*.45)-nv*(.03+.02*i)+gon*2.4*bd*(.4+u)*Math.sin(pw*(w>.5?1:.7)+1.1)+w*cv_*.05*Math.sin(ph*2-1-i*.55);
+      const yT=gy+yaw+dy,c0=this.dY[i]===undefined?yT:this.dY[i]+2*PI*Math.round((yT-this.dY[i])/(2*PI));
+      let yw=this.no_('dY'+i,c0,yT,f,z,dt);{const m=.50+Math.abs(side),g0=gy+yaw,q=yw-g0;if(Math.abs(q)>m*.6){const s=Math.sign(q),x=(Math.abs(q)-m*.6)/(m*.4);yw=g0+s*m*(.6+.4*Math.tanh(x));}}this.dY[i]=yw;yaw=yw-gy;
+      el=this.dE[i]=this.no_('dE'+i,this.dE[i]??el+de,el+de,f,z,dt);if(el>1)el=1+.42*Math.tanh((el-1)/.42);/* không vểnh quá thẳng đứng, kẻo gập ngược */
       let y=Math.sin(el)*L;if(pos.y+y<day)y=clamp(day-pos.y,-L*.92,L*.92);const c=Math.sqrt(Math.max(.02,L*L-y*y));
       /* đuôi gặp hũ xu, tổ trứng thì lượn vòng qua, không xuyên */
       const y0=yaw;for(const o of vat){if(pos.y>o.cao)continue;const R=o.r+.10+.24*Math.pow(1-(i+1)/7,1.2),qx=pos.x+Math.sin(yaw)*c-o.x,qz=pos.z+Math.cos(yaw)*c-o.z,d=Math.hypot(qx,qz);if(d<R){const m=R/Math.max(d,.05);yaw=Math.atan2(o.x+qx*m-pos.x,o.z+qz*m-pos.z);}}
-      yaw=y0+e('ne'+i,this['ne'+i]||0,clamp(Math.atan2(Math.sin(yaw-y0),Math.cos(yaw-y0)),-1.5,1.5),6);this['ne'+i]=yaw-y0;
+      yaw=y0+e('ne'+i,this['ne'+i]||0,clamp(Math.atan2(Math.sin(yaw-y0),Math.cos(yaw-y0)),-.75,.75),4);this['ne'+i]=yaw-y0;
       const cv=V(Math.sin(yaw)*c,y,Math.cos(yaw)*c);
       const r=new T.Quaternion(),ry=new T.Quaternion().setFromAxisAngle(Y,yaw-PI),back=cv.clone().applyQuaternion(ry.clone().invert());r.setFromUnitVectors(this.dr[i].clone().normalize(),back.normalize()).premultiply(ry);
       B['duoi'+i].quaternion.copy(par.clone().invert().multiply(r));par=r;pos.add(cv);
     }
+    /* chùm lửa ở chóp còn đung đưa thêm sau đốt cuối */
+    {const v=this.dYc===undefined||!dt?0:clamp((this.dY[6]-this.dYc)/dt,-5,5);this.dYc=this.dY[6];this.lua=this.no_('lua',this.lua||0,-v*.11,1.7,.45,dt);this.LongDuoi.rotation.set(0,0,0);this.LongDuoi.rotation.y=clamp(this.lua,-.5,.5);}
     /* cánh */
     const gapV=clamp(p.canh-this.vo*.75*(1-p.canh*.35),0,1.02)+.015*breath;
     this.canh.forEach((c,i)=>{const s=i?1:-1,v=vs*this.vo;c.dat(clamp(gapV+.10*this.vo*Math.max(0,-Math.cos(vp)),0,1),-.55*Math.cos(vp)*this.vo*(bay?1:.6));

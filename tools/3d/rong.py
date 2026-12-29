@@ -23,9 +23,9 @@ from meo_that import A, blend, cone, ell, occlusion, smin, ss  # noqa: E402
 N0 = A([0, -.70, 1.48])                 # gốc xương đầu ở kích thước chuẩn
 # hs: cỡ đầu · co: cổ vươn (y, z) · bung/nguc: độ mập · chan: độ to chân · duoi: độ dài đuôi · mom: mõm dài · sung/tai/gai: cỡ sừng, vây tai, gai
 GD = [
-    dict(hs=1.00, co=(0, .04), bung=1.16, nguc=1.00, chan=1.16, duoi=.98, mom=0, sung=.98, tai=1.0, gai=.95, bom=1.0),
-    dict(hs=.86, co=(-.06, .34), bung=1.14, nguc=1.08, chan=1.20, duoi=1.12, mom=.02, sung=1.10, tai=1.05, gai=1.15, bom=1.05),
-    dict(hs=.70, co=(-.16, 1.02), bung=1.16, nguc=1.26, chan=1.28, duoi=1.40, mom=.10, sung=1.30, tai=1.15, gai=1.45, bom=1.12),
+    dict(hs=1.00, co=(0, .04), bung=1.16, nguc=1.00, chan=1.16, duoi=1.24, mom=0, sung=.98, tai=1.0, gai=.95, bom=1.0),
+    dict(hs=.86, co=(-.06, .34), bung=1.14, nguc=1.08, chan=1.20, duoi=1.42, mom=.02, sung=1.10, tai=1.05, gai=1.15, bom=1.05),
+    dict(hs=.70, co=(-.16, 1.02), bung=1.16, nguc=1.26, chan=1.28, duoi=1.70, mom=.10, sung=1.30, tai=1.15, gai=1.45, bom=1.12),
 ]
 
 
@@ -81,7 +81,7 @@ def field(p, g, tail, n):
     hind = blend([cone(q, (.32, .72, 1.02), (.42, .64, .62), .42 * k, .31 * k), cone(q, (.42, .66, .60), (.42, .80, .28), .28 * k, .205 * k),
                   ell(q, (.42, .62, .17), (.24, .34, .17))], .12)
     hind = blend([hind] + [ell(q, (.42 + dx, .33 + abs(dx) * .4, .14), (.092, .12, .115)) for dx in (-.135, 0, .135)], .035)
-    r = lambda i: (.36 * (1 - i / 7) ** 1.05 + .100) * (.9 + .1 * b)
+    r = lambda i: (.36 * (1 - i / 7) ** 1.45 + .088) * (.9 + .1 * b)
     tl = blend([cone(p, tail[i], tail[i + 1], r(i), r(i + 1)) for i in range(7)], .06)
     d = smin(trunk, hd, .10 if g['co'][1] < .1 else .16)
     return smin(smin(smin(d, fore, .14), hind, .18), tl, .24)
@@ -292,7 +292,7 @@ def build(no, out, target=5600):
     jaw = .5 + 1.8 * (2.155 - .13 * ss(.12, .50, np.abs(c[:, 0])) + .05 * ss(.6, .95, np.abs(c[:, 0])) - .30 * ss(-1.05, -.60, c[:, 1]) - c[:, 2])
     neck = .5 + 1.8 * ((.40 * hs + .10) * .74 - ax) - 4 * np.maximum(0, y - (n[1] * .5 - .25) + (z - 1.2) * .15)
     tr = .5 + 1.8 * np.minimum(.50 - ax, 1.02 - z + .55 * np.maximum(0, -y - .1))
-    tl = .5 + 2.2 * np.minimum(.95 * (.36 * np.clip(1 - (y - 1.14) / (2.03 * g['duoi']), 0, 1) ** 1.25 + .085) - ax, 1.10 - z)
+    tl = .5 + 2.2 * np.minimum(.95 * (.36 * np.clip(1 - (y - 1.14) / (2.03 * g["duoi"]), 0, 1) ** 1.6 + .075) - ax, 1.10 - z)
     front = .5 + 1.8 * np.minimum(.44 - .16 * np.clip((1.0 - z) / .4, 0, 1) - ax, -(y + .50) * 1.4)
     body = np.where(y > 1.0, tl, np.maximum(tr, front))
     if g['co'][1] > .1:
