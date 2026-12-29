@@ -365,7 +365,7 @@ export async function phong(canvas,dem,mucDau,dau){
           b.d.nghiengTo=ve_?0:-.34*len;g.x=-.20*Math.sin(PI*clamp(x/3.4,0,1));
           if(x>.25&&b.d.tu!=='cuon'&&x<XOAN)b.d.tuThe('cuon');if(x>XOAN+.2&&b.d.tu==='cuon')b.d.tuThe('vui');}});
       if(x<XOAN){vet.forEach((k,i)=>{const h=i%2,j=(i>>1)/n,t=x-j*1.25,th=(h?0:PI)+goc(t)-.9,L_=smooth(clamp((t-.15)/3.0,0,1)),R=lerp(l.R0,1.02*kb,smooth(clamp((t-.3)/2.6,0,1)))*1.55;k.visible=t>.6;if(!k.visible)return;
-          k.position.set(Math.cos(th)*R,THAM+CAO*.70*L_+(2.2-2.3*j*L_)*kb+.05*Math.sin(t*5+h*PI),GIUA.z+Math.sin(th)*R*.82);k.material.color.copy(h?l.mb:l.ma);k.material.opacity=.80*(1-j)*Math.min(1,(x-.6)*2);k.scale.setScalar(.52*(1-.6*j)*(.7+kb));});
+          k.position.set(Math.cos(th)*R,THAM+CAO*.70*L_+(2.2-2.3*j*L_)*kb+.05*Math.sin(t*5+h*PI),GIUA.z+Math.sin(th)*R*.82);k.material.color.copy(h?l.mb:l.ma);k.material.opacity=.58*(1-j)*Math.min(1,(x-.6)*2);k.scale.setScalar(.38*(1-.6*j)*(.7+kb));});
         loe.visible=x>XOAN-1.5;loe.position.copy(GIUA).setZ(2.2);const g=smooth(clamp((x-XOAN+1.5)/1.45,0,1));loe.scale.setScalar(.2+5.6*g*g+.12*Math.sin(x*22));loe.material.opacity=.95*g;}}
     if(x>=XOAN+1.45&&!l.thaDa){l.thaDa=true;[l.a,l.b].forEach((b,i)=>{b.d.g.rotation.x=0;b.cao=b.caoTo=0;b.sanSang=false;giao(b,lam('vui',2.2,{bc:'hai',vay:2,nhin:()=>l.nhin(),chay:nhun(.1+i*.15,3,.3),cu:[[.2,'keu',.8]]}),lam('ngoi',2.0,{bc:'hai',nhin:()=>l.nhin()}));});}
     if(x>=XOAN){const u=x-XOAN;if(!l.t){vet.forEach(k=>k.visible=false);const t=l.t=new Trung(l.id);t.o=oTrong(l.id);t.g.position.copy(GIUA).add(V(0,-.35,0));s.add(t.g);t.hen=9;t.goc=new T.Euler();sao(GIUA.clone(),20);hien('Một quả trứng mới!');l.nhin=()=>t.g.position.clone().add(V(0,.5,0));S.onTrungMoi?.(l.id);}
