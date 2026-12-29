@@ -1,4 +1,4 @@
-/* Kiểm thử v133: màn Nuôi bầy rồng 3D, chỉ chủ app. Chạy: python3 -m http.server 8765  rồi  node tests/nuoirong.js */
+/* Kiểm thử v133 (năm tuổi, sân 6 bé từ v135): màn Nuôi bầy rồng 3D, chỉ chủ app. Chạy: python3 -m http.server 8765  rồi  node tests/nuoirong.js */
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:8765/index.html';
 let pass = 0, fail = 0; const fails = [];
@@ -63,7 +63,7 @@ const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.se
   await p.evaluate(() => { txs.shift(); showScreen('rong'); });
 
   /* nở trứng: chỉ khi bấm */
-  await p.click('#nrTo button[data-m="4"]'); ok(/Ngọc/.test(await p.innerText('#nrHoi')) && (await tt()).trung.length === 6, '14 chọn trứng thì hỏi trước, chưa nở');
+  await p.click('#screen-rong [data-t="lai"]'); await p.click('#nrTo button[data-m="4"]'); ok(/Ngọc/.test(await p.innerText('#nrHoi')) && (await tt()).trung.length === 6, '14 chọn trứng thì hỏi trước, chưa nở');
   await p.click('#nrNo'); await p.waitForFunction(() => __rong.dangNo);
   const nở = await p.evaluate(async () => { for (let i = 0; i < 60 && Rong.trangThai().rong.length < 2; i++) { for (let j = 0; j < 20; j++) __rong.step(1 / 30); await new Promise(r => setTimeout(r, 30)); } for (let j = 0; j < 200; j++) __rong.step(1 / 30); return { d: Rong.trangThai(), be: __rong.be.length, to: document.querySelectorAll('#nrTo button').length, no: __rong.dangNo }; });
   ok(nở.d.rong.length === 2 && nở.d.rong[1].m === 4 && nở.be === 2 && nở.to === 5 && !nở.no, '15 bấm Cho nở: bé Ngọc nhập bầy, còn 5 quả', nở);
@@ -71,8 +71,8 @@ const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.se
   ok(hong === 0, '16 chơi 16 giây không có vị trí hỏng', hong);
 
   /* lớn lên khi qua mốc; đi cùng sao lưu; gộp không làm mất, không nhỏ lại */
-  const lon = await p.evaluate(async () => { const o = buildCloudPayload(); o.rong.rong[0].d = 250; applyCloudPayload(o); for (let i = 0; i < 80 && __rong.be.find(b => b.id === 0).d.gd < 1; i++) { for (let j = 0; j < 10; j++) __rong.step(1 / 30); await new Promise(r => setTimeout(r, 50)); } for (let j = 0; j < 400 && __rong.dangNo; j++) __rong.step(1 / 30); await new Promise(r => setTimeout(r, 900)); return { d: Rong.trangThai().rong[0].d, gd: __rong.be.find(b => b.id === 0).d.gd, ten: (document.querySelector('#nrBe [data-m="0"]').click(), document.getElementById('nrTen').textContent) }; });
-  ok(lon.d === 250 && lon.gd === 1 && /Cam · Thiếu niên/.test(lon.ten), '17 qua 200 điểm thì lớn thành thiếu niên', lon);
+  const lon = await p.evaluate(async () => { const o = buildCloudPayload(); o.rong.rong[0].d = 250; applyCloudPayload(o); for (let i = 0; i < 80 && __rong.be.find(b => b.id === 0).d.gd < 3; i++) { for (let j = 0; j < 10; j++) __rong.step(1 / 30); await new Promise(r => setTimeout(r, 50)); } for (let j = 0; j < 400 && __rong.dangNo; j++) __rong.step(1 / 30); await new Promise(r => setTimeout(r, 900)); return { d: Rong.trangThai().rong[0].d, gd: __rong.be.find(b => b.id === 0).d.gd, ten: (document.querySelector('#nrBe [data-m="0"]').click(), document.getElementById('nrTen').textContent) }; });
+  ok(lon.d === 250 && lon.gd === 3 && /Cam · Thiếu niên/.test(lon.ten), '17 qua 240 điểm thì lớn thành thiếu niên', lon);
   const gop = await p.evaluate(() => { const o = buildCloudPayload(); o.rong = { rong: [{ m: 0, d: 10 }, { m: 6, d: 33 }], ngay: { d: '2020-01-01', an: 1 } }; applyCloudPayload(o); const cu = buildCloudPayload(); delete cu.rong; applyCloudPayload(cu); return Rong.trangThai(); });
   ok(gop.rong.map(r => r.m + ':' + r.d).join() === '0:250,4:0,6:33' && gop.trung.join() === '1,2,3,5' && gop.ngay.an === 1 && gop.ngay.d !== '2020-01-01', '18 gộp hai máy: giữ điểm cao hơn, giữ mọi bé đã nở, bản cũ không có rồng thì giữ nguyên', gop);
   await p.waitForFunction(() => window.__rong && __rong.be.length === 3, null, { timeout: 60000 }); ok(true, '19 bầy đổi thì cảnh tự dựng lại');
@@ -86,11 +86,11 @@ const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.se
     ok((await tt()).rong[0].d === 300, '19c khôi phục tệp JSON lấy lại điểm của bầy', await tt()); }
   await p.evaluate(() => { try { closeAppModal(); } catch (e) {} const n = document.getElementById('appDlgOk'); if (n && n.offsetParent) n.click(); showScreen('rong'); }); await p.waitForFunction(() => window.__rong, null, { timeout: 60000 });
   /* bầy đông: ai cũng nằm trong khung điện thoại, bé lớn to hơn bé nhỏ */
-  const khung = await p.evaluate(async () => { const o = buildCloudPayload(); o.rong = { rong: [0, 1, 2, 3, 4, 5, 6].map(m => ({ m, d: m === 0 ? 700 : 5 })) }; applyCloudPayload(o); for (let i = 0; i < 200 && !(window.__rong && __rong.be.length === 7); i++) await new Promise(r => setTimeout(r, 100)); const R = __rong; for (let i = 0; i < 90; i++) R.step(1 / 30); R.draw(); const x = R.be.map(b => { b.d.g.updateMatrixWorld(true); return Math.abs(b.d.dauTG().project(R.cam).x); }); return { x: Math.max(...x), to: Math.max(...R.be.map(b => b.k)) / Math.min(...R.be.map(b => b.k)) }; });
-  ok(khung.x < .95 && khung.to > 1.15, '19d bảy bé đều trong khung hình, bé lớn to hơn hẳn', khung);
+  const khung = await p.evaluate(async () => { const o = buildCloudPayload(); o.rong = { rong: [0, 1, 2, 3, 4, 5, 6].map(m => ({ m, d: m === 0 ? 700 : 5 })) }; applyCloudPayload(o); for (let i = 0; i < 200 && !(window.__rong && __rong.be.length === 6); i++) await new Promise(r => setTimeout(r, 100)); const R = __rong; for (let i = 0; i < 90; i++) R.step(1 / 30); R.draw(); const x = R.be.map(b => { b.d.g.updateMatrixWorld(true); return Math.abs(b.d.dauTG().project(R.cam).x); }); return { x: Math.max(...x), to: Math.max(...R.be.map(b => b.k)) / Math.min(...R.be.map(b => b.k)) }; });
+  ok(khung.x < .95 && khung.to > 1.15, '19d ngoài sân tối đa sáu bé, đều trong khung hình, bé lớn to hơn hẳn', khung);
 
   /* tắt / bật lại, tải lại */
-  p.once('dialog', d => d.accept()); await p.click('#nrTat'); await p.waitForTimeout(400);
+  await p.click('#screen-rong [data-t="bay"]'); p.once('dialog', d => d.accept()); await p.click('#nrTat'); await p.waitForTimeout(400);
   const off = await p.evaluate(() => ({ man: currentScreen(), cv: !!document.querySelector('#nrSan canvas'), g: window.__rong, t: document.getElementById('more-rong').innerText }));
   await p.evaluate(() => showScreen('home')); ok(off.man === 'more' && !off.cv && !off.g && /đang tắt/.test(off.t) && await nha() === null, '20 tắt: ẩn thẻ, trả bộ nhớ, Cài đặt ghi "đang tắt"', off);
   await p.evaluate(() => { showScreen('more'); document.getElementById('more-rong').click(); }); await p.waitForFunction(() => window.__rong, null, { timeout: 60000 });
@@ -105,7 +105,7 @@ const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.se
   ok(q.join() === '0,1,1', '26 đủ 7 ngày liên tiếp mới được quà, không tặng hai lần', q);
   await p.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('tc_rong_anh') || '{}')).length > 0, null, { timeout: 30000 }).catch(() => {});
   const nk = await p.evaluate(() => ({ a: Object.values(JSON.parse(localStorage.getItem('tc_rong_anh') || '{}')).every(x => /^data:image\/jpeg/.test(x)), n: Object.keys(JSON.parse(localStorage.getItem('tc_rong_anh') || '{}')).length, pl: /data:image/.test(JSON.stringify(buildCloudPayload().rong)), o: document.querySelectorAll('#nrNk figure').length }));
-  ok(nk.a && nk.n > 0 && !nk.pl && nk.o === 3, '27 nhật ký tự chụp ảnh, ảnh không vào bản đồng bộ', nk);
+  ok(nk.a && nk.n > 0 && !nk.pl && nk.o === 5, '27 nhật ký tự chụp ảnh, ảnh không vào bản đồng bộ', nk);
   await moRong(14); const qd = await p.evaluate(() => __rong.quaDang.length); await p.click('#nrQua [data-i="0"]');
   ok(qd === 1 && await p.evaluate(() => __rong.quaDang.length === 0 && /Đang cất/.test(document.querySelector('#nrQua [data-i="0"]').innerText)), '28 quà bày trong phòng, bấm để cất', qd);
   await moRong(23); ok(await p.evaluate(() => __rong.dangNgu && __rong.be.every(b => b.d.tu === 'ngu')), '29 khuya mở màn: cả bầy ngủ sẵn');

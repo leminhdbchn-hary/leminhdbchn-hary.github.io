@@ -99,7 +99,7 @@ export async function phong(canvas,dem,mucDau,dau){
   /* tổ trứng: nằm trên nệm tròn, thỉnh thoảng một quả cựa mình */
   const oTrung=(n,i)=>{const hang=n<3?0:1;return {p:TO.clone().add(V((n%3-1)*(hang?1.02:.98),hang?0:.05,hang?.42:-.55)),x:hang?.05:-.04,y:i*1.3,z:(n%3-1)*-.09,k:hang?.88:.98};};
   const trungs=[],oTrong=i=>{const co=n=>trungs.some(t=>t.o===n);if(i>=1&&i<=6&&!co(i-1))return i-1;for(let n=0;n<6;n++)if(!co(n))return n;return -1;};
-  for(const i of dau.trung){const n=oTrong(i);if(n<0)break;const t=new Trung(i),q=oTrung(n,i);t.o=n;t.g.position.copy(q.p);t.xoay.rotation.set(q.x,q.y,q.z);t.goc=t.xoay.rotation.clone();t.hen=2+Math.random()*9;t.g.scale.setScalar(q.k);s.add(t.g);trungs.push(t);}
+  const datTrung=i=>{const n=oTrong(i);if(n<0)return false;const t=new Trung(i),q=oTrung(n,i);t.o=n;t.g.position.copy(q.p);t.xoay.rotation.set(q.x,q.y,q.z);t.goc=t.xoay.rotation.clone();t.hen=2+Math.random()*9;t.g.scale.setScalar(q.k);s.add(t.g);trungs.push(t);return true;};dau.trung.forEach(datTrung);
   /* tim bay */
   const timT=canvasTex(64,64,g=>{g.fillStyle='#ef5b6c';g.beginPath();g.moveTo(32,56);g.bezierCurveTo(-8,28,12,2,32,20);g.bezierCurveTo(52,2,72,28,32,56);g.fill();});
   const tims=[...Array(14)].map(()=>{const k=new T.Sprite(new T.SpriteMaterial({map:timT,transparent:true,depthWrite:false}));k.visible=false;k.t=9;s.add(k);return k;});
@@ -196,9 +196,9 @@ export async function phong(canvas,dem,mucDau,dau){
   /* chỗ ngồi quen: hai hàng so le, hàng sau nhìn qua khe hàng trước */
   /* so le hai hàng, |x| ≤ 1,95: điện thoại chỉ thấy tới khoảng 2,5 mỗi bên */
   const CHO=[[0,2.75],[-.70,.40],[.70,.40],[-1.38,2.45],[1.38,2.45],[-1.95,.80],[1.95,.60]];
-  /* bé nhỏ ngồi trước, bé lớn ngồi sau để ai cũng thấy mặt */
+  /* bé nhỏ ngồi trước, bé lớn ngồi giữa hàng sau để ai cũng thấy mặt (đừng xếp bé lớn cạnh hũ xu: hũ đẩy cả hàng lệch) */
   const hang=b=>[...be].sort((x,y)=>x.d.goc0-y.d.goc0||x.id-y.id).indexOf(b);
-  const THU=[[0],[0,1],[0,1,2],[3,4,1,2],[0,3,4,1,2],[0,3,4,1,2,5],[0,3,4,5,6,1,2]];
+  const THU=[[0],[0,1],[0,1,2],[3,4,1,2],[0,3,4,1,2],[0,3,4,6,1,2],[0,3,4,5,6,1,2]];
   const choNgoi=b=>{const n=be.length,i=n<3?hang(b):THU[n-1][hang(b)];return n===1?[0,1.0]:n===2?[[-1.05,1.4],[1.05,1.4]][i]:CHO[i%7];};
 
   /* đi tới (tx,tz): lượn tránh bạn, hũ xu; ôm cua mềm. Trả về khoảng cách còn lại */
@@ -460,6 +460,8 @@ export async function phong(canvas,dem,mucDau,dau){
       const xep=[...be].sort((a,b)=>PP(a).x-PP(b).x);lenh(b=>{const j=xep.indexOf(b),[x,z]=vong(j,be.length,TAM.x,TAM.z,1.6,-1.8,1.8);return [di(x,Math.max(z,-.12),Math.atan2(TAM.x-x,TAM.z+.9-z),true),lam('ngoi',30,{bc:'chuY',vay:1.5,nhin:()=>TAM.clone().setY(.7),cu:[[1.6+j*.5,'keu',.5]]})];},999);no_=n;hien('Cả nhà háo hức canh trứng');
       taoRong(i,0,0,MAU[i].pk).then(d=>{n.moi=d;},e=>{console.warn(e);no_=null;henTro=4;t.g.position.copy(n.p0);t.g.scale.setScalar(n.k0);t.nutDen(0);be.forEach(b=>giao(b));S.onLoi?.();});return true;},
     get choTrung(){return trungs.length<6;},
+    /* bày đúng các quả trong ds (tối đa 6) vào tổ, không diễn gì */
+    xepTrung(ds){if(no_||lai_)return false;for(let i=trungs.length-1;i>=0;i--)if(!ds.includes(trungs[i].i)){s.remove(trungs[i].g);trungs.splice(i,1);}ds.forEach(i=>{if(!trungs.some(t=>t.i===i))datTrung(i);});return true;},
     /* id: mã (bảng màu trong MAU) của quả trứng sẽ ra */
     lai(ia,ib,id){const a=be.find(b=>b.id===ia),b=be.find(b=>b.id===ib);if(no_||lai_||doi_||!a||!b||a===b||trungs.length>=6||be.some(b=>b.lon))return false;const [t,p]=PP(a).x<=PP(b).x?[a,b]:[b,a],kh=be.filter(c=>c!==a&&c!==b).sort((x,y)=>PP(x).x-PP(y).x),W_=(t.kTo+p.kTo)*.92;
       const ok=lenh(c=>{if(c===t||c===p){const sg=c===t?-1:1;return [di(sg*W_,1.75-.1,-sg*.62,true),{giu:true,neo:true,dau(b){this.g=0;b.d.diTo=0;b.d.tuThe('dung');b.d.bieuCam('hai');b.look=()=>x_()?GIUA.clone():mat(c===t?p:t);b.sanSang=true;},chay(){return (this.g+=1/60)>30;}}];}
@@ -507,7 +509,7 @@ export async function phong(canvas,dem,mucDau,dau){
       if(!calm||!bui.ok){bui.ok=true;const t=chon.d.t;bd.forEach((b,i)=>{bo.position.set(b[0]+.35*Math.sin(t*.21*b[4]+b[3]),b[1]+.30*Math.sin(t*.17*b[4]+b[3]*2),b[2]);bo.scale.setScalar((.6+.6*b[4])*(.55+.45*Math.sin(t*.8+b[3]*3)));bo.updateMatrix();bui.setMatrixAt(i,bo.matrix);});bui.instanceMatrix.needsUpdate=true;}
       bongDat();
       /* khung hình trượt mềm theo cả bầy; khi một bé diễn riêng thì theo bé đó */
-      if(!held){const rieng=chau.to||bot||(chon.cur?.neo&&!chon.dangAn)||(viTri(chon)<-1.4&&!tro);const tb=be.reduce((q,b)=>q+PP(b).x,0)/be.length,tx=no_||lai_?0:rieng?PP(chon).x*.9:be.length<3?tb:tb*.5;cx=lerp(cx,clamp(tx,-W.x,W.x),1-Math.exp(-dt*1.3));}
+      if(!held){const rieng=chau.to||bot||(chon.cur?.neo&&!chon.dangAn)||(viTri(chon)<Math.min(-1.4,choNgoi(chon)[0]-.5)&&!tro);const tb=be.reduce((q,b)=>q+PP(b).x,0)/be.length,tx=no_||lai_?0:rieng?PP(chon).x*.9:be.length<3?tb:tb*.5;cx=lerp(cx,clamp(tx,-W.x,W.x),1-Math.exp(-dt*1.3));}
     },
     draw(){const c=clamp(cx,-W.x,W.x);cam.setViewOffset(W.fw,W.fh,(W.fw-W.w)/2+c*W.u,(W.fh-W.h)*.74,W.w,W.h);r.render(s,cam);},
   };
