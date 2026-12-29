@@ -23,8 +23,8 @@ from meo_that import A, blend, cone, ell, occlusion, smin, ss  # noqa: E402
 N0 = A([0, -.70, 1.48])                 # gốc xương đầu ở kích thước chuẩn
 # hs: cỡ đầu · co: cổ vươn (y, z) · bung/nguc: độ mập · chan: độ to chân · duoi: độ dài đuôi · mom: mõm dài · sung/tai/gai: cỡ sừng, vây tai, gai
 GD = [
-    dict(hs=1.00, co=(0, .04), bung=1.16, nguc=1.00, chan=1.16, duoi=1.24, mom=0, sung=.98, tai=1.0, gai=.95, bom=1.0),
-    dict(hs=.86, co=(-.06, .34), bung=1.14, nguc=1.08, chan=1.20, duoi=1.42, mom=.02, sung=1.10, tai=1.05, gai=1.15, bom=1.05),
+    dict(hs=1.00, co=(0, .04), bung=1.16, nguc=1.00, chan=1.16, duoi=1.24, mom=0, sung=1.12, tai=1.06, gai=.95, bom=1.0),
+    dict(hs=.86, co=(-.06, .34), bung=1.14, nguc=1.08, chan=1.20, duoi=1.42, mom=.02, sung=1.20, tai=1.08, gai=1.15, bom=1.05),
     dict(hs=.70, co=(-.16, 1.02), bung=1.16, nguc=1.26, chan=1.28, duoi=1.70, mom=.10, sung=1.30, tai=1.15, gai=1.45, bom=1.12),
 ]
 
@@ -185,23 +185,26 @@ def bom_dau(g, face):
         i += 1
     for s in (-1, 1):
         # bờm má kem: lọn to, mập, xếp lớp; càng xuống dưới càng rủ, ngọn hất nhẹ ra ngoài
-        for y, L, W, ds in ((-.46, .66, .27, (12, -8, -28, -48, -68, -88)), (-.70, .54, .25, (0, -22, -44, -66, -90)), (-.92, .38, .20, (-12, -36, -60, -84))):
+        for y, L, W, ds in ((-.44, .84, .24, (14, -4, -22, -40, -60, -82)), (-.70, .70, .225, (2, -18, -38, -58, -80)), (-.94, .48, .19, (-14, -36, -58, -82))):
             for a0 in ds:
                 a = math.radians(a0)
-                x, z = .88 * math.cos(a), 2.02 + .54 * math.sin(a)
-                them(lock((s * x, y, z), (s * (math.cos(a) + .10), .20, math.sin(a) - .62), L * k * (.88 + .28 * rnd(i)), W * k * (.86 + .3 * rnd(i + 5)), (s * .35 * math.cos(a), -1, .15), (s * (.10 + .30 * rnd(i + 2)), .04 - .16 * rnd(i + 4), .06 + .16 * rnd(i + 1)), .55, cong=-.1, nhon=1.7), 0)
+                x, z = .86 * math.cos(a), 2.02 + .54 * math.sin(a)
+                them(lock((s * x, y, z), (s * (math.cos(a) + .16), .16, math.sin(a) - .50), L * k * (.90 + .26 * rnd(i)), W * k * (.90 + .22 * rnd(i + 5)), (s * .35 * math.cos(a), -1, .15), (s * (.06 + .16 * rnd(i + 2)), .02 - .10 * rnd(i + 4), .22 + .16 * rnd(i + 1)), .74, seg=10, rows=12, cong=.35, nhon=1.3), 0)
         # chỏm kem cạnh sừng và trên tai, lọn lửa sau tai
-        for a, y, L, W, c in ((52, -.88, .46, .20, 0), (34, -.84, .50, .21, 0), (40, -.46, .84, .27, 1), (14, -.46, .80, .26, 1)):
+        for a, y, L, W, c in ((50, -.86, .40, .20, 0), (30, -.82, .46, .22, 0), (38, -.44, .66, .25, 1), (12, -.44, .66, .25, 1)):
             a = math.radians(a)
             them(lock((s * .78 * math.cos(a), y, 2.28 + .72 * math.sin(a)), (s * math.cos(a), .35, math.sin(a) + .05), L * k, W * k, (s * .3, -1, .2), (s * .10, .20, .34), .46, cong=.2), c)
         if lon:   # bờm dài bay ra sau
             for j in range(7):
                 a = math.radians(66 - 21 * j)
                 them(lock((s * .62 * math.cos(a), -.40, 2.16 + .60 * math.sin(a)), (s * .46 * math.cos(a), 1, .30 * math.sin(a) - .05), 1.45 + .55 * rnd(i), .27 + .05 * rnd(i + 3), (s * 1, .2, .3), (s * .14, .05, .34 * math.sin(j * 1.7) + .10), .42, rows=12, cong=.5), (0, .5, 1)[j % 3])
-    # mào lửa: vài lọn to vuốt ngược, ngọn uốn cùng một chiều như lửa bay
-    for x, y, z, u, L, W, c in ((0, -.36, 3.02, -.10, 1.05, .30, 1), (-.28, -.42, 2.96, -.52, .86, .26, 1), (.28, -.42, 2.96, .30, .92, .27, 1), (-.16, -.78, 3.12, -.38, .92, .27, 1), (.14, -.78, 3.12, .06, .98, .28, 1), (.30, -.86, 3.04, .55, .66, .22, 1),
-                             (-.02, -1.10, 3.08, -.18, .74, .22, .75), (-.20, -1.14, 3.02, -.62, .52, .18, 1), (.18, -1.14, 3.04, .30, .56, .19, .75)):
-        them(lock((x, y, z), (math.sin(u), .10, math.cos(u)), L * k, W * k, (-.2 * u, -1, .30), (.62, .60, -.10), .50, cong=.35, nhon=1.45), c)
+    # mào lửa thấp, mập, các lọn cùng ngả một bên như ngọn lửa; chỏm vàng ba nhánh rủ trước trán. Thấp hơn sừng để sừng luôn nổi
+    for x, y, z, u, L, W, c in ((.02, -.30, 3.00, .06, 1.00, .31, 1), (-.26, -.40, 2.95, -.40, .78, .27, 1), (.28, -.40, 2.95, .44, .80, .27, 1), (-.12, -.66, 3.08, -.22, .92, .28, 1), (.16, -.70, 3.07, .24, .84, .27, 1), (.02, -.94, 3.10, .02, .66, .24, .75)):
+        them(lock((x, y, z), (math.sin(u), .16, math.cos(u)), L * k, W * k, (-.2 * u, -1, .30), (.46, .46, -.04), .62, seg=12, rows=13, cong=.45, nhon=1.5), c)
+    for u, L, W, c in ((-1.0, .34, .11, .75), (1.0, .34, .11, .75), (-.48, .46, .13, .75), (.48, .46, .13, .75), (0, .56, .15, .75)):
+        p, n = face.at(.10 * math.sin(u), 2.90)[:2]
+        q = face.at(.50 * math.sin(u), 2.90 + .22 * math.cos(u))[0]
+        them(lock(tuple(p - n * .03), tuple((q - p).normalized() + n * .10), L * k, W * k, tuple(n), (.12 * math.sin(u), .10, .14), .50, seg=10, rows=11, cong=.2, nhon=1.6), c)
     return b
 
 
@@ -343,9 +346,9 @@ def build(no, out, target=5600):
         b0 = Vector((s * .42, -.78, 2.92))
         P = lambda x, y, z: b0 + Vector((s * x, y, z)) * k
         R = lambda a, b: (lambda t: (a + (b - a) * t) * k ** .8)
-        add('Sung' + h, *join(tube([b0, P(.13, .03, .20), P(.30, .08, .40), P(.38, .10, .64), P(.33, .06, .90)], R(.185, .118), 16, 7, 6),
-                              tube([P(.22, .06, .30), P(.44, -.03, .33), P(.64, -.07, .43), P(.72, -.07, .60)], R(.125, .092), 14, 6, 6),
-                              tube([P(.37, .10, .58), P(.50, .16, .68), P(.58, .19, .82)], R(.108, .084), 14, 6, 6)), sung, pivot=tuple(b0))
+        add('Sung' + h, *join(tube([b0, P(.13, .03, .20), P(.30, .08, .40), P(.38, .10, .64), P(.33, .06, .90)], R(.200, .142), 16, 7, 6),
+                              tube([P(.22, .06, .30), P(.44, -.03, .33), P(.64, -.07, .43), P(.72, -.07, .60)], R(.142, .112), 14, 6, 6),
+                              tube([P(.37, .10, .58), P(.50, .16, .68), P(.58, .19, .82)], R(.126, .102), 14, 6, 6)), sung, pivot=tuple(b0))
         pv = Vector((s * .84, -.72, 2.36))
         a, b = tai(s, g['tai'])
         add('Tai' + h, [pv + q for q in a[0]], a[1], vay, pivot=tuple(pv))

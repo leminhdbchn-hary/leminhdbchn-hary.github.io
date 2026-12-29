@@ -115,7 +115,7 @@ const DANGF={
 };
 const khoD={};
 /* bé càng nhỏ tuổi: đầu to, cổ ngắn, đuôi cụt, sừng mới nhú (sung, bom, lua: cỡ sừng, bờm, chùm lửa đuôi) */
-const NHO=[{dau:1.26,co:-.12,beo:.12,duoi:.48,map:1.12,sung:.50,bom:.74,lua:.58},{dau:1.12,co:-.05,beo:.06,duoi:.74,map:1.06,sung:.74,bom:.88,lua:.80}];
+const NHO=[{dau:1.26,co:-.12,beo:.12,duoi:.48,map:1.12,sung:.66,bom:.80,lua:.58},{dau:1.12,co:-.05,beo:.06,duoi:.74,map:1.06,sung:.82,bom:.90,lua:.80}];
 /* lấy dáng của một bảng màu ở một tuổi (0 rất nhỏ, 1 nhỏ, từ 2 trở đi là dáng gốc của khuôn): hình đã gộp, giữ lại dùng chung */
 export function layDang(mm,tuoi=2){const d=mm.dang&&DANGF[mm.dang],n=NHO[tuoi];if(!d&&!n)return null;return khoD[(mm.dang||'')+tuoi+(d?mm.than+mm.lua:'')]??={ten:mm.dang||'',khoa:(mm.dang||'')+(n?tuoi:''),dau:(d?.dau??1)*(n?.dau??1),co:(d?.co??0)*(n?.7:1)+(n?.co??0),beo:(d?.beo??0)+(n?.beo??0),duoi:(d?.duoi??1)*(n?.duoi??1),map:(d?.map??1)*(n?.map??1),ha:d?.ha??0,sung:n?.sung??1,bom:n?.bom??1,lua:n?.lua??1,chop:d?.chop?gop(d.chop(mm)):null,lung:Object.entries(d?.lung?.(mm)||{}).map(([x,ds])=>[x,gop(ds)])};}
 /* nắn: pos = toạ độ, wd/wc = mức ăn theo xương đầu / cổ, gai = 1 nếu là gai lưng (hạ xuống khi lưng đã có thứ khác) */

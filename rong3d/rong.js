@@ -8,7 +8,7 @@ const X=V(1,0,0),Y=V(0,1,0),PI=Math.PI;
 
 /* màu: than = thân, sang = đầu, bung = bụng, lua = bờm lửa/gai (gốc), ngon = ngọn lửa, kem = bờm má, sung = sừng, mat = tròng mắt (sáng → tối) */
 export const MAU=[
-  {ten:'Cam',than:'#ff8f1f',sang:'#ffb52e',bung:'#ffe9c8',lua:'#f23a1a',ngon:'#ff9430',kem:'#ffecd2',sung:'#ffb62b',mat:['#c9742a','#6a3212','#241009']},
+  {ten:'Cam',than:'#ff8f1f',sang:'#ffab30',bung:'#ffe9c8',lua:'#f23a1a',ngon:'#ff9430',kem:'#ffecd2',sung:'#ffb62b',mat:['#c9742a','#6a3212','#241009']},
   {ten:'Đào',than:'#ff7fa8',sang:'#ffa6bd',bung:'#fff0ea',lua:'#e02d7c',ngon:'#ff93bd',kem:'#fff2f1',sung:'#ffcf7a',mat:['#b85a86','#6d2350','#250a20']},
   {ten:'Tím',than:'#9b78f0',sang:'#bb9dff',bung:'#f8eeff',lua:'#5a2fd0',ngon:'#c06bf5',kem:'#f7f0ff',sung:'#ffd06a',mat:['#9a6ae0','#4a2596','#170a38']},
   {ten:'Đỏ',than:'#ec3a2c',sang:'#ff6440',bung:'#ffe9c4',lua:'#ff9d12',ngon:'#ffd552',kem:'#fff0d4',sung:'#ffc02e',mat:['#c98a2a','#6e3a10','#261005']},
@@ -43,7 +43,7 @@ function daRong(u,hoa=0){const hv=hoaVan(hoa);
           float day=.006+.024*smoothstep(-.10,.80,ny)+.006*smoothstep(.45,.95,e.x/R.x)*smoothstep(-.1,.3,ny);
           {float v=phu(abs(d-day*.42)-day*.62,a)*smoothstep(-.35,.05,ny);c=mix(c,net,v);gMat=max(gMat,v);}
           c=mix(c,c*vec3(.60,.34,.28),phu(abs(d)-.006,a+.004)*(1.-smoothstep(-.35,.05,ny))*.8);
-          float ax=e.x-R.x*.98,ay=e.y-R.y*.42-ax*.75;c=mix(c,net,phu(abs(ay)-.020*(1.-ax/.085),a)*step(-.02,ax)*step(ax,.085));}
+          }
         else{float k=mix(1.,-1.,uNham),x=e0.x/.235,y=e0.y+.02-k*(.125*(1.-x*x)-.05),d=abs(y)/sqrt(1.+pow(1.06*x,2.)),v=phu(d-.034*(1.-.5*x*x),a)*step(abs(x),1.);c=mix(c,net,v);gMat=v;}
         /* mày */
         {float x=e0.x+.045,y=f.y-(2.800+.03*uPu+.03*(min(uMo,1.)-1.)-.05*max(0.,-uDoc))+x*uDoc*.85-(.030-1.7*x*x);float u=clamp(abs(x)/.165,0.,1.);c=mix(c,mix(uGai,uGai*uGai,.25),phu(abs(y)-.050*sqrt(1.-u*u*.96),a+.004)*step(abs(x),.165));}
@@ -65,37 +65,39 @@ function daRong(u,hoa=0){const hv=hoaVan(hoa);
       vec3 da=mix(uThan,uSangD,clamp(vF_.z+.22*smoothstep(.5,1.6,vP_.y),0.,1.));da*=mix(vec3(1.),vec3(1.,.86,.80),smoothstep(1.,.1,vP_.y)*.5);
       da=mix(da,da*da*vec3(1.,.80,.74),v.x*.50*co)*(1.+.10*v.y*co);
       vec3 c=mix(da,uBung,gBung);c=mix(c,c*vec3(.93,.76,.60),gNep*.75);
-      c=mix(c,mix(uGai,uNgon,.18),vN_.g);c=mix(c,uVuot,vN_.a);c=mix(c,vec3(1.,.34,.26),vF_.y*.50);
+      c=mix(c,mix(uGai,uNgon,.18),vN_.g);c=mix(c,uVuot,vN_.a);c=mix(c,vec3(1.,.34,.26),smoothstep(0.,.9,vF_.y)*.62);
       float hx=.70+(vP_.z-uN.z)/uHs;vec2 mf=vec2(vP_.x/uHs,1.48+(vP_.y-uN.y)/uHs);float ma=clamp(length(vec2(length(dFdx(mf)),length(dFdy(mf))))*.55,.0015,.03);
       ${hv.ma}float ao=vN_.b;c*=mix(vec3(.62,.38,.32),vec3(1.),ao);if(hx>.98&&mf.y>1.2&&vN_.g<.5&&vN_.a<.5)mat_mieng(c,mf,ma);diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.40,gMat);')
       .replace('#include <lights_physical_fragment>','#include <lights_physical_fragment>\nmaterial.clearcoat*=1.-gMat;material.specularColor*=1.-.9*gMat;')
-      .replace('#include <opaque_fragment>',SANGDA.replace('#include','outgoingLight+=diffuseColor.rgb*gMat*.22+vec3(gHl*.9)'+(hoa?'+gPhat*(1.-gMat)':'')+';\n  #include'));
+      .replace('#include <opaque_fragment>',SANGDA.replace('#include','outgoingLight+=diffuseColor.rgb*gMat*.22+vec3(gHl*.9)'+(hoa?'+gPhat*(1.-gMat)':'')+';\n  #include')).replace('#include <tonemapping_fragment>',TONG);
   };
   m.customProgramCacheKey=()=>'rong3'+(hoa||'');if(hoa===7){m.metalness=.62;m.roughness=.34;m.envMapIntensity=1.5;}return m;
 }
 /* viền sáng ấm quanh mép, giữ màu tươi như tranh (tông màu của phòng làm nhạt đi) */
 const SANGDA=`vec3 V0=normalize(vViewPosition);float vien=pow(1.-max(0.,dot(normal,V0)),2.4);
-  float lu=dot(outgoingLight,vec3(.2126,.7152,.0722));outgoingLight=max(vec3(0.),mix(vec3(lu),outgoingLight,1.45));
+  float lu=dot(outgoingLight,vec3(.2126,.7152,.0722));outgoingLight=max(vec3(0.),mix(vec3(lu),outgoingLight,1.06));
   outgoingLight+=diffuseColor.rgb*vec3(.34,.27,.21)*uSang+mix(diffuseColor.rgb,vec3(1.,.93,.80),.30)*vien*.26*uSang;
   #include <opaque_fragment>`;
+/* đường cong sáng riêng của rồng: AgX của phòng làm bạc màu da cam, đỏ; ở đây giữ màu tươi, chỉ gò êm phần quá sáng */
+const TONG=`{vec3 q=gl_FragColor.rgb*toneMappingExposure*.76,z=max(q-.55,0.),k=min(q,vec3(.55))+.45*(1.-exp(-z/.45));float m=max(q.r,max(q.g,q.b)),n=min(m,.55)+.45*(1.-exp(-max(m-.55,0.)/.45));gl_FragColor.rgb=mix(k,q*n/max(m,.001),.62);}`;
 /* bờm: r = loại (0 kem, .5 vàng, 1 lửa), g = gốc → ngọn, b = nhịp; ngọn đung đưa theo gió và theo đầu */
 function bomMat(u,cv){
   const m=new T.MeshPhysicalMaterial({roughness:.55,clearcoat:.12,clearcoatRoughness:.5});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 matna;varying vec4 vN_;uniform float uT,uMu;uniform vec3 uLac;'+(cv?'varying float vH_;':''))
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 matna;varying vec4 vN_;uniform float uT,uMu,uBom;uniform vec3 uLac;'+(cv?'varying float vH_;':''))
       .replace('#include <begin_vertex>',`#include <begin_vertex>
-      if(uMu>.5&&position.y>1.32&&abs(position.x)<.62&&position.z>-.95)transformed.y=mix(1.32,transformed.y,.16);/* đội mũ thì ép mào xuống */
+      if(uMu>.5&&position.y>1.32&&abs(position.x)<.62&&position.z>-.95)transformed.y=mix(1.32,transformed.y,.16);else if(position.y>2.85&&abs(position.x)<.62)transformed.y=mix(2.85,transformed.y,uBom);/* đội mũ thì ép mào xuống; bé nhỏ mào thấp */
       ${cv?'vH_=position.x*.35+position.y*.22+position.z*.12;':''}vN_=matna;float q=matna.g*matna.g,h=matna.b*6.283;transformed+=q*(vec3(sin(uT*1.7+h),.6*sin(uT*2.1+h*1.7),.7*cos(uT*1.5+h))*.030+uLac*(.8+.4*sin(h)));`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec4 vN_;uniform vec3 uGai,uNgon,uKem,uSung;uniform float uSang;'+(cv?'varying float vH_;':''))
-      .replace('#include <color_fragment>',`float t=vN_.g;vec3 kem=mix(uKem*vec3(.93,.82,.72),uKem,smoothstep(0.,.45,t)),vg=mix(uSung,mix(uSung,uKem,.35),t),lua=mix(uGai,uNgon,smoothstep(.35,1.,t)*.85);
+      .replace('#include <color_fragment>',`float t=vN_.g;vec3 kem=mix(uKem*vec3(.98,.78,.60),uKem,smoothstep(0.,.55,t)),vg=mix(uSung,mix(uSung,uKem,.35),t),lua=mix(uGai,uNgon,smoothstep(.35,1.,t)*.85);
       diffuseColor.rgb=vN_.r<.25?kem:vN_.r<.6?vg:vN_.r<.9?mix(uNgon,uSung,t*.6):lua;${cv?'if(vN_.r>.6)diffuseColor.rgb=mix(vec3(1.),.5+.5*cos(6.2832*(vH_+vec3(0.,.67,.33))),.75);':''}`)
-      .replace('#include <opaque_fragment>',SANGDA);};
+      .replace('#include <opaque_fragment>',SANGDA).replace('#include <tonemapping_fragment>',TONG);};
   m.customProgramCacheKey=()=>cv?'bomcv':'bom';return m;
 }
 /* chất liệu một màu, cùng kiểu sáng với da */
 function tron(mau,u,o={}){const m=new T.MeshPhysicalMaterial({color:mau,roughness:.5,clearcoat:.2,clearcoatRoughness:.45,...o});
-  m.onBeforeCompile=s=>{s.uniforms.uSang=u.uSang;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uSang;').replace('#include <opaque_fragment>',SANGDA);};m.customProgramCacheKey=()=>'tron';return m;}
+  m.onBeforeCompile=s=>{s.uniforms.uSang=u.uSang;s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float uSang;').replace('#include <opaque_fragment>',SANGDA).replace('#include <tonemapping_fragment>',TONG);};m.customProgramCacheKey=()=>'tron';return m;}
 
 /* ---------- Cánh dơi mềm: tính lại đỉnh theo độ gập (0 xoè, 1 khép) ---------- */
 class Canh{
@@ -196,7 +198,7 @@ export class Rong{
     old.forEach(b=>{const n=B[b.name]=new T.Bone();n.name=b.name;});
     old.forEach(b=>{const p=B[b.parent?.name],n=B[b.name];n.position.copy(at[b.name]);if(p){n.position.sub(at[b.parent.name]);p.add(n);}else g.add(n);});
     this.at=at;g.updateMatrixWorld(true);
-    const u=this.u={uThan:{value:mau3(mm.than)},uBung:{value:mau3(mm.bung)},uSangD:{value:mau3(mm.sang)},uGai:{value:mau3(mm.lua)},uNgon:{value:mau3(mm.ngon)},uKem:{value:mau3(mm.kem)},uSung:{value:mau3(mm.sung)},uVuot:{value:mau3('#fff0d0')},uT:{value:0},uLac:{value:V(0,0,0)},uSang:{value:1},uMu:{value:0},
+    const u=this.u={uThan:{value:mau3(mm.than)},uBung:{value:mau3(mm.bung)},uSangD:{value:mau3(mm.sang)},uGai:{value:mau3(mm.lua)},uNgon:{value:mau3(mm.ngon)},uKem:{value:mau3(mm.kem)},uSung:{value:mau3(mm.sung)},uVuot:{value:mau3('#fff0d0')},uT:{value:0},uLac:{value:V(0,0,0)},uSang:{value:1},uMu:{value:0},uBom:{value:D?.bom??1},
       uN:{value:V(...gd.n)},uHs:{value:gd.hs},uM0:{value:mau3(mm.mat[0])},uM1:{value:mau3(mm.mat[1])},uM2:{value:mau3(mm.mat[2])},uMo:{value:1},uNham:{value:0},uDoc:{value:0},uPu:{value:.5},uHa:{value:0},uBuon:{value:0},uLiec:{value:new T.Vector2()}};
     const sk=new T.Skeleton(old.map(b=>B[b.name])),geo=hinh;if(!geo.attributes.matna){geo.setAttribute('matna',geo.attributes.color);geo.deleteAttribute('color');geo.setAttribute('flow',geo.attributes._flow||geo.attributes._FLOW);}
     const da=this.da=daRong(u,mm.hoa),skin=this.skin=new T.SkinnedMesh(geo,da);skin.castShadow=skin.receiveShadow=true;skin.frustumCulled=false;g.add(skin);skin.bind(sk,new T.Matrix4());
