@@ -51,8 +51,8 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   const fresh = await p.evaluate(() => { const keep = txs; txs = txs.filter(t => t.date.slice(0, 7) === todayStr().slice(0, 7)); const n = spendAnomalies().length; txs = keep; return n; });
   ok(fresh === 0, '7 người mới (chưa đủ 2 tháng ghi chép) không bị báo bất thường', fresh);
   /* ---- 8. thông báo nhắc nợ trên điện thoại: mỗi khoản một dòng, có ngày hợp đồng + số tiền đầy đủ ---- */
-  const nt = await p.evaluate(async () => { let msg = ''; const o = window.showMiniToast; window.showMiniToast = m => { msg = m; }; localStorage.setItem('tc_loan_notify', '3'); localStorage.removeItem('tc_loan_notified'); checkLoanNotify(); await new Promise(r => setTimeout(r, 300)); window.showMiniToast = o; return msg; });
-  ok(/\d\d\/\d\d.* · Thấu chi VCB: lãi [\d.]+ đ – (còn \d ngày|ngày mai|hôm nay)/.test(nt), '8 nhắc nợ: "dd/mm · Thấu chi VCB: lãi 4.xxx.xxx đ – còn N ngày"', nt);
+  const nt = await p.evaluate(async () => { let msg = ''; const o = window.showMiniToast; window.showMiniToast = m => { msg = m; }; localStorage.setItem('tc_loan_notify', '40'); localStorage.removeItem('tc_loan_notified'); checkLoanNotify(); await new Promise(r => setTimeout(r, 300)); window.showMiniToast = o; return msg; });
+  ok(/\d\d\/\d\d.* · Thấu chi VCB: lãi [\d.]+ đ – (còn \d+ ngày|ngày mai|hôm nay)/.test(nt), '8 nhắc nợ: "dd/mm · Thấu chi VCB: lãi 4.xxx.xxx đ – còn N ngày"', nt);
   ok(errs.length === 0, '9 không lỗi JS', errs);
   await browser.close();
   console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);

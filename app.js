@@ -1189,6 +1189,7 @@ function deleteTx(id){
 function clearAll(){if(confirm('Xoá toàn bộ dữ liệu (giao dịch, ví, ngân sách, định kỳ, vay nợ, vay ngân hàng)?')){txs=[];wallets=[];budgets={};recurring=[];debts=[];loans=[];rewardProfile={total_points:0,current_streak:0,longest_streak:0,last_reward_date:null};rewardHistory=[];userAchievements=[];goals=[];customCats={};rebuildGroups();saveAll();renderHome();}}
 
 function txItemHTML(t){
+  if(t.type==='loanmark')return loanMarkHTML(t);
   /* hiển thị an toàn: mọi chữ người dùng nhập đều được mã hoá HTML */
   const H=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const t0=t;t=Object.assign({},t,{note:t.note&&H(t.note),person:t.person&&H(t.person),item:H(t.item),fromName:t.fromName&&H(t.fromName),toName:t.toName&&H(t.toName)});
@@ -1225,23 +1226,27 @@ function renderHistory(keepFilters){
     document.getElementById('hfGroup').innerHTML='<option value="">Mọi nhóm</option>'+groups.map(g=>'<option'+(histF.group===g?' selected':'')+'>'+g+'</option>').join('');
   }
   const q=stripVN(histF.q.trim());
-  const res=txs.filter(t=>{
-    if(histF.type&&t.type!==histF.type)return false;
+  const match=t=>{
+    if(histF.type&&t.type!==histF.type&&!(t.type==='loanmark'&&histF.type==='chi'))return false;
     if(histF.month==='range'){if(histF.from&&(t.date||'')<histF.from)return false;if(histF.to&&(t.date||'')>histF.to)return false;}
     else if(histF.month&&(t.date||'').slice(0,7)!==histF.month)return false;
     if(histF.wallet){const w=wallets.find(x=>String(x.id)===String(histF.wallet));if(String(t.walletId)!==String(histF.wallet)&&!(w&&(t.fromName===w.name||t.toName===w.name)))return false;}
     if(histF.group&&t.group!==histF.group)return false;
     if(q){const hay=stripVN([t.item,t.group,t.note,t.person,t.fromName,t.toName,t.amount,fmtShort(t.amount)].join(' '));if(!q.split(/\s+/).every(w=>hay.includes(w)))return false;}
-    return true;});
+    return true;};
+  const res=txs.filter(match);
+  /* v132: xen các lần trả nợ vay không trừ ví vào đúng ngày; res vẫn chỉ gồm giao dịch thật (tổng, chọn nhiều) */
+  const marks=loanMarkRows().filter(match),show=res.slice();
+  marks.forEach(m=>{let k=show.findIndex(t=>(t.date||'')<=m.date);if(k<0)k=show.length;show.splice(k,0,m);});
   const filtered=histF.q||histF.type||histF.month||histF.group||histF.wallet;
   const hr=document.getElementById('hfRange');if(hr)hr.style.display=histF.month==='range'?'flex':'none';
   const sumChi=res.filter(t=>t.type==='chi'&&isCashFlow(t)).reduce((s,t)=>s+(t.amount||0),0),sumThu=res.filter(t=>t.type==='thu'&&isCashFlow(t)).reduce((s,t)=>s+(t.amount||0),0);
   const sumEl=document.getElementById('historySum');
-  if(sumEl)sumEl.innerHTML=txs.length?'<span>'+res.length+' giao dịch</span><span class="hs-thu">Thu '+fmtShort(sumThu)+'</span><span class="hs-chi">Chi '+fmtShort(sumChi)+'</span>'+(filtered?'<button onclick="clearHistF()">Xoá lọc</button>':''):'';
+  if(sumEl)sumEl.innerHTML=txs.length||marks.length?'<span>'+res.length+' giao dịch'+(marks.length?' + '+marks.length+' lần trả vay':'')+'</span><span class="hs-thu">Thu '+fmtShort(sumThu)+'</span><span class="hs-chi">Chi '+fmtShort(sumChi)+'</span>'+(filtered?'<button onclick="clearHistF()">Xoá lọc</button>':''):'';
   /* v126: hiện dần khi cuộn; đổi bộ lọc thì quay lại đợt đầu */
   const sig=JSON.stringify(histF);if(sig!==histSig){histSig=sig;histLimit=HIST_STEP;}
-  const more=res.length-histLimit;
-  list.innerHTML=res.length?txByDayHTML(res,histLimit)+(more>0?'<button class="load-more" id="histMore" onclick="histShowMore()">Xem thêm ('+more+' giao dịch cũ hơn)</button>':''):'<div class="empty">'+(txs.length?'Không tìm thấy giao dịch phù hợp.':'Chưa có giao dịch nào.')+'</div>';
+  const more=show.length-histLimit;
+  list.innerHTML=show.length?txByDayHTML(show,histLimit)+(more>0?'<button class="load-more" id="histMore" onclick="histShowMore()">Xem thêm ('+more+' giao dịch cũ hơn)</button>':''):'<div class="empty">'+(txs.length?'Không tìm thấy giao dịch phù hợp.':'Chưa có giao dịch nào.')+'</div>';
   window.histRes=res;
   if(histObs){histObs.disconnect();histObs=null;}
   const mb=document.getElementById('histMore');
@@ -2052,8 +2057,8 @@ function saveLoanInterest(id,nominal){
 }
 function loanAccruedHtml(l){
   if(l.status==='closed'||!l.termMonths)return '';
-  const a=loanAccrued(l),ni=nextInterestDue(l);
-  return '<div><span>Lãi cộng dồn đến hôm nay</span><b>'+fmt(a.amount)+'</b>'+(a.days?'<small style="display:block">'+a.days+' ngày từ '+dmy(a.from)+'</small>':'')+'</div>'+
+  const a=loanAccrued(l),n0=nextInterestDue(l),ni=n0&&n0.due<=loanPayLimit()?n0:null;
+  return'<div><span>Lãi cộng dồn đến hôm nay</span><b>'+fmt(a.amount)+'</b>'+(a.days?'<small style="display:block">'+a.days+' ngày từ '+dmy(a.from)+'</small>':'')+'</div>'+
     '<div><span>Kỳ trả lãi tiếp theo</span><b>'+(ni?fmt(ni.amount):'—')+'</b>'+(ni?' <button type="button" class="ls-paid" onclick="editLoanInterest('+l.id+',\''+ni.nominal+'\')">Sửa</button><small style="display:block">'+dmy(ni.nominal)+(ni.due!==ni.nominal?' (thu '+dmy(ni.due)+')':'')+' · '+(ni.manual?'số bạn nhập theo ngân hàng':ni.days+' ngày')+'</small>':'')+'</div>';
 }
 /* v109: lãi cộng dồn đến hôm nay (từ kỳ trả lãi gần nhất theo ngày hợp đồng, hoặc từ ngày giải ngân) */
@@ -2093,6 +2098,7 @@ function loanAutoMode(l){return l.autoPay===undefined?MARK_PAY:l.autoPay;}
 function loanAutoCatchUp(l){
   if(l.status==='closed'||!l.termMonths||!l.startDate)return false;
   const src0=loanAutoMode(l);if(!src0)return false;
+  if(l.acHold)return false; /* v132: vừa hoàn tác một kỳ đã qua ngày thu → không tự đánh dấu lại, chờ người dùng tự ghi nhận */
   const today=todayStr();if(l._ac===today)return false;
   Object.defineProperty(l,'_ac',{value:today,writable:true,configurable:true,enumerable:false});
   const src=src0===MARK_PAY||wallets.some(w=>String(w.id)===String(src0))?src0:MARK_PAY;
@@ -2105,6 +2111,10 @@ function loanAutoCatchUp(l){
   });
   return ch;
 }
+/* v132: sau khi hoàn tác, nếu còn kỳ đã qua ngày thu mà chưa trả thì tạm ngừng tự đánh dấu khoản vay này (l.acHold); tự ghi nhận trả nợ là bật lại */
+function loanHoldCheck(l){const r=loanDueUntil(l,addDays(todayStr(),-1));if(r.p+r.i>0)l.acHold=true;else delete l.acHold;return !!l.acHold;}
+/* v132: chỉ hiện và cho trả các kỳ đã quá hạn hoặc đến hạn trong vòng 1 tháng tới */
+function loanPayLimit(){return addMonths(todayStr(),1);}
 function loansCatchUp(){let ch=false;loans.forEach(l=>{ensureLoanV2(l);if(loanAutoCatchUp(l))ch=true;});if(ch){try{saveAll();}catch(e){}}return ch;}
 /* ngày hợp đồng của một ngày thu (để hiện 01/01 thay vì 04/01 đã dời) */
 function loanNominalOf(l,due){const s=loanSchedule(l).concat(loanPSchedule(l)).find(x=>x.due===due);return s?s.nominal:due;}
@@ -2114,7 +2124,7 @@ function loanNextSummary(){
   loans.forEach(l=>{ensureLoanV2(l);
     if(l.status==='closed'||!l.termMonths)return;
     const np=nextPrincipalDue(l),ni=nextInterestDue(l);
-    const nextD=[np&&np.amount>0?np.due:null,ni&&ni.due].filter(Boolean).sort()[0];if(!nextD)return;
+    const nextD=[np&&np.amount>0?np.due:null,ni&&ni.due].filter(Boolean).sort()[0];if(!nextD||nextD>loanPayLimit())return;
     const d=loanDueUntil(l,nextD>today?nextD:today);out.p+=d.p;out.i+=d.i;if(d.overdue)out.overdue=true;
     Object.keys(d.items).forEach(dt=>out.rows.push({date:dt,nominal:loanNominalOf(l,dt),id:l.id,name:l.name,type:l.type,p:d.items[dt].p,i:d.items[dt].i}));
   });
@@ -2262,6 +2272,44 @@ function loanScheduleHtml(l){
   return '<div class="loan-sched" id="loanSched_'+l.id+'" style="display:none;"><table><tr><th>Kỳ</th><th>Ngày trả</th><th>Gốc</th><th>Lãi</th></tr>'+rows+'</table>'+
     '<div class="loan-hint" style="margin-top:6px;">* Ngày đã dời do trùng Thứ 7, Chủ nhật hoặc ngày lễ.'+(l.type==='consumer'?' Gốc mỗi kỳ: '+fmt(mp)+'.':'')+'</div></div>';
 }
+/* v132: các lần tự bấm "Đã trả" có thể bấm nhầm – kỳ chưa tới ngày thu mà đã đánh dấu, hoặc vừa ghi trong 7 ngày qua – kèm nút Hoàn tác.
+   Lịch sử xếp mới nhất trước nên lần đầu tiên phủ các kỳ cuối cùng đã trả (iPaid), lần kế phủ các kỳ trước đó. */
+function loanRecentPays(){
+  const today=todayStr(),wk=Date.now()-7*864e5,mo=addDays(today,-31),out=[];
+  loans.forEach(l=>{const sch=loanSchedule(l);let end=l.iPaid||0;
+    (l.history||[]).forEach(h=>{
+      const n=histICount(h),ps=n>0?sch.slice(Math.max(0,end-n),end):[];end=Math.max(0,end-n);
+      const last=ps[ps.length-1],at=!h.auto&&/^h\d{13}/.test(String(h.id))?+String(h.id).slice(1,14):0;
+      if((last&&last.due>=mo)||at>wk)out.push({l,h,first:ps[0],last});
+    });
+    /* kỳ gần đây đang coi là đã trả nhưng không có lần ghi nào (vd. số kỳ đã trả nhập lúc thêm khoản vay) */
+    const s=end>0&&sch[end-1];if(s&&s.due>=mo)out.push({l,h:null,first:s,last:s,idx:end});
+  });
+  return out;
+}
+/* Hoàn tác từ một kỳ: bỏ lần trả đó và mọi lần trả lãi của các kỳ SAU nó, để kỳ được chọn hiện lại đúng là "chưa trả" */
+function undoLoanFrom(loanId,hid){
+  const l=loans.find(x=>x.id===loanId);if(!l)return;
+  const hs=l.history||[],k=hid?hs.findIndex(x=>String(x.id)===String(hid)):hs.length;if(k<0)return;
+  const cur=hid?hs[k]:null;
+  const list=hs.filter((h,i)=>i===k||(i<k&&histICount(h)>0&&(!cur||histICount(cur)>0)));
+  const wal=list.filter(h=>!h.external).reduce((s,h)=>s+(h.principal||0)+(h.interest||0),0);
+  if(!confirm('Hoàn tác '+(list.length>1?list.length+' lần trả':'lần trả này')+' của "'+l.name+'"?'+(list.length>1||(!hid&&list.length)?' Gồm cả các kỳ sau kỳ bạn chọn.':'')+(wal?' Hoàn '+fmt(wal)+' vào ví.':' Số dư ví giữ nguyên.')))return;
+  list.forEach(h=>{setHistTx(l,h,'Trả nợ gốc vay','txP',0,h.date);setHistTx(l,h,'Trả lãi vay','txI',0,h.date);l.iPaid=Math.max(0,(l.iPaid||0)-histICount(h));});
+  l.history=hs.filter(h=>!list.includes(h));
+  if(!hid)l.iPaid=Math.max(0,(l.iPaid||0)-1);
+  recalcLoan(l);const held=loanHoldCheck(l);
+  saveAll();renderLoans();renderHome();renderHistory(true);
+  showMiniToast('✓ Đã hoàn tác · '+l.name+(held?' · kỳ quá hạn hiện lại là chưa trả':''));
+}
+function loanRecentHtml(){
+  const r=loanRecentPays();if(!r.length)return '';
+  return '<div class="ls-undo-box" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,rgba(128,128,128,.35))"><b style="font-size:14px">Đã ghi nhận trả gần đây</b>'+
+    '<div class="loan-hint" style="margin:2px 0 4px;">Bấm Hoàn tác ở kỳ nào thì kỳ đó và các kỳ sau của khoản vay về lại "chưa trả".</div>'+
+    r.map(x=>'<div class="ls-undo-row" style="display:flex;align-items:center;gap:10px;padding:8px 0"><div style="flex:1;min-width:0;font-size:13.5px"><b>'+escH(x.l.name)+'</b><div style="color:var(--sub)">'+
+      (x.last?'Kỳ '+(x.first!==x.last?dmy(x.first.nominal)+' đến ':'')+dmy(x.last.nominal):'Ngày trả '+dmy(x.h.date))+(x.h?(x.h.principal?' · gốc '+fmtShort(x.h.principal):'')+(x.h.interest?' · lãi '+fmtShort(x.h.interest):'')+(x.h.auto?' · app tự đánh dấu':''):' · đã đánh dấu trả')+'</div></div>'+
+      '<button type="button" class="ls-undo" style="flex:none;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--red);background:transparent;color:var(--red);font-weight:700;font-family:inherit;font-size:13px" onclick="undoLoanFrom('+x.l.id+',\''+(x.h?x.h.id:'')+'\')">Hoàn tác</button></div>').join('')+'</div>';
+}
 /* v122: các thẻ khoản vay đang mở "Xem chi tiết" (giữ nguyên khi vẽ lại) */
 const loanOpen=new Set();
 function renderLoans(){
@@ -2273,8 +2321,8 @@ function renderLoans(){
     '<div class="ls-grid"><div><span>Tổng gốc kỳ tiếp theo</span><b>'+fmt(ms.p)+'</b></div>'+
     '<div><span>Tổng lãi kỳ tiếp theo</span><b>'+fmt(ms.i)+'</b></div></div>'+
     '<div class="ls-total"><span>Tổng gốc lãi phải trả kỳ tiếp theo</span><b>'+fmt(ms.p+ms.i)+'</b></div>'+
-    (ms.rows.length?'<div class="ls-rows">'+ms.rows.map(r=>'<div class="ls-row'+(r.date<today?' od':'')+'"><span class="d">'+dmy(r.nominal||r.date)+(r.nominal&&r.nominal!==r.date?'<small style="display:block;font-weight:400;opacity:.75">thu '+dmy(r.date).slice(0,5)+'</small>':'')+(r.date<today?' ⚠':'')+'</span><span class="n">'+r.name+'</span><span class="v">'+(r.p?'Gốc '+fmtShort(r.p):'')+(r.p&&r.i?' • ':'')+(r.i?'Lãi '+fmtShort(r.i):'')+'</span><button type="button" class="ls-paid" onclick="openLoanDuePay('+r.id+',\''+r.date+'\')">Đã trả</button></div>').join('')+'</div>':'<div class="loan-hint" style="margin:8px 0 0;">Không có khoản gốc, lãi nào sắp đến hạn.</div>')+
-    '<div class="loan-hint" style="margin:8px 0 0;">Mỗi khoản vay lấy kỳ trả gần nhất chưa thanh toán'+(ms.overdue?', kèm các khoản quá hạn (⚠)':'')+'. Lãi là số ước tính theo dư nợ hiện tại.</div>':'';
+    (ms.rows.length?'<div class="ls-rows">'+ms.rows.map(r=>'<div class="ls-row'+(r.date<today?' od':'')+'"><span class="d">'+dmy(r.nominal||r.date)+(r.nominal&&r.nominal!==r.date?'<small style="display:block;font-weight:400;opacity:.75">thu '+dmy(r.date).slice(0,5)+'</small>':'')+(r.date<today?' ⚠':'')+'</span><span class="n">'+r.name+'</span><span class="v">'+(r.p?'Gốc '+fmtShort(r.p):'')+(r.p&&r.i?' • ':'')+(r.i?'Lãi '+fmtShort(r.i):'')+'</span><button type="button" class="ls-paid" onclick="openLoanDuePay('+r.id+',\''+r.date+'\')">Đã trả</button></div>').join('')+'</div>':'<div class="loan-hint" style="margin:8px 0 0;">Không có khoản gốc, lãi nào đến hạn trong 1 tháng tới.</div>')+
+    '<div class="loan-hint" style="margin:8px 0 0;">Chỉ hiện kỳ trả gần nhất đến hạn trong 1 tháng tới'+(ms.overdue?', kèm các khoản quá hạn (⚠)':'')+'. Lãi là số ước tính theo dư nợ hiện tại.</div>'+loanRecentHtml():'';
   const list=document.getElementById('loanList');
   if(!loans.length){list.innerHTML='<div class="empty">Chưa có khoản vay ngân hàng nào. Thêm khoản vay thấu chi hoặc vay tiêu dùng để theo dõi dư nợ và lịch trả nợ.</div>';return;}
   const firstDue=l=>{const a=nextPrincipalDue(l),b=nextInterestDue(l);return [a&&a.due,b&&b.due].filter(Boolean).sort()[0]||'9999';};
@@ -2297,7 +2345,7 @@ function renderLoans(){
       const iAmt=ni&&ni.due<todayStr()&&od.i>0?od.i:(ni?ni.amount:0);
       badges='<div class="loan-due">'+
         (np?dueBadge(pKind,np,pAmt):'')+
-        (ni?dueBadge(iKind,ni,iAmt):'')+'</div>';
+        (ni&&ni.due<=loanPayLimit()?dueBadge(iKind,ni,iAmt):'')+'</div>';
     }
     let prepaid='';
     if(l.type==='consumer'&&np&&l.status!=='closed'){
@@ -2307,9 +2355,9 @@ function renderLoans(){
     let payBox='';
     if(l.status!=='closed'){
       const nextD=[np&&np.due,ni&&ni.due].filter(Boolean).sort()[0]||todayStr();
-      const dd=loanDueUntil(l,nextD>todayStr()?nextD:todayStr());
+      const dd=loanDueUntil(l,nextD>todayStr()&&nextD<=loanPayLimit()?nextD:todayStr()); /* v132: kỳ còn hơn 1 tháng thì không điền sẵn */
       const preP=dd.p,preI=dd.i;
-      const iLbl=dd.iCount>1?' — '+dd.iCount+' kỳ lãi chưa trả, tự tính theo dư nợ, có thể sửa':(ni?' — kỳ '+ni.idx+': '+ni.days+' ngày'+(ni.segs&&ni.segs.length>1?' (có đổi lãi suất giữa kỳ)':'')+', tự tính theo dư nợ, có thể sửa':'');
+      const iLbl=dd.iCount>1?' — '+dd.iCount+' kỳ lãi chưa trả, tự tính theo dư nợ, có thể sửa':(ni&&ni.due>loanPayLimit()?' — chưa có kỳ lãi nào đến hạn trong 1 tháng tới':ni?' — kỳ '+ni.idx+': '+ni.days+' ngày'+(ni.segs&&ni.segs.length>1?' (có đổi lãi suất giữa kỳ)':'')+', tự tính theo dư nợ, có thể sửa':'');
       payBox='<div class="loan-pay-box" id="loanPayBox_'+l.id+'" style="display:none;">'+
         '<div class="field"><label>Ngày trả</label><input type="date" id="loanPayDate_'+l.id+'" value="'+todayStr()+'"></div>'+
         '<div class="field"><label>Trả nợ gốc (VND)'+(l.type==='consumer'?' — trả nhiều hơn sẽ lùi lịch trả gốc':'')+'</label><input type="tel" inputmode="numeric" id="loanPayPrincipal_'+l.id+'" value="'+(preP?fmtShort(preP):'')+'" placeholder="0" oninput="fmtInput(this)"></div>'+
@@ -2326,7 +2374,8 @@ function renderLoans(){
     let nextHtml='';
     if(l.status!=='closed'&&!incomplete){
       const nd=[np&&np.due,ni&&ni.due].filter(Boolean).sort()[0];
-      if(nd){const diff=daysBetween(todayStr(),nd),dd=loanDueUntil(l,diff<0?addDays(todayStr(),-1):nd); /* quá hạn: cộng mọi kỳ chưa trả đến hôm qua */
+      if(nd&&nd>loanPayLimit())nextHtml='<div class="ld-next"><span class="t">✓ Không có kỳ nào đến hạn trong 1 tháng tới<small>kỳ sau '+dmy(nd)+'</small></span></div>';
+      else if(nd){const diff=daysBetween(todayStr(),nd),dd=loanDueUntil(l,diff<0?addDays(todayStr(),-1):nd); /* quá hạn: cộng mọi kỳ chưa trả đến hôm qua */
         const nom=(np&&np.due===nd&&np.nominal)||(ni&&ni.due===nd&&ni.nominal)||nd; /* ngày theo hợp đồng; ngày thu thực tế có thể dời do lễ/T7/CN */
         if(dd.p||dd.i)nextHtml='<div class="ld-next'+(diff<0?' od':'')+'"><span class="t">'+(diff<0?'Chưa trả từ':'Kỳ tới')+' <b>'+dmy(nom).slice(0,5)+'</b>: '+(dd.p?'gốc <b>'+fmtShort(dd.p)+'</b>':'')+(dd.p&&dd.i?' · ':'')+(dd.i?'lãi <b>'+fmtShort(dd.i)+'</b>':'')+
           '<small>'+(diff<0?'⚠ quá hạn '+(-diff)+' ngày':diff===0?'đến hạn hôm nay':'còn '+diff+' ngày')+(nom!==nd?' · thu '+dmy(nd).slice(0,5):'')+' · tổng '+fmtShort(dd.p+dd.i)+' VND</small></span></div>';}
@@ -2361,6 +2410,9 @@ function submitLoanPayment(id){
   if(principal<=0&&interest<=0){alert('Vui lòng nhập số tiền trả gốc hoặc lãi');return;}
   if(principal>l.balance){alert('Số tiền trả gốc lớn hơn dư nợ còn lại ('+fmt(l.balance)+')');return;}
   if(!walletId){alert('Vui lòng chọn ví trả nợ');return;}
+  /* v132: không cho trả trước kỳ lãi còn hơn 1 tháng mới đến hạn (trừ khi tất toán cả khoản vay) */
+  const ni=nextInterestDue(l);
+  if(interest>0&&principal<l.balance&&ni&&ni.due>loanPayLimit()){alert('Kỳ lãi tiếp theo đến '+dmy(ni.due)+' mới đến hạn, còn hơn 1 tháng nên chưa ghi nhận trả lãi được. Nếu chỉ trả bớt gốc, hãy để trống ô tiền lãi.');return;}
   if(!payLoanCore(l,principal,interest,walletId,date))return;
   const nc=document.getElementById('loanPayNoCf_'+id);
   if(nc&&nc.checked){const h=l.history[0],t=h&&txs.find(x=>x.id===h.txI);if(t)t.noCF=true;}
@@ -2372,6 +2424,7 @@ const MARK_OPT='<option value="__mark">✓ Đã trả rồi – chỉ đánh d�
 /* v109: nút "Đã trả" ở ô Tổng gốc lãi kỳ tiếp theo – ghi nhận nhanh các khoản gốc/lãi đến hạn tới ngày `date` của khoản vay */
 function openLoanDuePay(id,date){
   const l=loans.find(x=>x.id===id);if(!l)return;
+  if(date>loanPayLimit()){alert('Kỳ '+dmy(date)+' còn hơn 1 tháng mới đến hạn nên chưa ghi nhận trả được.');return;}
   const d=loanDueUntil(l,date);
   const opts=getCashWallets().map(x=>'<option value="'+x.id+'">'+escH(x.name)+' ('+fmt(x.balance)+')</option>').join('')+EXT_OPT+MARK_OPT;
   openModal('<h3>Đã trả kỳ '+dmy(date)+'</h3><div class="we-form">'+
@@ -2411,6 +2464,7 @@ function payLoanCore(l,principal,interest,walletId,date,coverUntil){
   if(interest>0&&!ext){h.txI=Date.now()+Math.random()+1;txs.unshift({id:h.txI,type:'chi',amount:interest,group:'Ngân hàng',item:'Trả lãi vay',icon:'e:'+itemEmoji('chi','Ngân hàng','Trả lãi vay'),accent:'#0a4f8c',bg:itemTint('chi','Ngân hàng','Trả lãi vay'),walletId,note:'Trả lãi: '+l.name,date,time:nowTime(),loanId:l.id,loanHistId:hid});l.iPaid=Math.min(sch.length,ip+iCount);}
   l.history=l.history||[];l.history.unshift(h);
   recalcLoan(l);
+  delete l.acHold;
   return true;
 }
 function fmtInput(el){const d=el.value.replace(/\D/g,'');el.value=d?Number(d).toLocaleString('vi-VN'):'';}
@@ -2446,6 +2500,41 @@ function applyLoanHist(l,h,p,i,date){
   else h.iCount=cnt;
   delete h.iPeriod;h.principal=p;h.interest=i;h.date=date;
   recalcLoan(l);
+  if(cnt>0&&i<=0)loanHoldCheck(l);
+}
+/* v132: lần trả nợ "chỉ đánh dấu" / "người khác trả" không có giao dịch ví, nên Lịch sử giao dịch hiện thêm dòng ghi chép riêng
+   (type 'loanmark', không nằm trong txs, không cộng vào thu chi) để sửa và xoá được. */
+function loanMarkRows(){
+  const out=[];
+  loans.forEach(l=>(l.history||[]).forEach(h=>{if(h.external)out.push({id:'lm_'+h.id,type:'loanmark',noCF:true,amount:(h.principal||0)+(h.interest||0),p:h.principal||0,i:h.interest||0,
+    group:h.interest>0?'Ngân hàng':'Khác',item:h.interest>0?(h.principal>0?'Trả gốc và lãi vay':'Trả lãi vay'):'Trả nợ gốc vay',note:l.name,date:h.date,loanId:l.id,hid:h.id,
+    tag:h.auto?'tự đánh dấu khi đến hạn':h.markOnly?'chỉ đánh dấu, không trừ ví':'người khác trả'});}));
+  return out;
+}
+function loanMarkHTML(t){
+  const a='('+t.loanId+',\''+t.hid+'\')';
+  return '<div class="tx-item tx-loanmark" onclick="if(!event.target.closest(\'button\'))openLoanMarkEdit'+a+'" style="cursor:pointer"><div class="tx-icon" style="'+tintVars('#0a4f8c')+'">'+icon('bank','#1487d8',19)+'</div><div class="tx-info"><div class="cat">'+t.item+' <span class="fam-tag">'+t.tag+'</span></div><div class="note">'+escH(t.note)+'</div></div><div class="tx-amt xfer">'+fmt(t.amount)+'</div>'+
+    '<button class="icon-btn" onclick="event.stopPropagation();openLoanMarkEdit'+a+'" aria-label="Sửa">'+icon('khac','#e2c28b',19)+'</button><button class="icon-btn" onclick="event.stopPropagation();deleteLoanHist'+a+'" aria-label="Xoá">'+icon('trash','#e0766c',19)+'</button></div>';
+}
+function loanUndoBtn(l,h){return '<button class="we-del" onclick="closeAppModal();deleteLoanHist('+l.id+',\''+h.id+'\')">'+icon('trash','#e0766c',17)+' Hoàn tác lần trả này</button>';}
+function openLoanMarkEdit(loanId,hid){
+  const l=loans.find(x=>x.id===loanId),h=l&&(l.history||[]).find(x=>String(x.id)===String(hid));if(!h)return;
+  openModal('<h3>Sửa lần trả nợ vay</h3><div class="we-form">'+
+    '<label>Khoản vay</label><div class="we-in" style="opacity:.8">'+escH(l.name)+'</div>'+
+    '<label>Ngày trả</label><input id="lmDate" class="we-in" type="date" value="'+h.date+'">'+
+    '<label>Tiền gốc (VND)</label><input id="lmP" class="we-in" type="tel" inputmode="numeric" value="'+(h.principal?fmtShort(h.principal):'')+'" placeholder="0" oninput="fmtInput(this)">'+
+    '<label>Tiền lãi (VND)</label><input id="lmI" class="we-in" type="tel" inputmode="numeric" value="'+(h.interest?fmtShort(h.interest):'')+'" placeholder="0" oninput="fmtInput(this)">'+
+    '<div class="we-hint">Lần trả này không trừ ví. Bấm nhầm thì chọn <b>Hoàn tác lần trả này</b>: kỳ đó về lại "chưa trả".</div>'+
+    '</div><div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal()">Huỷ</button><button class="edit-modal-save" onclick="saveLoanMarkEdit('+l.id+',\''+h.id+'\')">Lưu</button></div>'+loanUndoBtn(l,h));
+}
+function saveLoanMarkEdit(loanId,hid){
+  const l=loans.find(x=>x.id===loanId),h=l&&(l.history||[]).find(x=>String(x.id)===String(hid));if(!h)return closeAppModal();
+  const p=num('lmP'),i=num('lmI'),date=document.getElementById('lmDate').value||h.date;
+  if(p<=0&&i<=0){alert('Số tiền phải lớn hơn 0. Muốn huỷ lần trả này hãy bấm "Hoàn tác lần trả này".');return;}
+  const max=(l.balance||0)+(h.principal||0);if(p>max){alert('Số tiền trả gốc lớn hơn dư nợ ('+fmt(max)+')');return;}
+  applyLoanHist(l,h,p,i,date);
+  saveAll();closeAppModal();renderLoans();renderHome();renderHistory(true);
+  showMiniToast('✓ Đã lưu');
 }
 /* Bấm vào giao dịch Trả lãi vay / Trả nợ gốc vay: sửa số tiền, ngày và chọn "Không tính vào chi phí" ngay tại chỗ */
 function openLoanTxEdit(t){
@@ -2459,7 +2548,7 @@ function openLoanTxEdit(t){
     '<label class="nocf-row" style="margin:10px 0 0"><input type="checkbox" id="ltNoCf"'+(t.noCF?' checked':'')+'><span><b>Không tính vào chi phí'+(isI?' lãi vay':'')+'</b><small>Vẫn trừ tiền ví và ghi vào lịch sử trả nợ, nhưng không cộng vào tổng chi, báo cáo, ngân sách.</small></span></label>'+
     '<div class="we-hint">Sửa ở đây sẽ cập nhật luôn lịch sử trả nợ của khoản vay'+(isI?'':' và dư nợ')+'.</div>'+
     '</div><div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal()">Huỷ</button><button class="edit-modal-save" onclick="saveLoanTxEdit('+t.id+')">Lưu</button></div>'+
-    '<button class="we-del" onclick="closeAppModal();showScreen(\'loans\')">'+icon('bank','#c29a5c',17)+' Mở khoản vay</button>');
+    '<button class="we-del" onclick="closeAppModal();showScreen(\'loans\')">'+icon('bank','#c29a5c',17)+' Mở khoản vay</button>'+loanUndoBtn(l,h));
   return true;
 }
 function saveLoanTxEdit(txId){
@@ -2477,12 +2566,13 @@ function saveLoanTxEdit(txId){
 }
 function deleteLoanHist(loanId,hid,silent){
   const l=loans.find(x=>x.id===loanId);if(!l)return;const h=(l.history||[]).find(x=>String(x.id)===String(hid));if(!h)return;
-  if(!silent&&!confirm('Xoá lần trả nợ ngày '+dmy(h.date)+'? Số tiền sẽ được hoàn lại vào ví và cộng lại dư nợ.'))return;
+  if(!silent&&!confirm('Hoàn tác lần trả nợ ngày '+dmy(h.date)+' của "'+l.name+'"? '+(h.external?'Kỳ này về lại "chưa trả". Lần trả này không trừ ví nên số dư ví giữ nguyên.':'Số tiền sẽ được hoàn lại vào ví, kỳ này về lại "chưa trả".')))return;
   setHistTx(l,h,'Trả nợ gốc vay','txP',0,h.date);setHistTx(l,h,'Trả lãi vay','txI',0,h.date);
   l.iPaid=Math.max(0,(l.iPaid||0)-histICount(h));
   l.history=l.history.filter(x=>x!==h);
-  recalcLoan(l);
-  saveAll();renderLoans();renderHome();renderHistory();
+  recalcLoan(l);const held=loanHoldCheck(l);
+  saveAll();renderLoans();renderHome();renderHistory(true);
+  showMiniToast('✓ Đã hoàn tác lần trả nợ · '+l.name+(held?' · app tạm không tự đánh dấu lại':''));
 }
 function deleteLoan(id){
   const l=loans.find(x=>x.id===id);if(!l)return;
@@ -3567,7 +3657,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='131';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='132';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
