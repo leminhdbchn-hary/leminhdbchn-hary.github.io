@@ -1,7 +1,8 @@
 /* Luật trận đấu mỗi ngày. Chỉ dữ liệu và phép tính, không đụng tới 3D hay giao diện (quái: quai.js, màn đấu: tran.js).
    - Bốn hệ: Lửa khắc Lá, Lá khắc Nước, Nước khắc Lửa; Trăng không khắc ai và không bị ai khắc. Bé lai mang hệ của cả hai gốc.
    - Sức mạnh chỉ đến từ sổ (0..5 mỗi mặt): ghi = máu, chi = sức đánh, tk = giáp. Tuổi và độ hiếm KHÔNG làm mạnh hơn.
-   - Mỗi ngày một con quái theo thứ, thắng thì hết trận hôm đó, thua thì đánh lại được, không mất gì. */
+   - Trả lời đúng một câu tiếng Anh (hoc.js) thì bé mới ra đòn; sai thì mất lượt. .85 trong danh() là để người đúng 6 trên 10 câu vẫn hay thắng.
+   - Con đầu ngày theo thứ, thắng xong gặp con kế tiếp. Mỗi ngày tối đa TRAN_NGOC trận thắng được ngọc; đá ấp, bụi sao chỉ ở trận thắng đầu ngày. Thua không mất gì. */
 export const HE_DAU=['Lửa','Lá','Nước','Trăng'],HE_GOC=[0,1,3,0,1,2,2];   /* Cam Đào Tím Đỏ Ngọc Biển Tuyết */
 export const heDau=goc=>[...new Set(goc.map(x=>HE_GOC[x]))];
 export const khac=(a,b)=>a<3&&b<3&&(a+1)%3===b;   /* a khắc b */
@@ -19,7 +20,8 @@ export const QUAI=[
 export const VAT={da:['Đá ấp','Trứng nở sớm một ngày'],bui:['Bụi sao','Gấp đôi cơ hội ra giống hiếm trong một lần lai']};
 const soNgay=s=>{const [y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)/864e5;};
 export const thu=s=>(soNgay(s)+3)%7;   /* 0 = thứ Hai */
-export const quaiNgay=s=>thu(s);
+export const quaiNgay=(s,tran=0)=>(thu(s)+tran)%7;   /* tran: số trận đã thắng trong ngày, mỗi trận sau gặp một con khác */
+export const TRAN_NGOC=10;   /* mỗi ngày tối đa bấy nhiêu trận thắng được ngọc, mỗi trận 1 ngọc */
 export const CAN=3,CAP_MAX=5,capQuai=thang=>Math.min(CAP_MAX,1+Math.floor(thang/7));   /* CAN: năng lượng cho một lần tung tài */
 /* bắt đầu trận. suc: {ghi,chi,tk} 0..5; he: các hệ của bé; q: số thứ tự quái; thang: số trận đã thắng */
 export function vaoTran(suc,he,q,thang=0){
@@ -29,11 +31,12 @@ export function vaoTran(suc,he,q,thang=0){
 export const sapDanh=t=>t.gong?'manh':{d:'danh',g:'gong',n:'nghi'}[QUAI[t.q].kieu[t.luot%QUAI[t.q].kieu.length]];
 /* sức một đòn của bé: h là hệ dùng để đánh; tai = tung tài riêng (tự chọn hệ có lợi nhất) */
 export function sucDon(t,h,tai){const Q=QUAI[t.q],c=x=>khac(x,Q.he)?1.4:khac(Q.he,x)?.75:1,he=tai?Math.max(...t.he.map(c)):c(h);return (13+2*t.suc.chi)*(tai?2.3:1)*he;}
-/* một lượt. lam: {k:'don',he} | {k:'tai'} | {k:'thu'}. Trả về các việc theo thứ tự để diễn: [{ai:'be'|'quai',k,mat,hieu?}] */
+/* một lượt. lam: {k:'don',he} | {k:'tai'} | {k:'thu'} | {k:'hut'} (trả lời sai câu tiếng Anh: mất lượt). Trả về các việc theo thứ tự để diễn: [{ai:'be'|'quai',k,mat,hieu?}] */
 export function danh(t,lam,ngau=Math.random){
   if(t.xong)return [];const Q=QUAI[t.q],y=sapDanh(t),ra=[],lech=()=>.9+.2*ngau();let thu_=false;
   if(lam.k==='tai'&&t.nl<CAN)return [];
-  if(lam.k==='thu'){thu_=true;t.nl=Math.min(CAN,t.nl+1);const hoi=Math.min(t.mauMax-t.mau,7);t.mau+=hoi;ra.push({ai:'be',k:'thu',mat:0,hoi});}
+  if(lam.k==='hut')ra.push({ai:'be',k:'hut',mat:0});
+  else if(lam.k==='thu'){thu_=true;t.nl=Math.min(CAN,t.nl+1);const hoi=Math.min(t.mauMax-t.mau,7);t.mau+=hoi;ra.push({ai:'be',k:'thu',mat:0,hoi});}
   else{const tai=lam.k==='tai',mat=Math.max(1,Math.round(sucDon(t,lam.he,tai)*lech()));t.nl=tai?t.nl-CAN:Math.min(CAN,t.nl+1);t.mauQ=Math.max(0,t.mauQ-mat);
     const h=tai?null:lam.he;ra.push({ai:'be',k:tai?'tai':'don',he:h,mat,hieu:tai?'':khac(h,Q.he)?'khac':khac(Q.he,h)?'bi':''});}
   if(!t.mauQ){t.xong=1;return ra;}
@@ -41,6 +44,6 @@ export function danh(t,lam,ngau=Math.random){
   if(lam.k==='tai'&&(t.gong||y==='gong')){t.gong=false;t.luot++;ra.push({ai:'quai',k:'choang',mat:0});return ra;}
   if(y==='gong'){t.gong=true;ra.push({ai:'quai',k:'gong',mat:0});}
   else if(y==='nghi')ra.push({ai:'quai',k:'nghi',mat:0});
-  else{const manh=y==='manh';t.gong=false;let m=Q.danh*t.k*(manh?2.3:1)*(t.bi?1.2:1)*(1-.06*t.suc.tk)*lech();if(thu_)m*=manh?.25:.4;m=Math.max(1,Math.round(m));t.mau=Math.max(0,t.mau-m);ra.push({ai:'quai',k:manh?'manh':'danh',mat:m,do:thu_});if(!t.mau)t.xong=-1;}
+  else{const manh=y==='manh';t.gong=false;let m=Q.danh*.85*t.k*(manh?2.3:1)*(t.bi?1.2:1)*(1-.06*t.suc.tk)*lech();if(thu_)m*=manh?.25:.4;m=Math.max(1,Math.round(m));t.mau=Math.max(0,t.mau-m);ra.push({ai:'quai',k:manh?'manh':'danh',mat:m,do:thu_});if(!t.mau)t.xong=-1;}
   if(y!=='manh')t.luot++;return ra;
 }

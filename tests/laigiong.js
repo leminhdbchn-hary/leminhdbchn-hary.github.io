@@ -16,15 +16,16 @@ for(let i=0;i<N;i++){const c=G.laiGiong(A,B,new Set(),0);dem[c.g]=(dem[c.g]||0)+
 dung('gen của con luôn hợp lệ',gen);dung('con có lúc mang sừng của bố mẹ',keS>N*.15&&keS<N*.45);dung('con thừa hưởng phụ kiện của cả bố lẫn mẹ, thỉnh thoảng sinh kèm món mới',non/N>.3&&len/N>.3&&moi/N>.2&&moi/N<.6);
 dung('gieo thật khớp bảng tỉ lệ',G.tiLe(A,B).every(([g,p])=>Math.abs((dem[g]||0)/N-p)<.012));
 /* nhịp chơi: người chơi thật thu ngọc mỗi ngày, đủ ngọc thì ghép một cặp bất kỳ. Đo số ngày giữa hai giống mới (tính theo ngày trứng nở) */
-function choi(nghiMay,phuThem){const be=[...Array(7)].map((_,m)=>({m,no:0})),co=new Set(),cho=[],ngayMoi=[];let ngoc=10,xui=0,chuoi=0,so=7;
+const s_=fs.readFileSync(path.join(__dirname,'../nuoirong.js'),'utf8'),GIA=JSON.parse(s_.match(/GIA=(\[\d+,\d+\])/)[1])[1];
+function choi(nghiMay,phuThem,tran=0){const be=[...Array(7)].map((_,m)=>({m,no:0})),co=new Set(),cho=[],ngayMoi=[];let ngoc=10,xui=0,chuoi=0,so=7,mo=0;
   for(let d=1;d<400&&co.size<30;d++){for(let i=cho.length-1;i>=0;i--)if(cho[i].no<=d){const c=cho.splice(i,1)[0];if(!co.has(c.g)){co.add(c.g);ngayMoi.push(d);}be.push(c);}
-    ngoc+=1;if(Math.random()>=nghiMay){ngoc+=3+(Math.random()<.7?1:0)+(Math.random()<.5?1:0)+(Math.random()<.7?2:0);if(++chuoi%7===0)ngoc+=10;}else chuoi=0;
-    if(phuThem){if(d%7===0)ngoc+=5;if(d%30===5)ngoc+=20;if(d%30===0&&Math.random()<.5)ngoc+=20;}
-    while(ngoc>=G.GIA&&cho.length<6){const ds=be.filter(b=>d-b.no>=3||b.m<7),a=ds[Math.floor(Math.random()*ds.length)];let b;do b=ds[Math.floor(Math.random()*ds.length)];while(b===a);
-      const biet=new Set([...co,...cho.map(c=>c.g)]);let r=Math.random(),g=0;for(const [k,p] of G.tiLe(a,b,biet,xui)){g=k;if((r-=p)<0)break;}xui=biet.has(g)?xui+1:0;ngoc-=G.GIA;cho.push({m:so++,g,no:d+G.NGAY_NO[G.GIONG[g].bac]});}}
+    const vao=Math.random()>=nghiMay/2;mo=vao?mo+1:0;if(vao)ngoc+=Math.min(3,mo)+(mo%7?0:5)+tran;if(vao&&Math.random()>=nghiMay/2){ngoc+=3+(Math.random()<.7?1:0)+(Math.random()<.5?1:0)+(Math.random()<.7?2:0);if(++chuoi%7===0)ngoc+=10;}else chuoi=0;
+    if(phuThem){if(d%7===0)ngoc+=10;if(d%30===5)ngoc+=20;if(d%30===0&&Math.random()<.5)ngoc+=20;}
+    while(ngoc>=GIA&&cho.length<6){const ds=be.filter(b=>d-b.no>=3||b.m<7),a=ds[Math.floor(Math.random()*ds.length)];let b;do b=ds[Math.floor(Math.random()*ds.length)];while(b===a);
+      const biet=new Set([...co,...cho.map(c=>c.g)]);let r=Math.random(),g=0;for(const [k,p] of G.tiLe(a,b,biet,xui)){g=k;if((r-=p)<0)break;}xui=biet.has(g)?xui+1:0;ngoc-=GIA;cho.push({m:so++,g,no:d+G.NGAY_NO[G.GIONG[g].bac]});}}
   return ngayMoi;}
-const do_=(ten,nghi,them,tbMax)=>{const M=2000,tb=[0,0,0],dem_=[0,0,0],k=[];let xong=0,s90=[];for(let i=0;i<M;i++){const n=choi(nghi,them);xong+=n[n.length-1]/M;n.forEach((d,i)=>{const q=d-(i?n[i-1]:0),h=Math.min(2,Math.floor(i/10));tb[h]+=q;dem_[h]++;k.push(q);});}
+const do_=(ten,nghi,them,tran,tbMax)=>{const M=2000,tb=[0,0,0],dem_=[0,0,0],k=[];let xong=0,s90=[];for(let i=0;i<M;i++){const n=choi(nghi,them,tran);xong+=n[n.length-1]/M;n.forEach((d,i)=>{const q=d-(i?n[i-1]:0),h=Math.min(2,Math.floor(i/10));tb[h]+=q;dem_[h]++;k.push(q);});}
   k.sort((a,b)=>a-b);const t=tb.map((x,i)=>x/dem_[i]),q9=k[Math.floor(k.length*.9)],c3=k.filter(x=>x<=3).length/k.length;console.log(`  ${ten}: trung bình ${t.map(x=>x.toFixed(1)).join(' / ')} ngày (10 giống đầu / giữa / cuối), ${(c3*100).toFixed(0)}% trong 3 ngày, 90% trong ${q9} ngày, đủ 30 giống sau ${xong.toFixed(0)} ngày`);dung(ten+' có giống mới trung bình không quá '+tbMax+' ngày, kể cả lúc cuối',t.every(x=>x<=tbMax));};
-do_('ghi sổ đều mỗi ngày',0,true,3);do_('bỏ khoảng 1/4 số ngày',.25,true,3);do_('bỏ 1/4 số ngày, không có lương hay tiết kiệm',.25,false,4);   /* người kiếm ít ngọc: chậm hơn mục tiêu một chút */
+do_('ghi sổ đều, không đấu',0,true,0,3.2);do_('ghi sổ đều, thắng 3 trận mỗi ngày',0,true,3,3);do_('ghi sổ đều, thắng đủ 10 trận',0,true,10,3);do_('bỏ khoảng 1/4 số ngày, thắng 3 trận',.25,true,3,3.7);
 console.log(loi?loi+' lỗi':'Đạt hết');process.exit(loi?1:0);
 })();

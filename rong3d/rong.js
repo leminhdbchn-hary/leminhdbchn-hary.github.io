@@ -18,16 +18,8 @@ export const MAU=[
 ];
 const mau3=c=>new T.Color(c);
 
-/* ---------- Da: mặt nạ trong đỉnh + bảng màu; vảy cá chìm, nếp bụng chữ V, viền sáng ---------- */
-function daRong(u,hoa=0){const hv=hoaVan(hoa);
-  const m=new T.MeshPhysicalMaterial({roughness:.52,clearcoat:.18,clearcoatRoughness:.5,envMapIntensity:1});
-  m.onBeforeCompile=s=>{
-    Object.assign(s.uniforms,u);
-    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 matna;attribute vec3 flow;varying vec4 vN_;varying vec3 vF_,vP_,vG_;')
-      .replace('#include <begin_vertex>','#include <begin_vertex>\nvN_=matna;vF_=flow;vP_=position;vG_=normal;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec4 vN_;varying vec3 vF_,vP_,vG_;uniform vec3 uThan,uSangD,uBung,uGai,uNgon,uVuot,uN,uM0,uM1,uM2;uniform float uSang,uHs,uMo,uNham,uDoc,uPu,uHa,uBuon;uniform vec2 uLiec;float gBung,gNep,gMat=0.,gHl=0.;${hoa?'uniform float uT;vec3 gPhat=vec3(0.);':''}${hv.chung}
-      float elip(vec2 p,vec2 r){float f=length(p/r),g=length(p/(r*r));return f*(f-1.)/max(g,.001);}
+/* mặt rồng (mắt, mày, mũi, miệng), dùng chung với quái (quai.js) */
+export const MAT_MIENG=`float elip(vec2 p,vec2 r){float f=length(p/r),g=length(p/(r*r));return f*(f-1.)/max(g,.001);}
       float phu(float d,float a){return 1.-smoothstep(-a,a,d);}
       /* mắt, mày, mũi, miệng vẽ thẳng trên da theo toạ độ mặt chuẩn: nét ở mọi cỡ, không tốn thêm vật thể */
       void mat_mieng(inout vec3 c,vec2 f,float a){
@@ -55,7 +47,17 @@ function daRong(u,hoa=0){const hv=hoaVan(hoa);
           if(uHa>.03){float w=phu(d,a);vec3 t=mix(vec3(.60,.09,.10),vec3(.33,.03,.06),smoothstep(y0-.22,y0+.06,f.y));float L=elip(vec2(x,f.y-(y0-H*.80+.03)),vec2(.225,.185*(.4+.6*uHa)));t=mix(t,mix(vec3(1.,.24,.22),vec3(1.,.40,.35),smoothstep(-.02,-.09,L)),phu(L,a+.004));
             float r=abs(abs(x)-.200)-.032*sqrt(clamp((f.y-(m-.068))/.068,0.,1.));r=max(r,m-.068-f.y);t=mix(t,vec3(1.,.98,.94),phu(r,a)*smoothstep(.15,.4,uHa));c=mix(c,t,w);gMat=max(gMat,w*.6);}
           float n=(f.y-m)/sqrt(1.+pow(2.*cong*u/W,2.));c=mix(c,vec3(.33,.10,.07),phu(abs(n)-.0135*(1.-.5*u*u),a)*(1.-smoothstep(1.02,1.10,u)));}
-      }
+      }`;
+/* ---------- Da: mặt nạ trong đỉnh + bảng màu; vảy cá chìm, nếp bụng chữ V, viền sáng ---------- */
+function daRong(u,hoa=0){const hv=hoaVan(hoa);
+  const m=new T.MeshPhysicalMaterial({roughness:.52,clearcoat:.18,clearcoatRoughness:.5,envMapIntensity:1});
+  m.onBeforeCompile=s=>{
+    Object.assign(s.uniforms,u);
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec4 matna;attribute vec3 flow;varying vec4 vN_;varying vec3 vF_,vP_,vG_;')
+      .replace('#include <begin_vertex>','#include <begin_vertex>\nvN_=matna;vF_=flow;vP_=position;vG_=normal;');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+      varying vec4 vN_;varying vec3 vF_,vP_,vG_;uniform vec3 uThan,uSangD,uBung,uGai,uNgon,uVuot,uN,uM0,uM1,uM2;uniform float uSang,uHs,uMo,uNham,uDoc,uPu,uHa,uBuon;uniform vec2 uLiec;float gBung,gNep,gMat=0.,gHl=0.;${hoa?'uniform float uT;vec3 gPhat=vec3(0.);':''}${hv.chung}
+      ${MAT_MIENG}
       /* vảy cá: hàng so le, trả về (nét viền, độ sáng trong vảy) */
       vec2 vay(vec2 p){vec2 r=vec2(0.);float best=9.;p*=5.2;float h=floor(p.y)-1.;for(int i=0;i<3;i++){float y=h+float(i),o=mod(y,2.)*.5,cx=floor(p.x-o+.5)+o;vec2 d=(p-vec2(cx,y+.25))/vec2(.56,1.02);float l=length(d);if(l<1.&&float(i)<best){best=float(i);r=vec2(smoothstep(.80,.97,l),1.-l);}}return r;}`)
       .replace('#include <color_fragment>',`
@@ -75,12 +77,12 @@ function daRong(u,hoa=0){const hv=hoaVan(hoa);
   m.customProgramCacheKey=()=>'rong3'+(hoa||'');if(hoa===7){m.metalness=.62;m.roughness=.34;m.envMapIntensity=1.5;}return m;
 }
 /* viền sáng ấm quanh mép, giữ màu tươi như tranh (tông màu của phòng làm nhạt đi) */
-const SANGDA=`vec3 V0=normalize(vViewPosition);float vien=pow(1.-max(0.,dot(normal,V0)),2.4);
+export const SANGDA=`vec3 V0=normalize(vViewPosition);float vien=pow(1.-max(0.,dot(normal,V0)),2.4);
   float lu=dot(outgoingLight,vec3(.2126,.7152,.0722));outgoingLight=max(vec3(0.),mix(vec3(lu),outgoingLight,1.06));
   outgoingLight+=diffuseColor.rgb*vec3(.34,.27,.21)*uSang+mix(diffuseColor.rgb,vec3(1.,.93,.80),.30)*vien*.26*uSang;
   #include <opaque_fragment>`;
 /* đường cong sáng riêng của rồng: AgX của phòng làm bạc màu da cam, đỏ; ở đây giữ màu tươi, chỉ gò êm phần quá sáng */
-const TONG=`{vec3 q=gl_FragColor.rgb*toneMappingExposure*.76,z=max(q-.55,0.),k=min(q,vec3(.55))+.45*(1.-exp(-z/.45));float m=max(q.r,max(q.g,q.b)),n=min(m,.55)+.45*(1.-exp(-max(m-.55,0.)/.45));gl_FragColor.rgb=mix(k,q*n/max(m,.001),.62);}`;
+export const TONG=`{vec3 q=gl_FragColor.rgb*toneMappingExposure*.76,z=max(q-.55,0.),k=min(q,vec3(.55))+.45*(1.-exp(-z/.45));float m=max(q.r,max(q.g,q.b)),n=min(m,.55)+.45*(1.-exp(-max(m-.55,0.)/.45));gl_FragColor.rgb=mix(k,q*n/max(m,.001),.62);}`;
 /* bờm: r = loại (0 kem, .5 vàng, 1 lửa), g = gốc → ngọn, b = nhịp; ngọn đung đưa theo gió và theo đầu */
 function bomMat(u,cv){
   const m=new T.MeshPhysicalMaterial({roughness:.55,clearcoat:.12,clearcoatRoughness:.5});

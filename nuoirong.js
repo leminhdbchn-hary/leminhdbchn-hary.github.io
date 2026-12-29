@@ -5,7 +5,8 @@
    - Trạng thái bầy: tc_rong = {v:2, rong:[{m: mã, d: điểm lớn, t: tên bạn đặt, tt: lúc đặt, n: ngày nở, n1..n4: ngày lên từng tuổi,
      pk/pt: phụ kiện đang mặc và lúc mặc; bé lai có thêm LAI}], trung:[mã màu gốc chưa nở], trungLai:[bé lai còn trong trứng, no: ngày nở được],
      ngay:{d: ngày, …điểm từng việc}, qua:{n: số quà, moc: ngày được quà gần nhất}, ngoc:{ngày: các việc đã được ngọc (cờ BIT)},
-     tran:[ngày đã thắng trận đấu], nv:{thứ Hai: nhiệm vụ tuần}, tu:[phụ kiện đã có], mo:[cảnh đã mở], xui: số lần liền ra giống trùng}.
+     tran:[ngày có thắng trận đấu], nv:{thứ Hai: nhiệm vụ tuần}, tu:[phụ kiện đã có], mo:[cảnh đã mở], xui: số lần liền ra giống trùng}.
+     dt:{ngày: số trận thắng có ngọc}, av:{từ tiếng Anh: số ngày × 10 + cấp nhớ} (rong3d/hoc.js).
      Đi kèm bản sao lưu và đồng bộ Google của chủ app; khi nhận bản khác thì GỘP lấy phần lớn hơn, rồng không bao giờ nhỏ lại.
    - Mã m: 0..6 là bé gốc (bảng màu MAU trong rong3d/rong.js), bé lai lấy mã theo giờ tạo nên hai máy không trùng nhau.
    - NGỌC RỒNG không lưu số dư: soNgoc() = ngọc kiếm được (đếm từ D.ngoc, chuỗi 7 ngày, quà đầu 20) trừ ngọc đã tiêu (đếm từ số bé lai,
@@ -36,7 +37,9 @@ const MOC=[0,24,80,240,480,640],TUOI=['Rất nhỏ','Nhỏ','Nhỡ','Thiếu ni�
 const PK_CO={dau:['nonla','vuongmien','phuthuy','vonghoa','sinhnhat','len'],mat:['kinhram','kinhtron','kinhtim'],co:['khan','chuong','no','ngoctrai'],lung:['balo','aochoang','tuitien']},PK_HET=[].concat(...Object.values(PK_CO)),TU_DAU=['nonla','no','kinhtron','khan'];
 const CANH_HET=['nha','vuon','co','may'],CANH_SAN=2;
 /* ngọc: cờ trong ngày và số ngọc; gop chỉ tính một lần mỗi tuần, luong và nganh một lần mỗi tháng */
-const BIT={mo:1,ghi:2,them:4,them2:8,cham:16,gop:32,luong:64,nganh:128},NGOC={mo:1,ghi:3,them:1,them2:1,cham:2,gop:5,luong:20,nganh:20},NV_NGOC=[6,2,2,0,6],NGOC_DAU=20,NGOC_CHUOI=10,GIA=10,GIA_CANH=30;
+const BIT={mo:1,ghi:2,them:4,them2:8,cham:16,gop:32,luong:64,nganh:128},NGOC={ghi:3,them:1,them2:1,cham:2,gop:5,luong:20,nganh:20},NV_NGOC=[6,2,2,0,6],NGOC_DAU=20,NGOC_CHUOI=10,GIA_CANH=30,
+  GIA=[10,20],MOC_GIA=Date.UTC(2026,11,29,13),TRAN_NGOC=10;   /* giá một lần lai: 10 trước v139, 20 từ v139 (mã bé lai = lúc ghép nên biết bé nào giá nào, ngọc cũ không bị trừ thêm) */
+const gia=m=>GIA[m<MOC_GIA?0:1];
 const QUA=[['🎏','Dây cờ'],['🏮','Đèn lồng'],['🪴','Chậu hoa'],['🎈','Bóng bay'],['⭐','Dây đèn sao'],['🌙','Trăng khuyết']],CHUOI=7;
 const khuya=()=>{const h=new Date().getHours();return h>=22||h<5;},sang=()=>{const h=new Date().getHours();return h>=5&&h<11;};
 const H=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -55,6 +58,8 @@ function sachLai(r){
   const ma=v=>nguyen(v,0,1e15)?+v:-1;return {g:+r.g,bm:[ma(r.bm&&r.bm[0]),ma(r.bm&&r.bm[1])],sungL:r.sungL,canhL:r.canhL,tuS:ma(r.tuS),tuC:ma(r.tuC),tuK:ma(r.tuK),kieu:nguyen(r.kieu,0,6)?+r.kieu:0,mau:mau,...(r.da?{da:1}:{}),...(r.bs?{bs:1}:{})};   /* da, bs: đã dùng đá ấp, bụi sao */
 }
 const la=r=>r.g!==undefined;   /* bé lai */
+const TU_AV=/^[A-Za-z][A-Za-z' -]{0,40}$/,dem=(x,mau,a,b)=>{const o={};if(x&&typeof x==='object')Object.keys(x).sort().forEach(k=>{if(mau.test(k)&&nguyen(x[k],a,b))o[k]=+x[k];});return o;};
+const lonHon=(a,b)=>{const o=Object.assign({},a);Object.keys(b).forEach(k=>{o[k]=Math.max(o[k]||0,b[k]);});return o;};
 function sach(x){
   x=x&&typeof x==='object'?x:{};const rong=[],co=new Set(),cu=!(+x.v>=2);
   (Array.isArray(x.rong)?x.rong:[]).forEach(r=>{const m=r&&+r.m,l=m>6?sachLai(r):null;if(!(BE[m]||l)||co.has(m))return;co.add(m);const o=Object.assign({m:m,d:Math.max(0,Math.floor(+r.d||0))},l),t=typeof r.t==='string'?gonTen(r.t):'';
@@ -67,7 +72,7 @@ function sach(x){
   const nv={};if(x.nv&&typeof x.nv==='object')Object.keys(x.nv).sort().forEach(k=>{const v=x.nv[k];if(laNgay(k)&&v&&typeof v.g==='string'&&+v.h>=0&&+v.l>=0)nv[k]={g:v.g.slice(0,60),h:+v.h,l:+v.l,x:nguyen(v.x,0,31)?+v.x:0};});
   const chung=(het,dau,ds)=>het.filter(k=>dau.includes(k)||Array.isArray(ds)&&ds.includes(k));
   return {v:2,rong:rong,trung:BE.map((_,i)=>i).filter(i=>!co.has(i)),trungLai:trungLai,ngay:ngay,qua:{n:q&&+q.n>0?Math.min(999,Math.floor(+q.n)):0,moc:q?laNgay(q.moc):''},   /* bé chưa nở thì luôn còn trứng */
-    ngoc:ngoc,tu:chung(PK_HET,TU_DAU,x.tu),mo:chung(CANH_HET,CANH_HET.slice(0,CANH_SAN),x.mo),xui:nguyen(x.xui,0,99)?+x.xui:0,tran:[...new Set(Array.isArray(x.tran)?x.tran.filter(laNgay):[])].sort(),nv:nv};
+    ngoc:ngoc,tu:chung(PK_HET,TU_DAU,x.tu),mo:chung(CANH_HET,CANH_HET.slice(0,CANH_SAN),x.mo),xui:nguyen(x.xui,0,99)?+x.xui:0,dt:dem(x.dt,NGAY,1,TRAN_NGOC),av:dem(x.av,TU_AV,1e5,1e6),tran:[...new Set(Array.isArray(x.tran)?x.tran.filter(laNgay):[])].sort(),nv:nv};
 }
 let D=sach(json('tc_rong'));
 let chon=+get('tc_rong_chon')||0,chonTrung=0;
@@ -87,7 +92,7 @@ function gop(a,b){
   r.forEach(x=>{if(dung[x.m].da)x.da=1;if(dung[x.m].bs)x.bs=1;});const tl=a.trungLai.concat(b.trungLai).map(x=>Object.assign({},x,dung[x.m]));
   const sl=x=>x.trungLai.length+x.rong.filter(la).length,xui=sl(a)===sl(b)?Math.max(a.xui,b.xui):(sl(a)>sl(b)?a:b).xui;   /* máy lai nhiều hơn là máy mới hơn */
   const nv=Object.assign({},a.nv);Object.keys(b.nv).forEach(k=>{const u=a.nv[k],v=b.nv[k];nv[k]=u?Object.assign({},[u,v].sort((p,q)=>p.g<q.g?-1:p.g>q.g?1:p.h-q.h||p.l-q.l)[0],{x:u.x|v.x}):v;});
-  return sach({v:2,nv:nv,tran:a.tran.concat(b.tran),trungLai:tl,ngoc:ngoc,tu:a.tu.concat(b.tu),mo:a.mo.concat(b.mo),xui:xui,rong:r,ngay:ngay,qua:{n:Math.max(a.qua.n,b.qua.n),moc:a.qua.moc>b.qua.moc?a.qua.moc:b.qua.moc}});
+  return sach({v:2,nv:nv,dt:lonHon(a.dt,b.dt),av:lonHon(a.av,b.av),tran:a.tran.concat(b.tran),trungLai:tl,ngoc:ngoc,tu:a.tu.concat(b.tu),mo:a.mo.concat(b.mo),xui:xui,rong:r,ngay:ngay,qua:{n:Math.max(a.qua.n,b.qua.n),moc:a.qua.moc>b.qua.moc?a.qua.moc:b.qua.moc}});
 }
 const homNay=()=>Object.keys(VIEC).reduce((s,k)=>s+(D.ngay.d===todayStr()?D.ngay[k]||0:0),0);
 /* tính điểm một việc: mỗi việc chỉ tính một lần trong ngày, cả bầy cùng được */
@@ -104,18 +109,22 @@ const goi=r=>r.t||(la(r)?r.tg:BE[r.m].t);   /* tên bạn đặt, chưa đặt t
 const tuan=s=>{const [y,m,d]=s.split('-').map(Number);return Math.floor((Date.UTC(y,m-1,d)/864e5+3)/7);};   /* tuần bắt đầu từ thứ Hai */
 function ngocKiem(){
   let n=NGOC_DAU+NGOC_CHUOI*D.qua.n;const da=new Set();
-  Object.keys(D.ngoc).forEach(k=>{const v=D.ngoc[k];Object.keys(BIT).forEach(b=>{if(!(v&BIT[b]))return;const kh=b==='gop'?'t'+tuan(k):b==='luong'||b==='nganh'?b+k.slice(0,7):'';if(kh){if(da.has(kh))return;da.add(kh);}n+=NGOC[b];});});
-  Object.values(D.nv).forEach(v=>NV_NGOC.forEach((q,i)=>{if(v.x&1<<i)n+=q;}));return n;
+  Object.keys(D.ngoc).forEach(k=>{const v=D.ngoc[k];Object.keys(BIT).forEach(b=>{if(!(v&BIT[b])||b==='mo')return;const kh=b==='gop'?'t'+tuan(k):b==='luong'||b==='nganh'?b+k.slice(0,7):'';if(kh){if(da.has(kh))return;da.add(kh);}n+=NGOC[b];});});
+  Object.values(D.nv).forEach(v=>NV_NGOC.forEach((q,i)=>{if(v.x&1<<i)n+=q;}));Object.values(D.dt).forEach(v=>{n+=v;});moLien(q=>{n+=q;});return n;
 }
-const soLai=()=>D.trungLai.length+D.rong.filter(la).length;
-const soNgoc=()=>Math.max(0,ngocKiem()-GIA*soLai()-GIA_CANH*(D.mo.length-CANH_SAN));
+/* mở app đều: ngày đầu 1 ngọc, ngày thứ hai 2, từ ngày thứ ba 3, cứ đủ 7 ngày liền thêm 5; nghỉ một ngày thì đếm lại, ngọc cũ còn nguyên. Trả về số ngày liền tới lần mở gần nhất */
+const ngocMo=c=>Math.min(3,c)+(c%7?0:5);
+function moLien(f){let c=0,t='';Object.keys(D.ngoc).filter(k=>D.ngoc[k]&BIT.mo).sort().forEach(k=>{c=t&&luiNgay(k,1)===t?c+1:1;t=k;if(f)f(ngocMo(c));});return c;}
+const soNgoc=()=>Math.max(0,ngocKiem()-D.trungLai.concat(D.rong.filter(la)).reduce((s,r)=>s+gia(r.m),0)-GIA_CANH*(D.mo.length-CANH_SAN));
 /* ---------- Trận đấu mỗi ngày (rong3d/tran.js) ----------
    D.tran = các ngày đã thắng. Số đá ấp, bụi sao cũng TÍNH RA như ngọc: thưởng theo thứ của ngày thắng (THUONG, khớp QUAI trong
    rong3d/dau.js) trừ số trứng, bé đã dùng (cờ da, bs), nên gộp hai máy không lệch. */
 const THUONG=[['da'],['bui'],['da'],['bui'],['da'],['bui'],['da','bui']],thuMay=s=>{const [y,m,d]=s.split('-').map(Number);return (Date.UTC(y,m-1,d)/864e5+3)%7;};
 const soVat=k=>Math.max(0,D.tran.filter(x=>THUONG[thuMay(x)].includes(k)).length-D.rong.concat(D.trungLai).filter(r=>r[k==='da'?'da':'bs']).length);
 const daThang=()=>D.tran.includes(todayStr());
-function ghiThang(){if(!daThang()){D.tran.push(todayStr());luu();}}
+const soTran=()=>D.dt[todayStr()]||0;
+/* trả về {ngoc, dau: trận thắng đầu ngày, có đá ấp hoặc bụi sao} */
+function ghiThang(){const k=todayStr(),dau=!daThang(),ngoc=soTran()<TRAN_NGOC?1:0;if(dau)D.tran.push(k);if(ngoc)D.dt[k]=soTran()+1;luu();veNha();return {ngoc:ngoc,dau:dau};}
 /* sức mạnh 0..5 mỗi mặt, chỉ tính từ sổ; vi = lý do cho người chơi xem */
 function sucManh(){
   const nay=todayStr(),co=new Set();txs.forEach(t=>{if(t&&t.date&&t.date<=nay)co.add(t.date);});let ng=0;for(let i=0;i<7;i++)if(co.has(luiNgay(nay,i)))ng++;
@@ -314,7 +323,7 @@ function veLai(){veNv();if($('nrNgoc'))$('nrNgoc').textContent=soNgoc()+' ngọc
 async function napLai(){
   if(L)return;const [{taoLai},{taoTran}]=await Promise.all([import('./rong3d/lai.js'),import('./rong3d/tran.js')]);
   const C={$:$,H:H,get D(){return D;},get p(){return p;},ban:ban,luu:luu,goi:goi,gd:gd,la:la,soNgoc:soNgoc,daNgoc:daNgoc,chuoi:()=>chuoi().n,san:san,raSan:raSan,datSan:datSan,choNo:choNo,oTo:oTo,canh:canh,doiCanh:doiCanh,chonBe:chonBe,be:be,veBay:veBay,len:len,luiNgay:luiNgay,anhBe:anhBe,
-    dungHang:()=>{hang=[];lanCuoi=Date.now();},noi:t=>{$('nrTt').textContent=/[.!?]$/.test(t)?t:t+'.';},soVat:soVat,sucManh:sucManh,daThang:daThang,soThang:()=>D.tran.length,ghiThang:ghiThang,sangLai:()=>doiTab('lai')};
+    dungHang:()=>{hang=[];lanCuoi=Date.now();},noi:t=>{$('nrTt').textContent=/[.!?]$/.test(t)?t:t+'.';},soVat:soVat,sucManh:sucManh,daThang:daThang,soTran:soTran,nhoTu:ghiMay,gia:()=>gia(Date.now()),moLien:()=>moLien(),soThang:()=>D.tran.length,ghiThang:ghiThang,sangLai:()=>doiTab('lai')};
   TR=taoTran(C);L=taoLai(C);
   napMau();
 }
@@ -396,12 +405,12 @@ function chamSoc(k){
   else{cham(5,0);p.ngu();xong('ngu');}
 }
 /* đủ điều kiện lai ngay: hai bé từ tuổi Nhỏ, đủ ngọc, tổ còn chỗ */
-const laiDuoc=()=>soNgoc()>=GIA&&D.trungLai.length<6&&D.rong.filter(r=>r.d>=MOC[1]).length>1;
+const laiDuoc=()=>soNgoc()>=gia(Date.now())&&D.trungLai.length<6&&D.rong.filter(r=>r.d>=MOC[1]).length>1;
 /* dòng tóm tắt trên thẻ: trứng, ngọc, trận đấu */
 function tomTat(){
   const nay=todayStr(),no=D.trungLai.map(t=>t.no).sort()[0],ng=soNgoc(),o=[];
   if(no)o.push(no<=nay?'Trứng nở được rồi':no===luiNgay(nay,-1)?'Trứng nở ngày mai':'Trứng nở ngày '+no.slice(8)+'/'+no.slice(5,7));
-  o.push(laiDuoc()?ng+' ngọc, đủ để lai':ng+' ngọc');if(!daThang())o.push('Có trận đấu mới');return o.join(' · ');
+  o.push(laiDuoc()?ng+' ngọc, đủ để lai':ng+' ngọc');if(soTran()<TRAN_NGOC)o.push('Còn '+(TRAN_NGOC-soTran())+' trận có ngọc');return o.join(' · ');
 }
 /* báo số ngọc vừa được cộng nhờ ghi sổ; chạm vào thì mở màn lai giống */
 let chipT=0;

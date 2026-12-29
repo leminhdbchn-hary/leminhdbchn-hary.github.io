@@ -6,7 +6,7 @@ import {Trung} from './trung.js';
 import {taoQua} from './qua.js';
 import {taoTai} from './tai.js';
 import {TAI} from './giong.js';
-import {Quai} from './quai.js';
+import {Quai,taiHinh,hinhMau} from './quai.js';
 
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches,PI=Math.PI;
 const load=b64=>{const u=Uint8Array.from(atob(b64),c=>c.charCodeAt(0));return new Promise((ok,err)=>new T.GLTFLoader().parse(u.buffer,'',g=>ok(g.scene),err));};
@@ -513,13 +513,14 @@ export async function phong(canvas,dem,mucDau,dau){
     /* bày đúng các quả trong ds (tối đa 6) vào tổ, không diễn gì */
     xepTrung(ds){if(no_||lai_)return false;for(let i=trungs.length-1;i>=0;i--)if(!ds.includes(trungs[i].i)){s.remove(trungs[i].g);trungs.splice(i,1);}ds.forEach(i=>{if(!trungs.some(t=>t.i===i))datTrung(i);});return true;},
     /* vào trận: bé id đấu với quái số loai; lời hứa xong khi hai bên đã đứng đối mặt */
-    dauVao(id,loai){const b=be.find(b=>b.id===id);if(!b||no_||lai_||doi_||dau_||be.some(c=>c.lon))return Promise.resolve(false);const kh=be.filter(c=>c!==b).sort((x,y)=>PP(x).x-PP(y).x);b.sanSang=false;chon=b;b.phong=clamp(.60/b.kTo,1,1.75);cap();   /* bé nhỏ ra trận thì phồng to lên cho xứng với quái */
+    async dauVao(id,loai){let hinh;try{hinh=await taiHinh(loai);}catch(e){console.warn(e);hien('Chưa tải được quái, kiểm tra mạng rồi thử lại');return false;}if(api.het)return false;const b=be.find(b=>b.id===id);if(!b||no_||lai_||doi_||dau_||be.some(c=>c.lon))return false;const kh=be.filter(c=>c!==b).sort((x,y)=>PP(x).x-PP(y).x);b.sanSang=false;chon=b;b.phong=clamp(.60/b.kTo,1,1.75);cap();   /* bé nhỏ ra trận thì phồng to lên cho xứng với quái */
       lenh(c=>{if(c===b)return [di(...CHO_BE,PI/2-.42,true),dungTran(b)];const i=kh.indexOf(c),n=kh.length,x=n<2?-.1:lerp(-2.1,2.1,i/(n-1)),z=n>2&&i%2?-.95:-.55;return [di(x,z,-x*.12,true),lam('ngoi',1e9,{bc:'chuY',vay:1.5,nhin:()=>dau_?.q.g.parent?dau_.q.dau():mat(b),cu:[[1.5+i*.4,'keu',.6],[6+i,'cham']]})];},1e9);
-      const q=new Quai(loai);q.g.position.copy(CHO_QUAI);q.g.rotation.y=-.62;q.g.scale.setScalar(loai===6?.68:.80);dau_={b,q,cho:0,man:null,vao:null,bongQ:dom(CHO_QUAI.x,CHO_QUAI.z,.01,.01,.5)};hien('Bé '+ten(b)+' bước ra sân đấu');return new Promise(ok=>{dau_.vao=ok;});},
+      const q=new Quai(loai,hinh);q.g.position.copy(CHO_QUAI);q.g.rotation.y=-.62;q.g.scale.setScalar(loai===6?.68:.80);dau_={b,q,cho:0,man:null,vao:null,bongQ:dom(CHO_QUAI.x,CHO_QUAI.z,.01,.01,.5)};hien('Bé '+ten(b)+' bước ra sân đấu');return new Promise(ok=>{dau_.vao=ok;});},
     /* v: một việc do danh() trong dau.js trả về; khi trúng thì gọi trung() để màn đấu trừ thanh máu */
     dauDon(v,trung){const d=dau_;if(!d||d.man||d.vao)return Promise.resolve(false);const b=d.b,m=b.d,q=d.q,mu=V(0,0,0),tung=(ds,anh)=>{phep.don();phep.tung(ds,{goc:PP(b),k:b.k,mieng:()=>m.momTG(),huong:()=>huongDen(m.momTG(),q.dau())},anh);};
       const no=()=>{trung?.();q.trung(v.k==='tai');sao(q.dau(),v.k==='tai'?20:10);},ve=()=>tu_(b,'dung','gang');
       if(v.ai==='be'){
+        if(v.k==='hut')return man(.9,[[0,()=>{tu_(b,'dung','xin');q.cuoi=.8;}],[.7,ve]]);   /* trả lời sai: không ra đòn */
         if(v.k==='thu')return man(1.25,[[0,()=>{tu_(b,'ngoi','chuY');phep.don();phep.tung([['khien','khien',{n:18}]],{goc:PP(b),k:b.k,mieng:()=>m.momTG(),huong:()=>m.huongMom()},'#8af0c0');}],[.5,()=>{trung?.();}]]);
         if(v.k==='don')return man(1.75,[[0,()=>{tu_(b,'phun','gang');}],[.22,()=>{tung(DON[v.he],MAU_HE[v.he]);m.cuChi('keu',.9);}],[.92,no],[1.5,ve]]);
         const A=TAI[MAU[m.mau].tai],h=v.he||0;return man(3.1,[[0,()=>{tu_(b,'vui','gang');b.caoTo=calm?0:.45;hien('Bé '+ten(b)+' tung '+(A?A.ten:'đại chiêu'));}],[.35,()=>{tung(A?A.ds:DAI[h],A?A.anh:MAU_HE[h]);m.cuChi('keu',1.4);}],[1.7,()=>{loe.visible=false;no();}],[2.0,()=>{b.caoTo=0;sao(q.dau(),14);q.trung(true);}],[2.6,ve]]);}
@@ -633,7 +634,7 @@ export async function phong(canvas,dem,mucDau,dau){
   dau.be.forEach((q,i)=>{const b=themBe(ds[i],q.id,0,1,0);b.viec=[lam('ngoi',2+Math.random()*3,{bc:i%2?'hai':'thuong',nhin:camV})];b.ten=q.ten||'';if(q.id===dau.chon)chon=b;});be.forEach(b=>{const [x,z]=choNgoi(b);PP(b).set(x,CHAN,z);b.d.g.rotation.y=-x*.18;});
   chon??=be[0];be.forEach(b=>b.k=b.kTo);henTro=4;size();hu.update(0);api.step(1/60);noiBay('ngồi nhìn bạn');
   /* vẽ thử một lần với mọi vật đang ẩn, để máy dựng sẵn hiệu ứng, sau này không khựng */
-  {const an_=[],qt=new Quai(4);s.add(qt.g);   /* kèm một con quái, để vào trận không khựng */
+  {const an_=[],qt=new Quai(4,hinhMau());s.add(qt.g);   /* kèm một con quái, để vào trận không khựng */
    s.traverse(o=>{if(!o.visible&&!/Ngam$/.test(o.name)){an_.push(o);o.visible=true;}});api.draw();an_.forEach(o=>o.visible=false);qt.huy();}
   return api;
 }

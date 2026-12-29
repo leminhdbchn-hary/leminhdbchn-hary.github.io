@@ -1770,12 +1770,42 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 @keyframes nrSat{0%{opacity:0;transform:translateY(14px) scale(.6);}18%{opacity:1;transform:translateY(0) scale(1.15);}100%{opacity:0;transform:translateY(-52px) scale(1);}}
 .nr-y{margin:0 0 10px;font-size:15px;font-weight:600;line-height:1.4;min-height:1.4em;}
 .nr-y.manh{padding:9px 12px;border-radius:12px;border:1px solid #d0503a;}
-.nr-don{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
-.nr-don button{min-height:62px;padding:9px 8px;background:none;border:1.5px solid #c29a5c;border-radius:14px;font-size:15px;font-weight:700;line-height:1.25;color:var(--text);}
-.nr-don button:last-child:nth-child(odd){grid-column:1/-1;}
+.nr-don{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px;}
+.nr-don button{min-height:52px;padding:7px 4px;background:none;border:1px solid rgba(128,128,128,.4);border-radius:12px;font-size:13.5px;font-weight:700;line-height:1.25;color:var(--text);}
+.nr-don button[aria-pressed=true]{border-color:#c29a5c;box-shadow:inset 0 0 0 1.5px #c29a5c;}
 .nr-don button:disabled{opacity:.5;}
-.nr-don small,.nr-bui small{display:block;margin-top:2px;font-size:12.5px;font-weight:400;color:var(--sub);}
+.nr-don small,.nr-bui small{display:block;margin-top:2px;font-size:12px;font-weight:400;color:var(--sub);}
 .nr-bui{width:100%;min-height:44px;margin-top:12px;padding:9px 12px;background:none;border:1px dashed #c29a5c;border-radius:12px;font-size:14px;font-weight:600;color:var(--text);}
 .nr-bui[aria-pressed=true]{border-style:solid;box-shadow:inset 0 0 0 1px #c29a5c;}
 .nr-trung .nr-lk{display:block;padding:8px 0;text-align:left;}
+/* v139: câu hỏi tiếng Anh trong trận đấu */
+.dang-dau .nr-san{height:max(250px,min(37vh,400px));min-height:0;}
+.dang-dau #nrTt{display:none;}
+@media (max-width:999px){body:has(#screen-rong.active.dang-dau) .tabbar{display:none;}}   /* đang đấu thì giấu thanh dưới cho đủ chỗ câu hỏi; rời trận là hiện lại */
+@media (max-height:700px){.dang-dau .nr-san{height:215px;}}
+.nr-q{margin-top:12px;text-align:center;color:var(--text);font-size:17px;line-height:1.45;}
+.nr-q small{display:block;font-size:13px;color:var(--sub);}
+.nr-q small span{margin-left:8px;padding:1px 8px;border:1px solid rgba(194,154,92,.6);border-radius:9px;}
+.nr-q>div{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;min-height:56px;padding:4px 0;}
+.nr-q .to{font-size:26px;font-weight:700;line-height:1.25;}
+.nr-q u{font-weight:700;text-underline-offset:3px;}
+.nr-trong{letter-spacing:-1px;color:var(--sub);}
+.nr-loa{width:44px;height:44px;padding:11px;background:none;border:1px solid rgba(128,128,128,.4);border-radius:50%;flex:none;}
+.nr-loa svg{display:block;width:20px;height:20px;fill:var(--text);stroke:var(--text);stroke-width:0;}
+.nr-dap{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.nr-dap.dai{grid-template-columns:1fr;}
+.nr-dap button{min-height:54px;padding:8px 10px;background:none;border:1.5px solid rgba(194,154,92,.75);border-radius:14px;font-size:15.5px;line-height:1.3;color:var(--text);}
+.nr-dap.dai button{min-height:48px;}
+.nr-dap .dung{--kq:#2f9a45;border-color:var(--kq);box-shadow:inset 0 0 0 1.5px var(--kq);font-weight:700;}
+.nr-dap .sai{--kq:#d0503a;border-color:var(--kq);box-shadow:inset 0 0 0 1.5px var(--kq);}
+.nr-giai{margin-top:10px;font-size:14.5px;line-height:1.5;color:var(--text);}
+.nr-giai i{display:block;color:var(--sub);}
+.dang-dau .save-btn{margin-top:10px;}
+.nr-tu{list-style:none;margin:6px 0 0;padding:0;font-size:14px;color:var(--text);}
+.nr-tu li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid rgba(128,128,128,.2);}
+.nr-tu b{display:block;font-size:15px;}
+.nr-tu .sai b::after{content:'cần ôn';margin-left:8px;padding:1px 7px;border:1px solid #d0503a;border-radius:8px;font-size:12px;font-weight:400;}
+.nr-tv{position:relative;display:block;margin-top:8px;}
+.nr-tv i{position:absolute;left:0;top:0;background:#c29a5c;}
+.nr-tv i.gap{opacity:.4;}
 @media (prefers-reduced-motion:reduce){.nr-thanh i,.nr-chip{transition:none;}.nr-sat{animation-duration:.8s;}}

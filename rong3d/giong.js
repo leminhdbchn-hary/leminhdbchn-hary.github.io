@@ -118,12 +118,12 @@ const CAP={'01':[[2,3,14],[23,8]],'02':[[5,14,0],[6,23]],'03':[[0,13,17],[20,23]
   '34':[[13,15,0],[20,8]],'35':[[17,1,0],[19,6]],'36':[[17,4,13],[19,20]],'45':[[16,1,2],[21,18]],'46':[[15,4,16],[7,21]],'56':[[4,16,12],[18,9]]};
 /* cực hiếm: cặp nào cũng có Hoàng Kim, Thần Tài; hai bên đều là rồng lai thì thêm Cầu Vồng và một giống riêng theo cặp hệ */
 const LE=[[.38,.25,.14],[.13,.07]],CUC=[10,28],CUC1=.015,CUC2=.025,CHI_LAI=new Set([11,25,26,27,29]),RIENG=.05,rieng=(x,y)=>[25,26,27,29][(x*3+y*3)%4===0?0:(x+y)%4];
-/* nhịp chơi Minh Lê chốt: 2–3 ngày một giống mới. NGAY_NO: số ngày ấp theo độ hiếm; GIA: ngọc mỗi lần lai; HEN: trùng mấy lần thì lần sau chắc chắn ra giống mới */
-export const NGAY_NO=[1,1,2],GIA=10,HEN=1,GIA_CANH=30;
+/* nhịp chơi Minh Lê chốt: 2–3 ngày một giống mới. NGAY_NO: số ngày ấp theo độ hiếm; HEN: trùng mấy lần thì lần sau chắc chắn ra giống mới */
+export const NGAY_NO=[1,1,2],HEN=1,GIA_CANH=30;
 /* năm tuổi, tính bằng điểm lớn (chăm và ghi sổ đủ là 8 điểm/ngày: 3 ngày, 10 ngày, 1 tháng, 2 tháng); từ tuổi Nhỏ là ghép đôi được */
 export const TUOI=['Rất nhỏ','Nhỏ','Nhỡ','Thiếu niên','Trưởng thành'],MOC=[0,24,80,240,480,640],DU_LON=MOC[1];
 /* cách kiếm Ngọc Rồng: [mã, tên, số ngọc, nhịp]. Bốn việc thường ngày cộng lại tối đa 8 ngọc/ngày; tiêu nhiều không bị trừ */
-export const KIEM=[['mo','Mở app',1,'ngày'],['ghi','Ghi giao dịch đầu tiên',3,'ngày'],['them','Ghi thêm giao dịch',1,'ngày',2],['cham','Chăm rồng đủ 4 việc',2,'ngày'],['chuoi','Ghi sổ đủ 7 ngày liền',10,'7 ngày'],['gop','Góp tiết kiệm',5,'tuần'],['luong','Nhận lương',20,'tháng'],['nganh','Cả tháng trong ngân sách',20,'tháng']];
+export const KIEM=[['mo','Mở app mỗi ngày',3,'ngày'],['dau','Thắng trận đấu tiếng Anh',1,'trận',10],['ghi','Ghi giao dịch đầu tiên',3,'ngày'],['them','Ghi thêm giao dịch',1,'ngày',2],['cham','Chăm rồng đủ 4 việc',2,'ngày'],['chuoi','Ghi sổ đủ 7 ngày liền',10,'7 ngày'],['gop','Góp tiết kiệm',5,'tuần'],['luong','Nhận lương',20,'tháng'],['nganh','Cả tháng trong ngân sách',20,'tháng']];
 const heCua=c=>c.g===undefined?[c.m,c.m]:GIONG[c.g].goc;
 
 /* a, b: {m: mã, g: giống (không có = bé gốc)}. coRoi: tập giống đã có; xui: số lần liên tiếp không ra giống mới. Trả về [[giống, xác suất]] từ cao xuống thấp */
