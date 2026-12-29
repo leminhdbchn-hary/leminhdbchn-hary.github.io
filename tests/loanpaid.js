@@ -133,7 +133,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     return { today: todayStr(), row, cells };
   });
   ok(hm.today !== '2026-12-25' || (/Kỳ tới 28\/12: 10\.310\.137/.test(hm.row) && /tổng kỳ tới 14\.896\.438/.test(hm.row)), '21 Tổng quan: "Kỳ tới 28/12: 10.310.137 · tổng kỳ tới 14.896.438" (không cộng gộp vào ngày 28/12)', hm.row);
-  ok(/≈10\.310\.137/.test(hm.cells[0]) && /≈/.test(hm.cells[1]), '22 bảng lịch trả nợ hiện lãi dự tính từng kỳ chưa trả', hm.cells);
+  ok((hm.today > '2026-12-28' ? /✓/ : /≈10\.310\.137/).test(hm.cells[0]) && (hm.today > '2027-01-28' || /≈/.test(hm.cells[1])), '22 bảng lịch trả nợ hiện lãi dự tính từng kỳ chưa trả', hm.cells);
   ok(errs.length === 0, '10 không lỗi JS', errs);
   await browser.close();
   console.log('✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail); fails.forEach(f => console.log('  ✗ ' + f)); process.exit(fail ? 1 : 0);
