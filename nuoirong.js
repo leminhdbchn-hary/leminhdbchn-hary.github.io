@@ -73,12 +73,14 @@ function tamTrang(){
 /* ---------- Chuyện mới từ lần xem trước ---------- */
 const idMax=()=>txs.reduce((m,t)=>Math.max(m,+t.id||0),0);
 function ghiNho(){const h=huXu(),g={};D.rong.forEach(r=>{g[r.m]=gd(r.d);});put('tc_rong_xem',JSON.stringify({id:idMax(),co:h.co,gd:g}));}
+/* trả nợ, trả lãi vay, trả thẻ là việc tốt: không làm rồng buồn */
+const traNo=t=>!!(t.loanId||t.loanHistId)||/^trả (lãi|nợ|gốc|thẻ|góp)/i.test(t.item||'')||/^(trả|vay) ?nợ/i.test(t.group||'');
 function chuyenMoi(){
   const x=json('tc_rong_xem');if(!x)return [];
   const moi=txs.filter(t=>t&&(+t.id||0)>x.id&&isCashFlow(t)),h=huXu(),st=tamTrang(),out=[];
   if(h.co!==x.co)out.push({k:'hu',vao:h.co>x.co,to:Math.abs(h.co-x.co)>=Math.max(2e6,h.dich*.1),pct:h.pct});
   else if(moi.some(t=>t.type==='thu'&&t.amount>=1e6))out.push({k:'luong'});
-  else if(moi.some(t=>t.type==='chi'&&t.amount>=Math.max(2e6,st.thu*.1)))out.push({k:'chiLon'});
+  else if(moi.some(t=>t.type==='chi'&&!traNo(t)&&t.amount>=Math.max(2e6,st.thu*.1)))out.push({k:'chiLon'});
   if(moi.length)out.push({k:'ghi'});
   return out;
 }
@@ -104,6 +106,7 @@ function dungMan(){
   const do_=(k,ten,mau)=>'<div class="nr-d"><span>'+ten+'</span><span class="nr-thanh"><i id="nr-b-'+k+'" style="background:'+mau+'"></i></span><b id="nr-s-'+k+'"></b><small id="nr-g-'+k+'"></small></div>';
   s.innerHTML='<div class="inner"><div class="scr-head"><button class="back-btn" onclick="goBack()" aria-label="Quay lại">‹</button><h2 class="screen-title">Nuôi bầy rồng</h2></div>'+
     '<div class="nr-san" id="nrSan"><div class="nr-cho" id="nrCho"></div></div><div class="nr-tt" id="nrTt" aria-live="polite"></div>'+
+    '<div class="nr-ngay"><b id="nrNgay"></b><span class="nr-thanh"><i id="nrNgayB"></i></span></div>'+
     '<div class="nr-cs" id="nrCs">'+NUT.map(([k,e,t])=>'<button type="button" data-k="'+k+'" disabled><span class="nr-e" aria-hidden="true">'+e+'</span><span>'+t+'</span></button>').join('')+'</div>'+
     '<div class="nr-the"><h3>Rủ cả bầy chơi</h3><div class="nr-chon" id="nrTro">'+TRO.map(([k,t,n])=>'<button type="button" data-k="'+k+'" data-it="'+n+'" disabled>'+t+'</button>').join('')+'</div></div>'+
     '<div class="nr-the"><div class="nr-dau"><h3>Bầy rồng</h3><span id="nrSo"></span></div><div class="nr-chon" id="nrBe"></div>'+
@@ -133,6 +136,8 @@ function veBay(){
   $('nrCon').textContent=(g<2?'Còn '+(MOC[g+1]-r.d)+' điểm nữa thành '+TUOI[g+1].toLowerCase()+'.':'Đã trưởng thành, biết cưỡi mây và phun lửa.')+' Dáng đi: '+BE[r.m].d+'.';
   const h=homNay(),n=D.ngay.d===todayStr()?D.ngay:{},con=[];if(!n.an)con.push('cho ăn');if(!n.tam)con.push('tắm');if(!n.ngu)con.push('cho ngủ');if(!n.choi)con.push('chơi cùng');if(!n.ghi)con.push('ghi sổ');if((n.tk||0)<2)con.push('góp tiết kiệm');
   $('nrHomNay').textContent='Hôm nay cả bầy được '+h+'/8 điểm.'+(con.length?' Còn: '+con.join(', ')+'.':' Đã đủ cho hôm nay.');
+  $('nrNgay').textContent='Hôm nay '+h+'/8 điểm';$('nrNgayB').style.width=h/8*100+'%';
+  [['an',n.an],['tam',n.tam],['ngu',n.ngu],['tai',n.choi]].forEach(([k,x])=>{const b=document.querySelector('#nrCs [data-k="'+k+'"]');b.classList.toggle('xong',!!x);if(x)b.setAttribute('aria-description','Hôm nay đã làm');else b.removeAttribute('aria-description');});
   if(chonTrung&&!D.trung.includes(chonTrung))chonTrung=0;
   $('nrSoTrung').textContent=D.trung.length?'Còn '+D.trung.length+' quả':'Đã nở hết';
   $('nrTo').innerHTML=D.trung.map(m=>'<button type="button" data-m="'+m+'" aria-pressed="'+(m===chonTrung)+'"><i style="background:linear-gradient('+BE[m].a+','+BE[m].b+')"></i>'+BE[m].t+'</button>').join('');
@@ -158,8 +163,8 @@ function veNut(){
 }
 /* xong một việc chăm sóc: cộng điểm, bé nào qua mốc thì lớn ngay trước mắt */
 function xong(k){
-  const n=diem(k);if(n){luu();lonLen();}
-  veDo();veBay();return n;
+  const n=diem(k);if(n){luu();lonLen();veBay();showMiniToast('+'+n+' điểm cho cả bầy');}else veNut();
+  veDo();return n;
 }
 function lonLen(){if(p)D.rong.forEach(r=>p.doi(r.m,gd(r.d),tien(r.d)));if(p&&dangXem())ghiNho();}
 function chamSoc(k){
@@ -293,6 +298,19 @@ window.applyCloudPayload=function(o){
   }}catch(e){console.error(e);}
   return r;
 };
+/* bản sao lưu thủ công (tệp JSON) cũng mang theo bầy rồng */
+const _ej=window.exportJSON,_df=window.downloadFile;let dangXuat=false;
+if(_ej&&_df){
+  window.downloadFile=function(noi,ten,kieu){
+    if(dangXuat&&chu()&&typeof noi==='string')try{const o=JSON.parse(noi);if(o&&typeof o==='object'&&!Array.isArray(o)&&!o.rong){o.rong=D;arguments[0]=JSON.stringify(o,null,2);}}catch(e){}
+    return _df.apply(this,arguments);
+  };
+  window.exportJSON=function(){dangXuat=true;try{const r=_ej.apply(this,arguments);if(r&&r.finally)r.finally(()=>{dangXuat=false;}).catch(()=>{});else dangXuat=false;return r;}catch(e){dangXuat=false;throw e;}};
+}
+document.addEventListener('change',e=>{
+  const f=e.target&&e.target.type==='file'&&e.target.files&&e.target.files[0];if(!f||!chu()||!/json/i.test(f.type+f.name)||f.size>5e7)return;
+  f.text().then(t=>{const o=JSON.parse(t);if(!o||!o.rong||!chu())return;const cu=D.rong.length;D=gop(D,o.rong);ghiMay();if(p&&D.rong.length!==cu)huy();veBay();veNha();}).catch(()=>{});
+},true);
 window.addEventListener('cloud-auth-changed',()=>{try{capNhat();}catch(e){console.error(e);}});
 window.Rong={trangThai:()=>JSON.parse(JSON.stringify(D)),tamTrang:tamTrang,chuyenMoi:chuyenMoi,capNhat:capNhat};
 /* dọn dấu vết màn Nuôi Mèo Xu cũ */

@@ -56,6 +56,12 @@ const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.se
   const cl = await p.evaluate(() => ({ d: Rong.trangThai().rong[0].d, tt: document.getElementById('nrTt').textContent }));
   ok(cl.d === 8 && /buồn/.test(cl.tt), '13 chi lớn: rồng buồn nhưng không bị nhỏ lại', cl);
 
+  const nb = await p.evaluate(() => ({ t: document.getElementById('nrNgay').textContent, x: document.querySelectorAll('#nrCs .xong').length }));
+  ok(/8\/8/.test(nb.t) && nb.x === 4, '13b thấy ngay điểm hôm nay và việc nào đã làm (✓)', nb);
+  const tn = await p.evaluate(() => { showScreen('home'); txs.unshift({ id: Date.now() + 9000, type: 'chi', amount: 30000000, group: 'Trả nợ', item: 'Trả lãi vay', walletId: 1, date: todayStr(), time: '09:20' }); return Rong.chuyenMoi().map(x => x.k); });
+  ok(!tn.includes('chiLon'), '13c trả nợ vay lớn không làm rồng buồn', tn);
+  await p.evaluate(() => { txs.shift(); showScreen('rong'); });
+
   /* nở trứng: chỉ khi bấm */
   await p.click('#nrTo button[data-m="4"]'); ok(/Ngọc/.test(await p.innerText('#nrHoi')) && (await tt()).trung.length === 6, '14 chọn trứng thì hỏi trước, chưa nở');
   await p.click('#nrNo'); await p.waitForFunction(() => __rong.dangNo);
@@ -71,12 +77,24 @@ const GIEO = chu => { if (sessionStorage.getItem('s')) return; sessionStorage.se
   ok(gop.rong.map(r => r.m + ':' + r.d).join() === '0:250,4:0,6:33' && gop.trung.join() === '1,2,3,5' && gop.ngay.an === 1 && gop.ngay.d !== '2020-01-01', '18 gộp hai máy: giữ điểm cao hơn, giữ mọi bé đã nở, bản cũ không có rồng thì giữ nguyên', gop);
   await p.waitForFunction(() => window.__rong && __rong.be.length === 3, null, { timeout: 60000 }); ok(true, '19 bầy đổi thì cảnh tự dựng lại');
 
+  /* bản sao lưu JSON mang theo bầy rồng, khôi phục lại được */
+  const [tai] = await Promise.all([p.waitForEvent('download', { timeout: 8000 }).catch(() => null), p.evaluate(() => { exportJSON(); })]);
+  const tep = tai && await tai.path(); let js = null; try { js = JSON.parse(require('fs').readFileSync(tep, 'utf8')); } catch (e) {}
+  ok(js && js.rong && js.rong.rong.length === 3 && Array.isArray(js.txs), '19b tệp sao lưu JSON có bầy rồng', js && Object.keys(js));
+  if (js) { js.rong.rong[0].d = 300; const [ch] = await Promise.all([p.waitForEvent('filechooser', { timeout: 5000 }).catch(() => null), p.evaluate(() => triggerImport())]);
+    if (ch) { p.once('dialog', d => d.accept().catch(() => {})); await ch.setFiles({ name: 'sao-luu.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(js)) }); await p.waitForTimeout(900); }
+    ok((await tt()).rong[0].d === 300, '19c khôi phục tệp JSON lấy lại điểm của bầy', await tt()); }
+  await p.evaluate(() => { try { closeAppModal(); } catch (e) {} const n = document.getElementById('appDlgOk'); if (n && n.offsetParent) n.click(); showScreen('rong'); }); await p.waitForFunction(() => window.__rong, null, { timeout: 60000 });
+  /* bầy đông: ai cũng nằm trong khung điện thoại, bé lớn to hơn bé nhỏ */
+  const khung = await p.evaluate(async () => { const o = buildCloudPayload(); o.rong = { rong: [0, 1, 2, 3, 4, 5, 6].map(m => ({ m, d: m === 0 ? 700 : 5 })) }; applyCloudPayload(o); for (let i = 0; i < 200 && !(window.__rong && __rong.be.length === 7); i++) await new Promise(r => setTimeout(r, 100)); const R = __rong; for (let i = 0; i < 90; i++) R.step(1 / 30); R.draw(); const x = R.be.map(b => { b.d.g.updateMatrixWorld(true); return Math.abs(b.d.dauTG().project(R.cam).x); }); return { x: Math.max(...x), to: Math.max(...R.be.map(b => b.k)) / Math.min(...R.be.map(b => b.k)) }; });
+  ok(khung.x < .95 && khung.to > 1.15, '19d bảy bé đều trong khung hình, bé lớn to hơn hẳn', khung);
+
   /* tắt / bật lại, tải lại */
   p.once('dialog', d => d.accept()); await p.click('#nrTat'); await p.waitForTimeout(400);
   const off = await p.evaluate(() => ({ man: currentScreen(), cv: !!document.querySelector('#nrSan canvas'), g: window.__rong, t: document.getElementById('more-rong').innerText }));
   await p.evaluate(() => showScreen('home')); ok(off.man === 'more' && !off.cv && !off.g && /đang tắt/.test(off.t) && await nha() === null, '20 tắt: ẩn thẻ, trả bộ nhớ, Cài đặt ghi "đang tắt"', off);
   await p.evaluate(() => { showScreen('more'); document.getElementById('more-rong').click(); }); await p.waitForFunction(() => window.__rong, null, { timeout: 60000 });
-  await p.reload(); await p.waitForTimeout(1500); ok((await tt()).rong.length === 3 && !!(await nha()), '21 bật lại từ Cài đặt, tải lại app vẫn đủ 3 bé');
+  await p.reload(); await p.waitForTimeout(1500); ok((await tt()).rong.length === 7 && !!(await nha()), '21 bật lại từ Cài đặt, tải lại app vẫn đủ 7 bé');
   /* đăng xuất / đổi sang tài khoản khác: gỡ sạch */
   const ra = await p.evaluate(() => { showScreen('rong'); localStorage.removeItem('tc_owner'); window.dispatchEvent(new Event('cloud-auth-changed')); return { man: currentScreen(), dom: ['nrHome', 'more-rong', 'screen-rong'].filter(i => document.getElementById(i)), tab: !!document.querySelector('.tab[data-s="rong"]'), pl: 'rong' in buildCloudPayload() }; });
   ok(ra.man === 'home' && !ra.dom.length && !ra.tab && !ra.pl, '22 không còn là chủ app thì gỡ hết', ra);
