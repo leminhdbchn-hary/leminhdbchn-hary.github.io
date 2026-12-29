@@ -28,12 +28,12 @@ ul{margin:0;padding-left:20px;font-size:15px}@media(prefers-reduced-motion:reduc
 <div id="tt" aria-live="polite"></div>
 <div class="n4" id="cs"><button data-k="an" disabled><i aria-hidden="true">🐟</i>Cho ăn</button><button data-k="tam" disabled><i aria-hidden="true">🛁</i>Tắm</button><button data-k="ngu" disabled><i aria-hidden="true">🌙</i><span>Đi ngủ</span></button><button data-k="tai" disabled><i aria-hidden="true">✨</i>Trổ tài</button></div>
 <section><h2>Rủ cả bầy chơi</h2><div class="thu" id="choi"></div></section>
-<section><div class="dong"><h2>Bầy rồng</h2><span class="mo" id="sobe" style="margin:0"></span></div><div id="be"></div><div class="dong" style="margin-top:14px"><b id="ten"></b><span id="diem"></span></div><div class="th"><i id="thanh"></i></div><div id="moc"></div><p class="mo" id="con"></p></section>
+<section><div class="dong"><h2>Bầy rồng</h2><span class="mo" id="sobe" style="margin:0"></span></div><div id="be"></div><div class="dong" style="margin-top:14px"><b id="ten"></b><span id="diem"></span></div><div class="th"><i id="thanh"></i></div><div id="moc"></div><p class="mo" id="dang"></p><p class="mo" id="con"></p></section>
 <section><div class="dong"><h2>Tổ trứng</h2><span class="mo" id="sotr" style="margin:0"></span></div><div id="to"></div><div id="hoi" hidden><span id="hoit"></span><button class="chinh" id="no">Cho nở</button></div><p class="mo">Trứng nằm yên trong tổ, chỉ nở khi bạn bấm. Bé mới nở nhập bầy ngay.</p></section>
 <section><h2>Xem thử nhanh</h2><div class="thu" id="sk"></div><p class="mo">Phần này chỉ có ở bản thử. Bản thử mở sẵn 5 bé ở các tuổi khác nhau để bạn thấy cả bầy; khi vào app vẫn bắt đầu từ 1 bé và 6 quả trứng.</p></section>
 </main>
 <script type="module">
-import {MAU} from './rong3d/rong.js';
+import {MAU,KIEU} from './rong3d/rong.js';
 const $=i=>document.getElementById(i),MOC=[0,200,600,900],TEN=['Rồng con','Thiếu niên','Trưởng thành'],KHOA='rong_thu3';
 const DAU=()=>({chon:0,rong:[{m:0,d:640},{m:4,d:300},{m:1,d:20},{m:5,d:110},{m:2,d:60}],trung:[3,6]});
 let D=DAU(),p=null,chon=0,hu=.35,dem=false,ban=false;
@@ -42,7 +42,7 @@ try{const x=JSON.parse(localStorage.getItem(KHOA));if(x&&x.rong?.length)D=x;}cat
 const luu=()=>{try{localStorage.setItem(KHOA,JSON.stringify(D));}catch{}},R=()=>D.rong.find(x=>x.m===D.chon)||D.rong[0],gd=d=>d>=600?2:d>=200?1:0,tien=d=>{const g=gd(d);return Math.min(1,(d-MOC[g])/(MOC[g+1]-MOC[g]));};
 const trung=m=>`<span class="tr" style="background:radial-gradient(circle at 50% 0,#0000 7px,${m.than} 7.5px 8.5px,#0000 9px) 0 0/12px 10px,linear-gradient(${m.sang},${m.than})"></span>`;
 function ve(){
-  const r=R(),g=gd(r.d);$('ten').textContent='Bé '+MAU[r.m].ten+' · '+TEN[g];$('diem').textContent=r.d+' điểm chăm sóc';$('thanh').style.width=(g+tien(r.d))/3*100+'%';
+  const r=R(),g=gd(r.d);$('ten').textContent='Bé '+MAU[r.m].ten+' · '+TEN[g];$('dang').textContent='Dáng đi: '+KIEU[r.m].ten;$('diem').textContent=r.d+' điểm chăm sóc';$('thanh').style.width=(g+tien(r.d))/3*100+'%';
   $('moc').innerHTML=TEN.map((t,i)=>i===g?`<b>${t}</b>`:`<span>${t}</span>`).join('');$('con').textContent=(g<2?`Còn ${MOC[g+1]-r.d} điểm nữa thành ${TEN[g+1].toLowerCase()}.`:'Đã trưởng thành, biết cưỡi mây và phun lửa.')+' Chăm một lần, cả bầy cùng được điểm, tối đa 8 điểm mỗi ngày.';
   $('sobe').textContent=D.rong.length+' bé';$('be').innerHTML=D.rong.map(x=>`<button data-m="${x.m}" aria-pressed="${x===r}"><span style="background:${MAU[x.m].than}"></span>${MAU[x.m].ten}</button>`).join('');
   $('sotr').textContent=D.trung.length?`Còn ${D.trung.length} quả`:'Đã nở hết';$('to').innerHTML=D.trung.map(i=>`<button data-i="${i}" aria-pressed="${chon===i}">${trung(MAU[i])}${MAU[i].ten}</button>`).join('');
@@ -53,10 +53,10 @@ function nut(){const b=!p||p.dangNo;ban=b;document.querySelectorAll('#cs button,
 const noi=t=>{$('tt').textContent=t+'.';},len=()=>$('san').scrollIntoView({block:'center',behavior:'smooth'});
 /* cộng điểm cho cả bầy; bé nào qua mốc thì lớn */
 function cong(n,ai=D.rong){let lon=false;for(const r of ai){const g=gd(r.d);r.d+=n;if(gd(r.d)!==g)lon=true;p.doi(r.m,gd(r.d),tien(r.d));}luu();ve();return lon;}
-$('choi').innerHTML=[['duoi','Đuổi bắt',2],['ran','Rồng rắn',3],['bong','Chuyền bóng',2],['mua','Nhảy múa',3],['thuthi','Thủ thỉ',2]].map(([k,t,n])=>`<button data-c="${k}" data-it="${n}">${t}</button>`).join('');
+$('choi').innerHTML=[['dao','Đi dạo',1],['duoi','Đuổi bắt',2],['ran','Rồng rắn',3],['bong','Chuyền bóng',2],['mua','Nhảy múa',3],['thuthi','Thủ thỉ',2]].map(([k,t,n])=>`<button data-c="${k}" data-it="${n}">${t}</button>`).join('');
 $('sk').innerHTML=[['ngay','Chăm đều 1 ngày'],['lon','Cho bé này lớn'],['luong','Tiền về'],['chiLon','Chi lớn'],['hu','Góp hũ xu'],['omNgoc','Ôm ngọc'],['dem','Ngày / đêm'],['lai','Làm lại từ đầu']].map(([k,t])=>`<button data-s="${k}">${t}</button>`).join('');
 $('cs').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k||!p)return;if(k==='an')p.ghi();else if(k==='tam')p.tam();else if(k==='tai')p.taiNang();else p.dangNgu?p.day():p.ngu();nut();};
-$('choi').onclick=e=>{const k=e.target.closest('button')?.dataset.c;if(k){p.choi(k);nut();len();}};
+$('choi').onclick=e=>{const k=e.target.closest('button')?.dataset.c;if(k){k==='dao'?p.dao():p.choi(k);nut();len();}};
 $('to').onclick=e=>{const b=e.target.closest('button');if(b){chon=chon===+b.dataset.i?0:+b.dataset.i;ve();}};
 $('no').onclick=()=>{if(chon&&p.no(chon)){chon=0;len();ve();}};
 $('be').onclick=e=>{const b=e.target.closest('button');if(b){D.chon=+b.dataset.m;luu();p.chonBe(D.chon);ve();len();}};

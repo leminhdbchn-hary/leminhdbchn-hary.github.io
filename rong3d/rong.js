@@ -131,6 +131,20 @@ class Canh{
   }
 }
 
+/* Dáng đi của từng bé (theo màu). di/chay: nhịp đặt chân [trước trái, sau trái, trước phải, sau phải] khi đi và khi chạy; tru: phần thời gian chân bám đất;
+   sai: sải chân; cad: số chu kỳ mỗi giây [ít nhất, nhiều nhất]; nang: nhấc chân; nhun: nhún người; lac: lắc hông; uon: uốn lưng; chom: chồm trước sau khi chạy;
+   ha: hạ thấp người; dau: gật đầu; duoi: đuôi vểnh; toc: nhanh chậm; tho: nhịp điệu các động tác; bat: nhảy cao */
+const DI_BO=[.25,0,.75,.5],NUOC_KIEU=[0,.5,.5,0],PHI=[.52,0,.62,.10];
+export const KIEU=[
+  {ten:'khoan thai',   di:DI_BO,chay:NUOC_KIEU,tru:[.66,.52],sai:[.70,.80],cad:[.60,1.7],nang:.13,nhun:.022,lac:.050,uon:.060,chom:0,ha:.02,dau:.045,duoi:.02,toc:.86,tho:.86,bat:.80},
+  {ten:'nhảy chân sáo',di:NUOC_KIEU,chay:NUOC_KIEU,tru:[.46,.42],sai:[.44,.56],cad:[1.05,2.1],nang:.25,nhun:.105,lac:.020,uon:.030,chom:0,ha:.02,dau:.030,duoi:.16,toc:1.0,tho:1.12,bat:1.20},
+  {ten:'rón rén',      di:DI_BO,chay:NUOC_KIEU,tru:[.72,.54],sai:[.42,.56],cad:[.60,1.9],nang:.21,nhun:.008,lac:.022,uon:.030,chom:0,ha:.12,dau:.010,duoi:-.06,toc:.76,tho:.80,bat:.75},
+  {ten:'phi nước đại', di:NUOC_KIEU,chay:PHI,tru:[.54,.38],sai:[.58,.84],cad:[.90,2.0],nang:.19,nhun:.050,lac:.020,uon:.020,chom:.15,ha:.04,dau:.030,duoi:.10,toc:1.22,tho:1.20,bat:1.15},
+  {ten:'uốn lượn',     di:DI_BO,chay:DI_BO,tru:[.64,.56],sai:[.56,.66],cad:[.70,1.8],nang:.12,nhun:.014,lac:.030,uon:.19,chom:0,ha:.06,dau:.020,duoi:.0,toc:.98,tho:.95,bat:.95},
+  {ten:'lạch bạch',    di:[.08,0,.58,.5],chay:[.08,0,.58,.5],tru:[.58,.52],sai:[.34,.42],cad:[1.0,2.2],nang:.13,nhun:.030,lac:.165,uon:.035,chom:0,ha:.03,dau:.020,duoi:.06,toc:.84,tho:1.04,bat:.90},
+  {ten:'lướt êm',      di:DI_BO,chay:NUOC_KIEU,tru:[.62,.50],sai:[.58,.72],cad:[.75,1.8],nang:.16,nhun:.018,lac:.020,uon:.040,chom:0,ha:.0,dau:.015,duoi:.12,toc:1.06,tho:.92,bat:1.0},
+];
+const DUNG=new Set(['dung','vui','an','giat','phun']);   /* các tư thế đứng trên bốn chân: bàn chân bám đất thật */
 const TU={ // cao hông, hông trước/sau, độ nghiêng (thế giới) hông-lưng-ngực-cổ-đầu, chân trước/sau [x,z,gập], đuôi [nâng, cong, xoè ngang], cánh khép
   dung:{hy:1.17,hz:-.80,p:[0,0,0,0,0],ft:[.38,.54,0],fs:[.42,-.62,0],d:[-.10,.17,.10],bend:0,canh:.80},
   vui: {hy:1.15,hz:-.80,p:[0,0,-.05,-.10,-.04],ft:[.38,.54,0],fs:[.42,-.62,0],d:[.25,.16,.0],bend:0,canh:.25},
@@ -191,6 +205,7 @@ export class Rong{
     /* tham số đang chạy */
     this.p=JSON.parse(JSON.stringify(TU.ngoi));this.to=TU.ngoi;this.tu='ngoi';this.nhin=null;this.ly=0;this.lp=0;this.vay=1;this.t=0;this.chop=2;this.buoc=0;this.di=0;this.nhay=0;this.gio=0;this.gioTo=0;this.nghieng=0;this.nghiengTo=0;
     this.n={...NET.thuong};this.nTo=NET.thuong;this.act=null;this.ham=0;this.anT=0;this.ngang=1;this.gat=0;this.dop=false;this.giatTai=[0,0];this.liec=V(0,0,0);this.liecT=0;this.tyG=this.tpG=0;this.nhanh=0;this.vt={};this.nhipTu=4;this.lac=0;this.nhac=[0,0,0,0];this.vo=0;this.voTo=0;this.voT=0;this.phunTo=0;this.phun=0;
+    this.kieu=KIEU[co.kieu||0];this.pha=[...this.kieu.di];this.vel=V(0,0,0);this.quay=0;
     this.legs=['T','P'].flatMap((k,i)=>[{k:['ct1'+k,'ct2'+k,'ct3'+k],par:'nguc',s:i?1:-1,front:true,ph:i?.75:.25},{k:['cs1'+k,'cs2'+k,'cs3'+k,'cs4'+k],par:'hong',s:i?1:-1,front:false,ph:i?.5:0}]);
     for(const l of this.legs){const q=l.k.map(n=>at[n]);l.off=q[0].clone().sub(at[l.par]);l.r=q.slice(1).map((v,i)=>v.clone().sub(q[i]));l.L=l.r.map(v=>v.length());
       const tip=l.front?V(l.s*.38,.12,.52):V(l.s*.42,.12,-.62);l.last=tip.clone().sub(q[q.length-1]);l.tip=tip;}
@@ -204,15 +219,21 @@ export class Rong{
   /* lò xo có nảy: f = số nhịp mỗi giây, z < 1 thì vượt quá rồi mới dừng */
   no_(ten,x,dich,f,z,dt){const w=f*2*PI,n=Math.max(1,Math.ceil(dt*120)),h=dt/n;let v=this.vt[ten]||0;for(let i=0;i<n;i++){v+=(w*w*(dich-x)-2*z*w*v)*h;x+=v*h;}this.vt[ten]=v;return x;}
   update(dt){
-    this.t+=dt;const t=this.t,p=this.p,q=this.to,k=this.lx('nhip',this.nhipTu,this.nhanh||(this.tu==='ngu'?2.0:3.5),6,dt),B=this.B,cu=this.legs.map(l=>l.front?[p.ft[0],p.ft[1]]:[p.fs[0],p.fs[1]]);this.nhipTu=k;
+    this.t+=dt;const t=this.t,p=this.p,q=this.to,k=this.lx('nhip',this.nhipTu,this.nhanh||(this.tu==='ngu'?2.0:3.5*this.kieu.tho),6,dt),B=this.B,cu=this.legs.map(l=>l.front?[p.ft[0],p.ft[1]]:[p.fs[0],p.fs[1]]);this.nhipTu=k;
     for(const n of ['hy','hz','bend','canh'])p[n]=this.lx(n,p[n],q[n],n==='canh'?k*1.3:k,dt);for(const n of ['p','ft','fs','d'])for(let i=0;i<p[n].length;i++)p[n][i]=this.lx(n+i,p[n][i],q[n][i],k*(n==='p'?1.12-.05*i:1),dt);
-    const e=(ten,a,b,r)=>this.lx(ten,a,b,r,dt);
+    const e=(ten,a,b,r)=>this.lx(ten,a,b,r,dt),K=this.kieu;
     /* quán tính: lò xo có nảy cho cú xoay người (re) và cú nhún (nv); đầu và tai lắc theo, đuôi văng trễ */
     {const y=this.g.rotation.y,q=dt>0?Math.atan2(Math.sin(y-(this.yC??y)),Math.cos(y-(this.yC??y)))/dt:0;this.yC=y;this.re=this.no_('re',this.re||0,clamp(q,-3.4,3.4),1.35,.42,dt);
       const h=this.nhay+(this.caoG||0),v=dt>0?(h-(this.hC??h))/dt:0;this.hC=h;this.nv=this.no_('nv',this.nv||0,clamp(v,-3,3),2.1,.38,dt);this.chayV=e('chayV',this.chayV||0,this.chayTo||0,5);}
     const re=this.re,nv=this.nv,cv_=this.chayV;
     this.di=e('di',this.di,this.diTo||0,6);this.gio=e('gio',this.gio,this.gioTo,9);this.nghieng=e('nghieng',this.nghieng,this.nghiengTo,5);
-    this.buoc+=dt*(this.nhip||1.15);
+    /* tốc độ thật của thân (đơn vị của bé): nhịp chân suy ra từ quãng đường đi được, nên chân không bao giờ trượt */
+    const gp=this.g.position,gy=this.g.rotation.y,cy=Math.cos(gy),sy=Math.sin(gy),gk=this.k||1,run=cv_;
+    if(this.gpC&&dt>0){const vx=(gp.x-this.gpC.x)/dt/gk,vz=(gp.z-this.gpC.z)/dt/gk,q=1-Math.exp(-dt*12);this.vel.x+=(vx-this.vel.x)*q;this.vel.z+=(vz-this.vel.z)*q;this.quay+=(clamp(Math.atan2(Math.sin(gy-this.gyC),Math.cos(gy-this.gyC))/dt,-4,4)-this.quay)*q;}
+    (this.gpC??=V(0,0,0)).copy(gp);this.gyC=gy;
+    const tocL=Math.hypot(this.vel.x,this.vel.z),tru=lerp(K.tru[0],K.tru[1],run),sai=lerp(K.sai[0],K.sai[1],run),dangDi=DUNG.has(this.tu)&&(tocL>.16||Math.abs(this.quay)>.45&&(this.diTo||0)>.05);
+    const cad=clamp((tocL+Math.abs(this.quay)*.30)*tru/sai,K.cad[0],K.cad[1]);if(dangDi)this.buoc+=dt*cad;
+    for(let i=0;i<4;i++){const h=lerp(K.di[i],K.di[i]+((K.chay[i]-K.di[i]+1.5)%1-.5),run);this.pha[i]=h;}
     const w=this.di,ph=this.buoc*PI*2,breath=Math.sin(this.phT=(this.phT||0)+dt*(this.tu==='ngu'?1.5:2.4))*(1-w),bay=this.tu==='bay';
     const eat=this.tu==='an'?1:0,n=this.n;for(const a in n)n[a]=e('n'+a,n[a],this.nTo[a],a==='mo'?9:a==='pu'?4:6);
     let ham=0,mo=n.mo,taiB=n.tai,xoe=n.xoe,gat=0,cui=0,roll=0;this.dop=false;this.hatBat=false;
@@ -232,8 +253,8 @@ export class Rong{
     /* vỗ cánh: nhịp xuống nhanh, nhịp lên chậm */
     const voTo=bay?1:this.voTo;this.vo=e('vo',this.vo,voTo,7);this.voT+=dt*(bay?2.0:3.1)*lerp(1.25,.85,clamp(this.co.canh-.5,0,1));
     const vp=this.voT*2*PI,vs=Math.sin(vp+.35*Math.sin(vp)),nang=bay?-.07*Math.cos(vp):0;
-    const bob=w*(.050+.065*cv_)*Math.sin(ph*2)+.012*breath+nang;const nga=(1-w)*(this.tu==='ngu'?0:.022*Math.sin(t*.62));B.hong.position.set(w*.05*Math.sin(ph)+nga,p.hy-w*(.07+.05*cv_)+bob+this.nhay,p.hz);
-    const wp=[...p.p];wp[1]-=.012*breath;wp[2]+=.012*breath+w*.02*Math.sin(ph*2+1);wp[3]+=w*(.05+.05*cv_)*Math.sin(ph*2+.6)+cui*.12-nv*.035;wp[0]+=w*cv_*.07*Math.sin(ph*2-.7);wp[1]+=w*cv_*.05*Math.sin(ph*2-.2);wp[4]+=nv*.045-w*.05*Math.sin(ph*2-.5);wp[4]+=this.gat+cui*.12;
+    const phi=K.chom*cv_/.15;const bob=w*K.nhun*(1+.5*cv_)*(phi>.02?lerp(Math.cos(ph*2-.6),1.7*Math.sin(ph+2.6),phi):-Math.cos(ph*2-.6))+.012*breath+nang;const nga=(1-w)*(this.tu==='ngu'?0:.022*Math.sin(t*.62));B.hong.position.set(w*K.lac*.55*Math.sin(ph)+nga,p.hy-w*(.10+K.ha+.03*cv_)+bob+this.nhay,p.hz);
+    const wp=[...p.p];wp[1]-=.012*breath;wp[2]+=.012*breath+w*.02*Math.sin(ph*2+1);wp[3]+=w*K.dau*Math.sin(ph*2+.6)+cui*.12-nv*.035;wp[4]+=nv*.045-w*K.dau*.8*Math.sin(ph*2-.3);{const c=w*K.chom*cv_;wp[0]+=c*Math.sin(ph+1.0);wp[1]+=c*.7*Math.sin(ph+.5);wp[2]+=c*.35*Math.sin(ph);wp[3]-=c*.2*Math.sin(ph);}wp[4]+=this.gat+cui*.12;
     /* cổ dài thì khi nằm phải gục cổ xuống, không ngóc đầu ngủ */
     this.guc=e('guc',this.guc||0,this.tu==='ngu'?1:this.tu==='buon'?.55:0,3);wp[3]+=this.guc*(this.co.guc||0);
     this.anV=e('anV',this.anV||0,eat,4);wp[3]+=(this.co.cuiCo||0)*this.anV;wp[4]+=(this.co.cuiDau||0)*this.anV;
@@ -242,34 +263,46 @@ export class Rong{
     if((this.xoayT=(this.xoayT||0)-dt)<0||Math.hypot(ty-this.tyG,tp-this.tpG)>.45){this.tyG=ty;this.tpG=tp;this.xoayT=.9+Math.random()*1.4;}
     this.ly=e('ly',this.ly,this.tyG,5);this.lp=e('lp',this.lp,this.tpG,5);
     const follow=this.theo=e('theo',this.theo??1,this.tu==='ngu'?0:eat?clamp((this.ngang-1)/1.5,0,1)*.6:this.tu==='buon'?.45:1,5);wp[3]+=this.lp*.35*follow;wp[4]+=this.lp*.75*follow;
-    const sway=w*.07*Math.sin(ph),names=['hong','lung','nguc','co','dau'];
-    names.forEach((n,i)=>{B[n].rotation.set(wp[i]-(i?wp[i-1]:0),i===0?sway-p.bend*.6:i<3?p.bend-sway*.7:p.bend*.75+this.ly*follow*(i===3?.45:.5)+(i?re*(.030+.014*i):0),(i===4?this.nghieng+this.roll+(1-w)*.035*Math.sin(t*.83+1)-w*.05*Math.sin(ph-.5):i===0?-nga*.8+w*.055*Math.sin(ph):i===2?nga*.9-w*.045*Math.sin(ph-.3):0)-re*(i<3?.012:.018)+this.lac*(i?.10:.13)*Math.sin(t*34-i*.75),'YXZ');});
+    const sway=w*K.uon*Math.sin(ph),names=['hong','lung','nguc','co','dau'];
+    names.forEach((n,i)=>{B[n].rotation.set(wp[i]-(i?wp[i-1]:0),i===0?sway-p.bend*.6:i<3?p.bend-sway*.7:p.bend*.75+this.ly*follow*(i===3?.45:.5)+(i?re*(.030+.014*i):0),(i===4?this.nghieng+this.roll+(1-w)*.035*Math.sin(t*.83+1)-w*K.lac*.45*Math.sin(ph-.5):i===0?-nga*.8+w*K.lac*Math.sin(ph):i===2?nga*.9-w*K.lac*.65*Math.sin(ph-.3):0)-re*(i<3?.012:.018)+this.lac*(i?.10:.13)*Math.sin(t*34-i*.75),'YXZ');});
     const M={};let acc=new T.Matrix4();for(const n of names){B[n].updateMatrix();acc=acc.clone().multiply(B[n].matrix);M[n]=acc;}
     const Q=n=>new T.Quaternion().setFromRotationMatrix(M[n]);
     /* chân: đặt bàn chân trước, rồi tính ngược khớp gối / khuỷu */
-    const T0=.62,stride=this.sai=.52+.32*cv_;this.omV=e('om',this.omV,this.tu==='ngoc'?1:0,4.5);{const o=this.omV,k=smooth(clamp((o-.55)/.4,0,1));this.ngoc.visible=k>.02;if(k>.02){this.ngoc.scale.setScalar(k);this.ngoc.position.set(0,1.19+.012*Math.sin(t*2.4),1.13);}}
+    this.omV=e('om',this.omV,this.tu==='ngoc'?1:0,4.5);{const o=this.omV,k=smooth(clamp((o-.55)/.4,0,1));this.ngoc.visible=k>.02;if(k>.02){this.ngoc.scale.setScalar(k);this.ngoc.position.set(0,1.19+.012*Math.sin(t*2.4),1.13);}}
     this.chan=[];const tha=this.tha=e('tha',this.tha||0,bay?1:0,6);
     this.legs.forEach((l,li)=>{
       const f=l.front?p.ft:p.fs,tr=Math.hypot(f[0]-cu[li][0],f[1]-cu[li][1])/Math.max(dt,.001);this.nhac[li]=this.lx('nh'+li,this.nhac[li],Math.min(.13,Math.max(0,tr-.05)*.12)*(1-w),9,dt);let foot=V(l.s*f[0],.12,f[1]),fold=f[2];
       foot.y+=Math.max(0,this.nhac[li])+(l.front?.12*clamp(-f[2],0,1)*(1-this.omV)+this.omV*(.78+.012*Math.sin(t*2.4)):0)+tha*((l.front?.72:.02)+.04*Math.sin(t*2.2+li*1.4));foot.z+=tha*.05*Math.sin(t*1.8+li*2);if(this.nhay>0)foot.y+=this.nhay*.85;
-      if(w>.01){const u=((this.buoc+l.ph)%1);let dz,up=0,got=0;if(u<T0){dz=lerp(.5,-.5,u/T0);got=smooth(clamp((-dz-.1)/.4,0,1));}
-        else{const v=(u-T0)/(1-T0),v2=v*v,v3=v2*v,m=-(1-T0)/T0;dz=-.5*(2*v3-3*v2+1)+m*(v3-2*v2+v)+.5*(3*v2-2*v3)+m*(v3-v2);up=Math.sin(v*PI);up*=up;got=1-smooth(clamp(v/.6,0,1));}
-        foot.z+=dz*stride*w;foot.y+=up*(.17+.05*cv_)*w;foot.x*=1-.10*w;fold+=up*w*(l.front?.80:.60)+got*.28*w;}
+      /* bám đất: bàn chân đứng yên ở chỗ đã đặt trong phòng, thân đi qua; tới lượt thì nhấc lên, đưa tới chỗ sắp đứng */
+      if(DUNG.has(this.tu)&&this.nhay<.01&&tha<.05&&!this.nhayBat){
+        const W=(x,z)=>({x:gp.x+(x*cy+z*sy)*gk,z:gp.z+(-x*sy+z*cy)*gk}),L=q=>{const a=(q.x-gp.x)/gk,b=(q.z-gp.z)/gk;return [a*cy-b*sy,a*sy+b*cy];};
+        const hx=foot.x*(1-.12*w),hz=foot.z,u=(this.buoc+this.pha[li]+1)%1,vx=this.vel.x*cy-this.vel.z*sy,vz=this.vel.x*sy+this.vel.z*cy,r=this.quay;
+        l.w??=W(foot.x,foot.z);let [x,z]=L(l.w);
+        if(u<tru)l.da=false;
+        if(l.sw===undefined){const xa=Math.hypot(x-hx,z-hz);
+          if(dangDi?(u>=tru&&!l.da):(xa>.10&&!this.legs.some((o,k)=>k!==li&&o.sw!==undefined&&(k+li)%2===1)&&this.legs.filter(o=>o.sw!==undefined).length<2)){l.sw=0;l.tu={x:l.w.x,z:l.w.z};l.da=true;}}
+        if(l.sw!==undefined){
+          const T=dangDi?(1-tru)/cad:.30/K.tho;l.sw+=dt/T;const v=Math.min(1,l.sw),c=dangDi?tru/cad*.5:0,m=smooth(clamp(v*1.06,0,1));
+          const mx=hx+clamp((vx+r*hz)*c,-.45,.45),mz=hz+clamp((vz-r*hx)*c,-.55,.55),den=W(mx,mz);l.w={x:lerp(l.tu.x,den.x,m),z:lerp(l.tu.z,den.z,m)};[x,z]=L(l.w);
+          const xa=Math.min(1,Math.hypot(den.x-l.tu.x,den.z-l.tu.z)/gk/.25),up=Math.sin(PI*Math.pow(v,.85));foot.y+=K.nang*(1+.25*cv_)*up*(.35+.65*xa);fold+=up*(l.front?.75:.55)*xa;if(v>=1)l.sw=undefined;}
+        else{const lx=x-hx,lz=z-hz,q=Math.hypot(lx,lz);if(q>.62){x=hx+lx/q*.62;z=hz+lz/q*.62;l.w=W(x,z);}}
+        foot.x=x;foot.z=z;fold+=.30*w*smooth(clamp((hz-z-.12)/.4,0,1));
+      }else{l.w=undefined;l.sw=undefined;}
       const gio=l.front&&l.s>0?this.gio:0;if(gio>.001){const vo=Math.pow(Math.max(0,Math.sin(t*5.2)),2);foot.lerp(V(.44,.34+.24*vo,.92+.10*vo),gio);fold=lerp(fold,-.12-.30*vo,gio);}
       const rot=new T.Quaternion().setFromAxisAngle(X,fold),S=l.off.clone().applyMatrix4(M[l.par]);
       let J;const segs=[];
       if(l.front){const wrist=foot.clone().sub(l.last.clone().applyQuaternion(rot));J=wrist;segs.push(l.last.clone().applyQuaternion(rot));}
       else{const ank=foot.clone().sub(l.last);J=ank.clone().sub(l.r[2].clone().applyQuaternion(rot));segs.push(ank.clone().sub(J),l.last.clone());}
-      const [a,b]=l.L,d=J.clone().sub(S);let D=d.length();/* duỗi mềm: gần thẳng chân thì hãm dần, gối không bật khựng */const L0=a+b,s0=L0*.82,s1=L0*.16;if(D>s0){const mx=s0+s1*(1-Math.exp(-(D-s0)/s1));foot.addScaledVector(d,mx/D-1);d.multiplyScalar(mx/D);D=mx;}this.chan.push(foot);
+      const [a,b]=l.L,d=J.clone().sub(S);let D=d.length();/* duỗi mềm: gần thẳng chân thì hãm dần, gối không bật khựng */const L0=a+b,s0=L0*.90,s1=L0*.09;if(D>s0){const mx=s0+s1*(1-Math.exp(-(D-s0)/s1));foot.addScaledVector(d,mx/D-1);d.multiplyScalar(mx/D);D=mx;}this.chan.push(foot);
       const dir=d.clone().divideScalar(D),pole=V(l.s*(l.front?.12:.35),l.front?-.1:.25,l.front?-1:1);pole.addScaledVector(dir,-pole.dot(dir)).normalize();
       const x=(a*a-b*b+D*D)/(2*D),h=Math.sqrt(Math.max(0,a*a-x*x));
       const tinh=q=>dir.clone().multiplyScalar(x).addScaledVector(pole.clone().applyAxisAngle(dir,q),h);let E=tinh(0);
       {let q=0;if(S.y+E.y<.20){const huong=l.s*(l.front?-1:1)>0?1:-1;const h1=tinh(huong*.05).x*l.s>E.x*l.s?huong:-huong;for(let k=1;k<48&&S.y+E.y<.20;k++)E=tinh(q=h1*k*.04);}q=this['goi'+li]=e('goi'+li,this['goi'+li]||0,q,9);E=tinh(q);}
       const cur=[E,d.clone().sub(E),...segs],rest=[...l.r,l.last];let par=Q(l.par);
-      l.k.forEach((n,i)=>{const r=new T.Quaternion().setFromUnitVectors(rest[i].clone().normalize(),cur[i].clone().normalize());const q=par.clone().invert().multiply(r);if(l.co)B[n].quaternion.slerp(q,1-Math.exp(-dt*24));else B[n].quaternion.copy(q);par=r;});l.co=true;
+      l.k.forEach((n,i)=>{const r=new T.Quaternion().setFromUnitVectors(rest[i].clone().normalize(),cur[i].clone().normalize());const q=par.clone().invert().multiply(r);if(l.co)B[n].quaternion.slerp(q,1-Math.exp(-dt*(l.w?(l.front&&i===2?32:62):26)));else B[n].quaternion.copy(q);par=r;});l.co=true;
     });
     /* đuôi: từng đốt theo hướng, không chui xuống sàn (gốc đuôi to nên sàn cao hơn) */
-    let par=Q('hong'),pos=B.duoi0.position.clone().applyMatrix4(M.hong);const [lift,curl,side0]=p.d,side=side0*(1+(side0>.15?(this.co.cuon||0):0));const vq=this.vayS=e('vayS',this.vayS??this.vay,this.vay,3)*1;this.phD=(this.phD||0)+dt*(1.2+.9*vq*(1-.6*w));let el=lift,yaw=PI-p.bend*.6;const san=-tha*2,vat=(this.vat||[]).map(o=>{const q=this.g.worldToLocal(V(o.x,this.g.position.y,o.z)),k=this.g.scale.x;return {x:q.x,z:q.z,r:o.r/k,cao:(o.cao-this.g.position.y)/k};});
+    let par=Q('hong'),pos=B.duoi0.position.clone().applyMatrix4(M.hong);const [lift,curl,side0]=p.d,side=side0*(1+(side0>.15?(this.co.cuon||0):0));const vq=this.vayS=e('vayS',this.vayS??this.vay,this.vay,3)*1;this.phD=(this.phD||0)+dt*(1.2+.9*vq*(1-.6*w));let el=lift+w*K.duoi,yaw=PI-p.bend*.6;const san=-tha*2,vat=(this.vat||[]).map(o=>{const q=this.g.worldToLocal(V(o.x,this.g.position.y,o.z)),k=this.g.scale.x;return {x:q.x,z:q.z,r:o.r/k,cao:(o.cao-this.g.position.y)/k};});
     for(let i=0;i<7;i++){
       const L=this.dr[i].length(),v=vq*(1-.6*w),day=san+.13+.30*Math.pow(1-(i+1)/7,1.25);el+=curl*(1-w*.45)-nv*(.03+.016*i)+w*cv_*.05*Math.sin(ph*2-1-i*.55)+.03*Math.sin(t*1.3-i*.6)*v*(1-side*1.5);yaw+=side*(i?1:.4)-re*(.05+.022*i)+v*(.05+.018*i)*Math.sin(this.phD-i*.65)*(side>.2?.5:1);
       let y=Math.sin(el)*L;if(pos.y+y<day)y=clamp(day-pos.y,-L*.92,L*.92);const c=Math.sqrt(Math.max(.02,L*L-y*y));
