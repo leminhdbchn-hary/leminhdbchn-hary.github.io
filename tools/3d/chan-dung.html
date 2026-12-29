@@ -1,0 +1,15 @@
+<!-- Vẽ chân dung các giống rồng (rong3d/anh). Mở qua máy chủ web ở gốc kho: tools/3d/chan-dung.html?gd=02&luu=1 -->
+<!DOCTYPE html><meta charset=utf8><body style="margin:0;background:#cfc8c0"><script type=module>
+import * as T from '/rong3d/three-lite.js';import {Rong,MAU} from '/rong3d/rong.js';import {GD,ANH_SANG} from '/rong3d/mo-hinh.js';import {GIONG} from '/rong3d/giong.js';import {CO} from '/rong3d/phong.js';
+const q=new URLSearchParams(location.search),gds=(q.get('gd')||'0').split('').map(Number),gi=q.get('g')?q.get('g').split(',').map(Number):GIONG.map((_,i)=>i),tu=q.get('tu')||'dung',S=+(q.get('s')||300),yaw=+(q.get('y')||.45),co=+(q.get('co')||4),bg=q.get('bg');
+const r=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});r.setSize(S,S);r.setPixelRatio(1);r.toneMapping=T.AgXToneMapping;r.toneMappingExposure=1.25;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+const pm=new T.PMREMGenerator(r),u=Uint8Array.from(atob(ANH_SANG.ngay),c=>c.charCodeAt(0)),e=new T.DataTexture(new Uint16Array(u.buffer),128,64,T.RGBAFormat,T.HalfFloatType);e.mapping=T.EquirectangularReflectionMapping;e.magFilter=e.minFilter=T.LinearFilter;e.needsUpdate=true;const env=pm.fromEquirectangular(e).texture;
+const O=document.createElement('canvas');O.width=S*co;O.height=S*Math.ceil(gi.length*gds.length/co);const o=O.getContext('2d');document.body.append(O);
+window.anh={};let k=0;
+for(const gd of gds){const b64=(await import('/rong3d/gd'+(gd+1)+'.js')).default,buf=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer,src=await new Promise((a,b)=>new T.GLTFLoader().parse(buf,'',g=>a(g.scene),b));
+ for(const g of gi){const id=g<0?-g-1:7+g;if(g>=0)MAU[id]={...GIONG[g],kieu:0};const s=new T.Scene();s.environment=env;const l=new T.DirectionalLight('#ffdcb4',2.55);l.position.set(-8,7.4,5.6);l.castShadow=true;Object.assign(l.shadow.camera,{left:-4,right:4,top:4,bottom:-4});l.shadow.normalBias=.05;s.add(l);
+  const d=new Rong(src.clone(true),GD[gd],MAU[id],{k:1,canh:MAU[id].canhL?[1.28,1.22,1.30][gd]:CO[gd].canh,sung:[.98,1.1,1.3][gd],guc:CO[gd].guc,cuon:0,cuiCo:0,cuiDau:0,kieu:0});d.tuThe(tu);d.bieuCam('hai');d.g.rotation.y=yaw;s.add(d.g);for(let i=0;i<70;i++){d.chop=9;d.update(1/30);}d.g.traverse(m=>m.frustumCulled=false);
+  const h=[4.5,4.7,5.2][gd],c=new T.PerspectiveCamera(20,1,.1,60);c.position.set(0,h*.62,h*3.25);c.lookAt(0,h*.44,0);r.render(s,c);const x=k%co*S,y=(k/co|0)*S;if(bg){}else{}o.drawImage(r.domElement,x,y,S,S);
+  if(q.get('luu'))window.anh[g+'-'+gd]=r.domElement.toDataURL('image/png');k++;}}
+document.title='xong';
+</script>
