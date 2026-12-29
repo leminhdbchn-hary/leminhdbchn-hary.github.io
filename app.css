@@ -1747,6 +1747,15 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 .nr-tui div{padding:10px 12px;border:1px solid rgba(128,128,128,.25);border-radius:14px;}
 .nr-tui small{display:block;margin-top:2px;font-size:12.5px;line-height:1.4;color:var(--sub);}
 .nr-thua{margin:0 0 12px;padding:10px 12px;border:1px solid rgba(208,80,58,.5);border-radius:12px;font-size:14px;line-height:1.45;}
+/* v138: nhiệm vụ tuần, gợi ý cặp lai */
+.nr-nv li>span{flex:1;min-width:0;}
+.nr-nv .nr-thanh{display:block;height:7px;margin:6px 0 4px;}
+.nr-nv .nr-thanh i{background:#c29a5c;}
+.nr-nv .nr-thanh i.qua{--mq:#d0503a;background:var(--mq);}
+.nr-goi{margin:12px 0;padding:12px;border:1px solid rgba(194,154,92,.55);border-radius:14px;}
+.nr-goi p{margin:0;font-size:14px;line-height:1.45;color:var(--text);}
+.nr-goi .nr-lk{margin:2px 0 -8px;padding:10px 0;text-align:left;}
+.nr-goi .save-btn{margin-top:10px;}
 .nr-vs{position:absolute;left:10px;right:10px;top:10px;display:grid;grid-template-columns:1fr 1fr;gap:12px;pointer-events:none;}
 .nr-vs div{padding:7px 10px;border-radius:12px;--vb:rgba(20,14,10,.68);--vc:#fff;background:var(--vb);color:var(--vc);font-size:13px;line-height:1.3;}
 .nr-vs b{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}

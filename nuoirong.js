@@ -5,7 +5,7 @@
    - Trạng thái bầy: tc_rong = {v:2, rong:[{m: mã, d: điểm lớn, t: tên bạn đặt, tt: lúc đặt, n: ngày nở, n1..n4: ngày lên từng tuổi,
      pk/pt: phụ kiện đang mặc và lúc mặc; bé lai có thêm LAI}], trung:[mã màu gốc chưa nở], trungLai:[bé lai còn trong trứng, no: ngày nở được],
      ngay:{d: ngày, …điểm từng việc}, qua:{n: số quà, moc: ngày được quà gần nhất}, ngoc:{ngày: các việc đã được ngọc (cờ BIT)},
-     tran:[ngày đã thắng trận đấu], tu:[phụ kiện đã có], mo:[cảnh đã mở], xui: số lần liền ra giống trùng}.
+     tran:[ngày đã thắng trận đấu], nv:{thứ Hai: nhiệm vụ tuần}, tu:[phụ kiện đã có], mo:[cảnh đã mở], xui: số lần liền ra giống trùng}.
      Đi kèm bản sao lưu và đồng bộ Google của chủ app; khi nhận bản khác thì GỘP lấy phần lớn hơn, rồng không bao giờ nhỏ lại.
    - Mã m: 0..6 là bé gốc (bảng màu MAU trong rong3d/rong.js), bé lai lấy mã theo giờ tạo nên hai máy không trùng nhau.
    - NGỌC RỒNG không lưu số dư: soNgoc() = ngọc kiếm được (đếm từ D.ngoc, chuỗi 7 ngày, quà đầu 20) trừ ngọc đã tiêu (đếm từ số bé lai,
@@ -36,7 +36,7 @@ const MOC=[0,24,80,240,480,640],TUOI=['Rất nhỏ','Nhỏ','Nhỡ','Thiếu ni�
 const PK_CO={dau:['nonla','vuongmien','phuthuy','vonghoa','sinhnhat','len'],mat:['kinhram','kinhtron','kinhtim'],co:['khan','chuong','no','ngoctrai'],lung:['balo','aochoang','tuitien']},PK_HET=[].concat(...Object.values(PK_CO)),TU_DAU=['nonla','no','kinhtron','khan'];
 const CANH_HET=['nha','vuon','co','may'],CANH_SAN=2;
 /* ngọc: cờ trong ngày và số ngọc; gop chỉ tính một lần mỗi tuần, luong và nganh một lần mỗi tháng */
-const BIT={mo:1,ghi:2,them:4,them2:8,cham:16,gop:32,luong:64,nganh:128},NGOC={mo:1,ghi:3,them:1,them2:1,cham:2,gop:5,luong:20,nganh:20},NGOC_DAU=20,NGOC_CHUOI=10,GIA=10,GIA_CANH=30;
+const BIT={mo:1,ghi:2,them:4,them2:8,cham:16,gop:32,luong:64,nganh:128},NGOC={mo:1,ghi:3,them:1,them2:1,cham:2,gop:5,luong:20,nganh:20},NV_NGOC=[6,2,2,0,6],NGOC_DAU=20,NGOC_CHUOI=10,GIA=10,GIA_CANH=30;
 const QUA=[['🎏','Dây cờ'],['🏮','Đèn lồng'],['🪴','Chậu hoa'],['🎈','Bóng bay'],['⭐','Dây đèn sao'],['🌙','Trăng khuyết']],CHUOI=7;
 const khuya=()=>{const h=new Date().getHours();return h>=22||h<5;},sang=()=>{const h=new Date().getHours();return h>=5&&h<11;};
 const H=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -64,9 +64,10 @@ function sach(x){
   const trungLai=[];(Array.isArray(x.trungLai)?x.trungLai:[]).forEach(r=>{const l=sachLai(r);if(!l||co.has(+r.m))return;co.add(+r.m);trungLai.push(Object.assign({m:+r.m},l,{no:laNgay(r.no)||todayStr(),pk:sachPk(r.pk)}));});
   const n=x.ngay&&typeof x.ngay.d==='string'?x.ngay:{d:''},ngay={d:n.d};Object.keys(VIEC).forEach(k=>{if(+n[k]>0)ngay[k]=Math.min(VIEC[k],+n[k]);});
   const q=x.qua,ngoc={};if(x.ngoc&&typeof x.ngoc==='object')Object.keys(x.ngoc).sort().forEach(k=>{if(laNgay(k)&&nguyen(x.ngoc[k],1,255))ngoc[k]=+x.ngoc[k];});
+  const nv={};if(x.nv&&typeof x.nv==='object')Object.keys(x.nv).sort().forEach(k=>{const v=x.nv[k];if(laNgay(k)&&v&&typeof v.g==='string'&&+v.h>=0&&+v.l>=0)nv[k]={g:v.g.slice(0,60),h:+v.h,l:+v.l,x:nguyen(v.x,0,31)?+v.x:0};});
   const chung=(het,dau,ds)=>het.filter(k=>dau.includes(k)||Array.isArray(ds)&&ds.includes(k));
   return {v:2,rong:rong,trung:BE.map((_,i)=>i).filter(i=>!co.has(i)),trungLai:trungLai,ngay:ngay,qua:{n:q&&+q.n>0?Math.min(999,Math.floor(+q.n)):0,moc:q?laNgay(q.moc):''},   /* bé chưa nở thì luôn còn trứng */
-    ngoc:ngoc,tu:chung(PK_HET,TU_DAU,x.tu),mo:chung(CANH_HET,CANH_HET.slice(0,CANH_SAN),x.mo),xui:nguyen(x.xui,0,99)?+x.xui:0,tran:[...new Set(Array.isArray(x.tran)?x.tran.filter(laNgay):[])].sort()};
+    ngoc:ngoc,tu:chung(PK_HET,TU_DAU,x.tu),mo:chung(CANH_HET,CANH_HET.slice(0,CANH_SAN),x.mo),xui:nguyen(x.xui,0,99)?+x.xui:0,tran:[...new Set(Array.isArray(x.tran)?x.tran.filter(laNgay):[])].sort(),nv:nv};
 }
 let D=sach(json('tc_rong'));
 let chon=+get('tc_rong_chon')||0,chonTrung=0;
@@ -85,7 +86,8 @@ function gop(a,b){
   const dung={};a.rong.concat(a.trungLai,b.rong,b.trungLai).forEach(x=>{const d=dung[x.m]=dung[x.m]||{};if(x.da)d.da=1;if(x.bs)d.bs=1;if(x.no&&(!d.no||x.no<d.no))d.no=x.no;});
   r.forEach(x=>{if(dung[x.m].da)x.da=1;if(dung[x.m].bs)x.bs=1;});const tl=a.trungLai.concat(b.trungLai).map(x=>Object.assign({},x,dung[x.m]));
   const sl=x=>x.trungLai.length+x.rong.filter(la).length,xui=sl(a)===sl(b)?Math.max(a.xui,b.xui):(sl(a)>sl(b)?a:b).xui;   /* máy lai nhiều hơn là máy mới hơn */
-  return sach({v:2,tran:a.tran.concat(b.tran),trungLai:tl,ngoc:ngoc,tu:a.tu.concat(b.tu),mo:a.mo.concat(b.mo),xui:xui,rong:r,ngay:ngay,qua:{n:Math.max(a.qua.n,b.qua.n),moc:a.qua.moc>b.qua.moc?a.qua.moc:b.qua.moc}});
+  const nv=Object.assign({},a.nv);Object.keys(b.nv).forEach(k=>{const u=a.nv[k],v=b.nv[k];nv[k]=u?Object.assign({},[u,v].sort((p,q)=>p.g<q.g?-1:p.g>q.g?1:p.h-q.h||p.l-q.l)[0],{x:u.x|v.x}):v;});
+  return sach({v:2,nv:nv,tran:a.tran.concat(b.tran),trungLai:tl,ngoc:ngoc,tu:a.tu.concat(b.tu),mo:a.mo.concat(b.mo),xui:xui,rong:r,ngay:ngay,qua:{n:Math.max(a.qua.n,b.qua.n),moc:a.qua.moc>b.qua.moc?a.qua.moc:b.qua.moc}});
 }
 const homNay=()=>Object.keys(VIEC).reduce((s,k)=>s+(D.ngay.d===todayStr()?D.ngay[k]||0:0),0);
 /* tính điểm một việc: mỗi việc chỉ tính một lần trong ngày, cả bầy cùng được */
@@ -103,7 +105,7 @@ const tuan=s=>{const [y,m,d]=s.split('-').map(Number);return Math.floor((Date.UT
 function ngocKiem(){
   let n=NGOC_DAU+NGOC_CHUOI*D.qua.n;const da=new Set();
   Object.keys(D.ngoc).forEach(k=>{const v=D.ngoc[k];Object.keys(BIT).forEach(b=>{if(!(v&BIT[b]))return;const kh=b==='gop'?'t'+tuan(k):b==='luong'||b==='nganh'?b+k.slice(0,7):'';if(kh){if(da.has(kh))return;da.add(kh);}n+=NGOC[b];});});
-  return n;
+  Object.values(D.nv).forEach(v=>NV_NGOC.forEach((q,i)=>{if(v.x&1<<i)n+=q;}));return n;
 }
 const soLai=()=>D.trungLai.length+D.rong.filter(la).length;
 const soNgoc=()=>Math.max(0,ngocKiem()-GIA*soLai()-GIA_CANH*(D.mo.length-CANH_SAN));
@@ -124,6 +126,38 @@ function sucManh(){
     o.chi=q<=.8?5:q<=1?4:q<=1.1?3:q<=1.25?2:q<=1.5?1:0;o.vi.chi='tháng này đã chi '+Math.round(chi/tong*100)+'% ngân sách'+(q>1?', hơi nhanh':'');}
   const tn=tuan(nay),g=new Set(Object.keys(D.ngoc).filter(k=>D.ngoc[k]&BIT.gop&&tn-tuan(k)<4&&k<=nay).map(tuan)).size,t=tamTrang(),du=t.thu>t.chi;
   o.tk=g+(du?1:0);o.vi.tk='4 tuần qua góp '+g+' tuần'+(du?', tháng này còn dư':'');return o;
+}
+/* ---------- Nhiệm vụ tuần theo tiền thật ----------
+   D.nv {thứ Hai: {g nhóm chi cần giữ, h mức tối đa cả tuần, l mức chi của một ngày tiêu ít, x cờ đã xong}}. Đề ra lần đầu mở app trong tuần,
+   chỉ dựa vào sổ TRƯỚC thứ Hai. Cờ: 1 giữ nhóm chi (xét khi hết tuần), 2 ghi sổ 5 ngày, 4 hai ngày tiêu ít, 8 đủ cả ba được phụ kiện, 16 đủ cả ba mà tủ đồ đã đầy. */
+const NV_LON=2e6;let nvVua=0;
+const dauTuan=s=>luiNgay(s,thuMay(s)),hangNgay=x=>!!x&&x.type==='chi'&&isCashFlow(x)&&!traNo(x)&&(x.amount||0)<NV_LON,cong=ds=>ds.reduce((s,x)=>s+(x.amount||0),0);
+function deNv(T){
+  const tu=luiNgay(T,28),cu=txs.filter(x=>hangNgay(x)&&x.date>=tu&&x.date<T),[y,m]=T.split('-').map(Number),nt=new Date(y,m,0).getDate(),tron=v=>Math.max(1e4,Math.round(v/1e4)*1e4);let ch=null;
+  GROUPS.chi.forEach(g=>{const ds=cu.filter(x=>x.group===g.name);if(ds.length<4)return;const tb=cong(ds)/4,b=budgets[g.name]||0,h=tron(b?b*7/nt:tb*.9),d=(b?10:0)+Math.min(9,tb/h);if(!ch||d>ch.d)ch={g:g.name,h:h,d:d};});
+  return {g:ch?ch.g:'',h:ch?ch.h:0,l:cu.length>=8?tron(cong(cu)/28*.6):0,x:0};
+}
+function tinhNv(T){
+  const v=D.nv[T],nay=todayStr(),E=luiNgay(T,-6),ds=txs.filter(x=>x&&x.date>=T&&x.date<=E&&x.date<=nay),ng=[...new Set(ds.map(x=>x.date))];
+  const chi=cong(ds.filter(x=>x.type==='chi'&&isCashFlow(x)&&x.group===v.g));
+  return {het:nay>E,chi:chi,ghi:ng.length,it:v.l?ng.filter(k=>k<nay&&cong(ds.filter(x=>x.date===k&&hangNgay(x)))<=v.l).length:0};
+}
+function xetNv(){
+  const T=dauTuan(todayStr());let doi=false;if(!D.nv[T]){D.nv[T]=deNv(T);doi=true;}
+  [luiNgay(T,7),T].forEach(k=>{const v=D.nv[k];if(!v)return;const t=tinhNv(k),bat=b=>{if(!(v.x&b)){v.x|=b;doi=true;nvVua+=NV_NGOC[Math.log2(b)];}};
+    if(v.g&&t.het&&t.ghi>=4&&t.chi<=v.h)bat(1);if(t.ghi>=5)bat(2);if(v.l&&t.it>=2)bat(4);
+    if((v.x&7)===7&&!(v.x&24)){const con=PK_HET.filter(p=>!D.tu.includes(p));if(con.length){D.tu.push(con[Math.abs(tuan(k))%con.length]);bat(8);}else bat(16);}});
+  return doi;
+}
+function veNv(){
+  const o=$('nrNv');if(!o)return;const T=dauTuan(todayStr()),v=D.nv[T];if(!v){o.hidden=true;return;}o.hidden=false;
+  const t=tinhNv(T),d=fmtShort,con=7-thuMay(todayStr()),xong=x=>[1,2,4].filter(b=>x&b).length,truoc=D.nv[luiNgay(T,7)],vuot=t.chi>v.h,ds=[];
+  if(v.g)ds.push([1,'Giữ '+H(v.g)+' dưới '+d(v.h)+' đ',vuot?'Đã chi '+d(t.chi)+' đ, vượt mức rồi. Tuần sau thử lại nhé.':'Đã chi '+d(t.chi)+' đ, còn được '+d(v.h-t.chi)+' đ. Xét khi hết tuần, cần ghi sổ từ 4 ngày.',clamp(t.chi/v.h,0,1),vuot]);
+  ds.push([2,'Ghi sổ 5 ngày trong tuần','Đã ghi '+Math.min(t.ghi,7)+' ngày.',Math.min(1,t.ghi/5)]);
+  if(v.l)ds.push([4,'Có 2 ngày chi không quá '+d(v.l)+' đ','Đã được '+t.it+' ngày. Chỉ tính ngày đã qua và có ghi sổ, không tính trả nợ và khoản từ 2 triệu.',Math.min(1,t.it/2)]);
+  const html='<div class="nr-dau"><h3>Nhiệm vụ tuần</h3><span>'+(con===1?'Hôm nay là ngày cuối':'Còn '+con+' ngày')+'</span></div><ul class="nr-ki nr-nv">'+ds.map(([b,ten,vi,p,x])=>'<li class="'+(v.x&b?'xong':'')+'"><span>'+ten+'<span class="nr-thanh"><i class="'+(x?'qua':'')+'" style="width:'+Math.round(p*100)+'%"></i></span><small>'+vi+'</small></span><b>'+(v.x&b?'✓ ':'')+'+'+NV_NGOC[Math.log2(b)]+'</b></li>').join('')+'</ul>'+
+    '<p class="nr-mo">'+(v.g&&v.l?'Xong cả ba được thêm một phụ kiện chưa có.':'Ghi sổ đều vài tuần, app sẽ ra thêm nhiệm vụ theo chi tiêu thật của bạn.')+(truoc?' Tuần trước xong '+xong(truoc.x)+' nhiệm vụ'+(truoc.x&8?', đã được phụ kiện':'')+'.':'')+'</p>';
+  if(o.nr_!==html){o.nr_=html;o.innerHTML=html;}
 }
 /* việc nào đã được ngọc trong kỳ hiện tại */
 function daNgoc(b){const nay=todayStr(),k=Object.keys(D.ngoc).filter(x=>D.ngoc[x]&BIT[b]);return b==='gop'?k.some(x=>tuan(x)===tuan(nay)):b==='luong'||b==='nganh'?k.some(x=>x.slice(0,7)===nay.slice(0,7)):k.includes(nay);}
@@ -196,7 +230,7 @@ function diemSo(){
   else if(v.nay!==s.hu.co)put('tc_rong_hu',JSON.stringify({d:nay,co:v.co,nay:s.hu.co}));
   const goc=json('tc_rong_hu'),gui=txs.some(t=>t&&t.date===nay&&(t.savOf||/^Gửi tiết kiệm/.test(t.note||'')));
   if(gui||(goc&&s.hu.co>goc.co))n+=diem('tk',2);else if(s.hn>0&&s.thu>s.chi)n+=diem('tk',1);
-  const q=soNgoc();xetQua();xetNgoc(s.hn);if(n||soNgoc()!==q)ghiMay();return n;   /* chỉ ghi trên máy: đi cùng lần lưu sổ kế tiếp, không tự làm hai máy lệch nhau */
+  const q=soNgoc();xetQua();xetNgoc(s.hn);if(xetNv()||n||soNgoc()!==q)ghiMay();return n;   /* chỉ ghi trên máy: đi cùng lần lưu sổ kế tiếp, không tự làm hai máy lệch nhau */
 }
 
 /* ---------- Giao diện ---------- */
@@ -217,7 +251,7 @@ function dungMan(){
     '<div class="nr-the"><div class="nr-dau"><h3>Tổ trứng</h3><span id="nrSoTrung"></span></div><div id="nrToLai"></div><div class="nr-to" id="nrTo"></div>'+
       '<div class="nr-hoi" id="nrHoi" hidden><span id="nrHoiT"></span><button type="button" class="save-btn" id="nrNo">Cho nở</button></div><p class="nr-mo" id="nrToMo"></p></div><div class="nr-the" id="nrKiem"></div></div>'+
     '<div id="nrT-dau" hidden><div class="nr-the" id="nrTran"></div><div class="nr-the" id="nrSuc"></div></div>'+
-    '<div id="nrT-st" hidden><div class="nr-the" id="nrSt"></div></div><div id="nrT-bay">'+
+    '<div id="nrT-st" hidden><div class="nr-the" id="nrSt"></div></div><div id="nrT-bay"><div class="nr-the" id="nrNv" hidden></div>'+
     '<div class="nr-the"><h3>Rủ cả bầy chơi</h3><div class="nr-chon" id="nrTro">'+TRO.map(([k,t,n])=>'<button type="button" data-k="'+k+'" data-it="'+n+'" disabled>'+t+'</button>').join('')+'</div></div>'+
     '<div class="nr-the"><div class="nr-dau"><h3>Bầy rồng</h3><span id="nrSo"></span></div><div class="nr-luoi" id="nrBe"></div>'+
       '<div class="nr-dau nr-ten"><span class="nr-t2"><b id="nrTen"></b><button type="button" id="nrDoi">Đổi tên</button></span><span id="nrDiem"></span></div><div class="nr-thanh nr-lon"><i id="nrLon"></i></div><p class="nr-mo" id="nrCon"></p><p class="nr-mo" id="nrHomNay"></p><div id="nrCt"></div></div>'+
@@ -276,11 +310,11 @@ function daNo(m){
 }
 /* trả về lời hứa; báo lỗi nếu không tải được cảnh */
 function doiCanh(k){const q=p;return q.canh(k).then(()=>{put('tc_rong_canh',k);q.bayQua(k==='nha'?dangBay():[]);});}
-function veLai(){if($('nrNgoc'))$('nrNgoc').textContent=soNgoc()+' ngọc';if(L&&$('screen-rong')){L.ve(tab);if(tab==='dau')TR.ve();}}
+function veLai(){veNv();if($('nrNgoc'))$('nrNgoc').textContent=soNgoc()+' ngọc';if(L&&$('screen-rong')){L.ve(tab);if(tab==='dau')TR.ve();}}
 async function napLai(){
   if(L)return;const [{taoLai},{taoTran}]=await Promise.all([import('./rong3d/lai.js'),import('./rong3d/tran.js')]);
   const C={$:$,H:H,get D(){return D;},get p(){return p;},ban:ban,luu:luu,goi:goi,gd:gd,la:la,soNgoc:soNgoc,daNgoc:daNgoc,chuoi:()=>chuoi().n,san:san,raSan:raSan,datSan:datSan,choNo:choNo,oTo:oTo,canh:canh,doiCanh:doiCanh,chonBe:chonBe,be:be,veBay:veBay,len:len,luiNgay:luiNgay,anhBe:anhBe,
-    dungHang:()=>{hang=[];lanCuoi=Date.now();},noi:t=>{$('nrTt').textContent=/[.!?]$/.test(t)?t:t+'.';},soVat:soVat,sucManh:sucManh,daThang:daThang,soThang:()=>D.tran.length,ghiThang:ghiThang};
+    dungHang:()=>{hang=[];lanCuoi=Date.now();},noi:t=>{$('nrTt').textContent=/[.!?]$/.test(t)?t:t+'.';},soVat:soVat,sucManh:sucManh,daThang:daThang,soThang:()=>D.tran.length,ghiThang:ghiThang,sangLai:()=>doiTab('lai')};
   TR=taoTran(C);L=taoLai(C);
   napMau();
 }
@@ -373,7 +407,7 @@ function tomTat(){
 let chipT=0;
 function baoNgoc(n){
   let c=$('nrChip');if(!c){c=document.createElement('button');c.type='button';c.id='nrChip';c.className='nr-chip';c.setAttribute('aria-live','polite');c.onclick=()=>{c.classList.remove('hien');showScreen('rong');doiTab('lai');};document.body.appendChild(c);}
-  c.innerHTML='<b>+'+n+' ngọc rồng</b><span>'+(laiDuoc()?'Đủ ngọc để lai, chạm để vào':'Đang có '+soNgoc()+' ngọc')+'</span>';
+  c.innerHTML='<b>+'+n+' ngọc rồng</b><span>'+(nvVua?'Xong nhiệm vụ tuần, đang có '+soNgoc():laiDuoc()?'Đủ ngọc để lai, chạm để vào':'Đang có '+soNgoc()+' ngọc')+'</span>';
   clearTimeout(chipT);requestAnimationFrame(()=>c.classList.add('hien'));chipT=setTimeout(()=>c.classList.remove('hien'),3600);
 }
 /* thẻ lớn có hình ngay dưới Tổng số dư, chỉ chủ app thấy */
@@ -409,7 +443,7 @@ function veMenu(){
   if(!n){n=document.createElement('button');n.className='tab desk-only';n.dataset.s='rong';n.onclick=()=>showScreen('rong');n.innerHTML='<span class="tab-icon">'+icon('paw','currentColor',20)+'</span><span class="tab-label">Nuôi bầy rồng</span>';document.querySelector('.tab[data-s="goals"]').after(n);}
   n.style.display=tat()?'none':'';
 }
-function capNhat(){if(chu()&&!json('tc_rong_xem'))ghiNho();diemSo();veMenu();veNha();}
+function capNhat(){if(chu()&&!json('tc_rong_xem'))ghiNho();nvVua=0;diemSo();veMenu();veNha();if(nvVua)baoNgoc(nvVua);}
 function tatDi(){
   if(!confirm('Tắt Nuôi bầy rồng? Bầy rồng sẽ không hiện ở Tổng quan nữa và tạm ngừng lớn. Bạn bật lại được trong Cài đặt, các bé vẫn còn nguyên.'))return;
   put('tc_rong_off','1');huy();veMenu();veNha();showScreen('more');showMiniToast('Đã tắt Nuôi bầy rồng');
@@ -495,7 +529,7 @@ window.saveTx=function(){
 const _rh=window.renderHome;
 window.renderHome=function(){const r=_rh.apply(this,arguments);try{capNhat();}catch(e){console.error(e);}return r;};
 const _sa=window.saveAll;
-window.saveAll=function(){try{const q=soNgoc();diemSo();if(chu()&&soNgoc()>q)baoNgoc(soNgoc()-q);}catch(e){console.error(e);}return _sa.apply(this,arguments);};
+window.saveAll=function(){try{nvVua=0;const q=soNgoc();diemSo();if(chu()&&soNgoc()>q)baoNgoc(soNgoc()-q);}catch(e){console.error(e);}return _sa.apply(this,arguments);};
 /* đi cùng sao lưu + đồng bộ, chỉ với tài khoản chủ app */
 const _bp=window.buildCloudPayload;
 window.buildCloudPayload=function(){const o=_bp.apply(this,arguments);if(o&&chu())o.rong=JSON.parse(JSON.stringify(D));return o;};
