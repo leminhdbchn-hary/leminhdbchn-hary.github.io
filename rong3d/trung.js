@@ -17,17 +17,19 @@ function vo(tren){          /* hai lớp trong/ngoài để thấy độ dày c�
 let G=null;
 function voMat(mm,so){
   const m=new T.MeshPhysicalMaterial({roughness:.34,clearcoat:.55,clearcoatRoughness:.25,side:T.DoubleSide}),nut={value:0};
-  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uNen:{value:new T.Color(mm.than).lerp(new T.Color('#ffffff'),.42)},uDom:{value:new T.Color(mm.than).lerp(new T.Color(mm.gai),.30)},uSo:{value:so},uNut:nut});
+  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uA:{value:new T.Color(mm.than)},uB:{value:new T.Color(mm.sang)},uKem:{value:new T.Color(mm.kem)},uSo:{value:so}});
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP_;varying vec2 vU_;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP_=position;vU_=uv;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-      varying vec3 vP_;varying vec2 vU_;uniform vec3 uNen,uDom;uniform float uSo,uNut;
-      vec3 bam3(vec3 p){p=fract(p*vec3(.1031,.1030,.0973)+uSo*.017);p+=dot(p,p.yxz+33.33);return fract((p.xxy+p.yxx)*p.zyx);}`)
-      .replace('#include <color_fragment>',`vec3 q=vP_*vec3(3.1,2.7,3.1)+uSo*3.7,c0=floor(q);float dm=0.;
-      for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)for(int k=-1;k<=1;k++){vec3 o=c0+vec3(i,j,k),h=bam3(o);float r=.20+.34*h.x*h.y*1.6;dm=max(dm,smoothstep(r,r-.05,length(q-o-.2-.6*h)));}
-      float ngoai=step(.5,vU_.x);vec3 c=mix(uNen,uDom,dm*.85)*mix(.86,1.05,smoothstep(0.,.8,vU_.y));
-      /* vết nứt lan dần quanh răng cưa */
-      float an=atan(vP_.z,vP_.x)/6.2831853+.5;
-      c=mix(vec3(1.,.95,.86),c,ngoai);diffuseColor.rgb=c;`);};
+      varying vec3 vP_;varying vec2 vU_;uniform vec3 uA,uB,uKem;uniform float uSo;float gCao;
+      float h1(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+uSo)*43758.5453);}`)
+      .replace('#include <color_fragment>',`/* vảy rồng xếp lớp quanh vỏ, vài mảng lộ vỏ kem */
+      float an=atan(vP_.z,vP_.x)/6.2831853+.5,N=9.,l=9.;vec2 p=vec2(an*N,(1.-vU_.y)*8.4),id=vec2(0.);float best=9.,hh=floor(p.y);
+      for(int i=0;i<3;i++){float y=hh+1.-float(i),o=mod(y,2.)*.5,cx=floor(p.x-o+.5)+o;vec2 d=(p-vec2(cx,y+.10))/vec2(.60,1.12);float q=length(d);if(q<1.&&best>8.){best=float(i);l=q;id=vec2(mod(cx,N),y);}}
+      if(best>8.)l=1.;float net=smoothstep(.80,.96,l),r=h1(id);gCao=(1.-net)*smoothstep(1.,.2,l);
+      vec3 c=mix(uA,uB,.25+.6*r+.25*smoothstep(.1,.9,vU_.y));c=mix(c,uKem,step(.93,r)*.45);c*=1.+.12*(1.-l);c=mix(c,c*c*vec3(.95,.72,.62),net*.8);
+      c=mix(uKem,c,step(.5,vU_.x));diffuseColor.rgb=c;`)
+      .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+      {float k=gCao*.020*step(.5,vU_.x);vec3 dx=dFdx(-vViewPosition),dy=dFdy(-vViewPosition),R1=cross(dy,normal),R2=cross(normal,dx);float de=dot(dx,R1);float kx=dFdx(k),ky=dFdy(k),nh=step(abs(kx)+abs(ky),.0045);vec3 gr=nh*sign(de)*(kx*R1+ky*R2);normal=normalize(abs(de)*normal-gr);}`);};
   m.customProgramCacheKey=()=>'trung';m.nut=nut;return m;
 }
 /* đường nứt: ống mảnh sẫm chạy theo mép răng cưa, hiện dần */
@@ -43,4 +45,3 @@ export class Trung{
   }
   nutDen(k){const n=this.nut.geometry.index.count;this.nut.geometry.setDrawRange(0,Math.floor(n*clamp(k,0,1)/3)*3);}
 }
-export function muTrung(i){G??={tren:vo(true),duoi:vo(false),nut:nutGeo()};const m=new T.Mesh(G.tren,voMat(MAU[i],i));m.castShadow=m.receiveShadow=true;return m;}

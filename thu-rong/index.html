@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Nuôi rồng con</title>
-<meta name="claude:search" content="Bản thử trò nuôi rồng con 3D. Một bé rồng hoạt hình lớn dần qua bốn giai đoạn nhờ điểm chăm sóc, cho ăn, tắm, đi ngủ, trổ tài bay và phun lửa. Sáu quả trứng màu nằm trong tổ, chạm để cho nở. Thú cưng ảo, nuôi thú ảo.">
+<meta name="claude:search" content="Bản thử trò nuôi rồng con 3D. Một bé rồng hoạt hình lớn dần qua ba giai đoạn nhờ điểm chăm sóc, cho ăn, tắm, đi ngủ, trổ tài bay, cưỡi mây và phun lửa. Sáu quả trứng màu nằm trong tổ, chạm để cho nở. Thú cưng ảo, nuôi thú ảo.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff6ec,#1d1715);--the:light-dark(#fff,#2a211e);--ink:light-dark(#33211b,#f8ece2);--mo:light-dark(#78604f,#c3ab9b);--nhan:light-dark(#0c7a6c,#4fd0bc);--chu:light-dark(#fff,#0f2925);--ke:light-dark(#ecd9c6,#44352f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -14,7 +14,7 @@ section{background:var(--the);border-radius:18px;padding:14px;margin-top:12px}
 button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--nhan);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
 .n4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.n4 button{background:var(--the);border:1px solid var(--ke);border-radius:16px;padding:10px 4px;min-height:74px;font-size:14px;font-weight:600}.n4 i{display:block;font-style:normal;font-size:25px;line-height:1.25}
 .th{height:12px;border-radius:9px;background:var(--ke);overflow:hidden}.th i{display:block;height:100%;border-radius:9px;background:var(--nhan);transition:width .6s}
-#moc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:8px;font-size:13px;color:var(--mo);text-align:center}#moc b{color:var(--nhan)}
+#moc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:8px;font-size:13px;color:var(--mo);text-align:center}#moc b{color:var(--nhan)}
 .dong{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin-bottom:8px}.dong h2{margin:0}.mo{color:var(--mo);font-size:14px;margin:8px 0 0}
 #to{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}#to button,#be button{background:none;border:2px solid transparent;border-radius:14px;padding:6px 0 4px;font-size:13px;min-height:44px}#to button[aria-pressed=true],#be button[aria-pressed=true]{border-color:var(--nhan)}
 .tr{display:block;width:34px;height:44px;margin:0 auto 3px;border-radius:50%/60% 60% 40% 40%;box-shadow:inset -5px -6px 9px #0002}
@@ -34,14 +34,14 @@ ul{margin:0;padding-left:20px;font-size:15px}@media(prefers-reduced-motion:reduc
 </main>
 <script type="module">
 import {MAU} from './rong3d/rong.js';
-const $=i=>document.getElementById(i),MOC=[0,40,200,600,900],TEN=['Sơ sinh','Rồng nhỏ','Thiếu niên','Trưởng thành'],KHI=['ngay khi nở','khoảng 1 tuần','khoảng 1 tháng','khoảng 3 tháng'];
+const $=i=>document.getElementById(i),MOC=[0,200,600,900],TEN=['Rồng con','Thiếu niên','Trưởng thành'];
 let D={dang:0,rong:[{m:0,d:0}],trung:[1,2,3,4,5,6]},p=null,chon=0,hu=.35,dem=false,ban=false;
-try{const x=JSON.parse(localStorage.getItem('rong_thu'));if(x&&x.rong?.length)D=x;}catch{}
-const luu=()=>{try{localStorage.setItem('rong_thu',JSON.stringify(D));}catch{}},R=()=>D.rong[D.dang],gd=d=>d>=600?3:d>=200?2:d>=40?1:0,tien=d=>{const g=gd(d);return Math.min(1,(d-MOC[g])/(MOC[g+1]-MOC[g]));};
-const trung=m=>`<span class="tr" style="background:radial-gradient(circle at 30% 35%,${m.than}99 0 5px,#0000 6px),radial-gradient(circle at 68% 55%,${m.than}99 0 6px,#0000 7px),radial-gradient(circle at 38% 76%,${m.than}99 0 4px,#0000 5px),color-mix(in srgb,${m.than} 45%,#fff)"></span>`;
+try{const x=JSON.parse(localStorage.getItem('rong_thu2'));if(x&&x.rong?.length)D=x;}catch{}
+const luu=()=>{try{localStorage.setItem('rong_thu2',JSON.stringify(D));}catch{}},R=()=>D.rong[D.dang],gd=d=>d>=600?2:d>=200?1:0,tien=d=>{const g=gd(d);return Math.min(1,(d-MOC[g])/(MOC[g+1]-MOC[g]));};
+const trung=m=>`<span class="tr" style="background:radial-gradient(circle at 50% 0,#0000 7px,${m.than} 7.5px 8.5px,#0000 9px) 0 0/12px 10px,linear-gradient(${m.sang},${m.than})"></span>`;
 function ve(){
-  const r=R(),g=gd(r.d);$('ten').textContent='Rồng '+MAU[r.m].ten+' · '+TEN[g];$('diem').textContent=r.d+' điểm chăm sóc';$('thanh').style.width=(g+tien(r.d))/4*100+'%';
-  $('moc').innerHTML=TEN.map((t,i)=>i===g?`<b>${t}</b>`:`<span>${t}</span>`).join('');$('con').textContent=g<3?`Còn ${MOC[g+1]-r.d} điểm nữa thành ${TEN[g+1].toLowerCase()}. Chăm đều mỗi ngày được tối đa 8 điểm.`:'Đã trưởng thành, biết phun lửa.';
+  const r=R(),g=gd(r.d);$('ten').textContent='Rồng '+MAU[r.m].ten+' · '+TEN[g];$('diem').textContent=r.d+' điểm chăm sóc';$('thanh').style.width=(g+tien(r.d))/3*100+'%';
+  $('moc').innerHTML=TEN.map((t,i)=>i===g?`<b>${t}</b>`:`<span>${t}</span>`).join('');$('con').textContent=g<2?`Còn ${MOC[g+1]-r.d} điểm nữa thành ${TEN[g+1].toLowerCase()}. Chăm đều mỗi ngày được tối đa 8 điểm.`:'Đã trưởng thành, biết cưỡi mây và phun lửa.';
   $('sotr').textContent=D.trung.length?`Còn ${D.trung.length} quả`:'Đã nở hết';$('to').innerHTML=D.trung.map(i=>`<button data-i="${i}" aria-pressed="${chon===i}">${trung(MAU[i])}${MAU[i].ten}</button>`).join('');
   $('hoi').hidden=!chon;if(chon)$('hoit').textContent=`Cho quả trứng ${MAU[chon].ten} nở?`;
   $('khbe').hidden=D.rong.length<2;$('be').innerHTML=D.rong.map((x,i)=>`<button data-i="${i}" aria-pressed="${i===D.dang}"><span style="background:${MAU[x.m].than}"></span>${MAU[x.m].ten}, ${TEN[gd(x.d)].toLowerCase()}</button>`).join('');
@@ -51,13 +51,13 @@ function nut(){const b=!p||p.dangNo;ban=b;document.querySelectorAll('#cs button,
 const noi=t=>{$('tt').textContent='Bé rồng '+t+'.';};
 function cong(n){const r=R(),g0=gd(r.d);r.d=Math.max(0,r.d+n);luu();p.doi(r.m,gd(r.d),tien(r.d));ve();return gd(r.d)!==g0;}
 $('gd').innerHTML=TEN.map((t,i)=>`<button data-g="${i}">${t}</button>`).join('');
-$('sk').innerHTML=[['ngay','Chăm đều 1 ngày'],['luong','Tiền về'],['chiLon','Chi lớn'],['hu','Góp hũ xu'],['dem','Ngày / đêm'],['lai','Làm lại từ đầu']].map(([k,t])=>`<button data-s="${k}">${t}</button>`).join('');
+$('sk').innerHTML=[['ngay','Chăm đều 1 ngày'],['luong','Tiền về'],['chiLon','Chi lớn'],['omNgoc','Ôm ngọc'],['hu','Góp hũ xu'],['dem','Ngày / đêm'],['lai','Làm lại từ đầu']].map(([k,t])=>`<button data-s="${k}">${t}</button>`).join('');
 $('cs').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k||!p)return;if(k==='an')p.ghi();else if(k==='tam')p.tam();else if(k==='tai')p.taiNang();else p.dangNgu?p.day():p.ngu();nut();};
 $('to').onclick=e=>{const b=e.target.closest('button');if(b){chon=chon===+b.dataset.i?0:+b.dataset.i;ve();}};
 $('no').onclick=()=>{if(chon&&p.no(chon)){chon=0;$('san').scrollIntoView({block:'center',behavior:'smooth'});ve();}};
 $('be').onclick=e=>{const b=e.target.closest('button');if(b&&+b.dataset.i!==D.dang){D.dang=+b.dataset.i;luu();const r=R();p.doi(r.m,gd(r.d),tien(r.d),true);ve();}};
 $('gd').onclick=e=>{const g=e.target.closest('button')?.dataset.g;if(g!==undefined){R().d=MOC[g];cong(0);$('san').scrollIntoView({block:'center',behavior:'smooth'});}};
-$('sk').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;if(k==='ngay'){if(!cong(8))p.ghi();}else if(k==='hu'){hu=hu>=1?.2:Math.min(1,hu+.25);p.hu_(hu,true,true);}else if(k==='dem'){dem=!dem;p.sang(dem);}else if(k==='lai'){try{localStorage.removeItem('rong_thu');}catch{}location.reload();return;}else p[k]();if(k!=='dem')$('san').scrollIntoView({block:'center',behavior:'smooth'});};
+$('sk').onclick=e=>{const k=e.target.closest('button')?.dataset.s;if(!k)return;if(k==='ngay'){if(!cong(8))p.ghi();}else if(k==='hu'){hu=hu>=1?.2:Math.min(1,hu+.25);p.hu_(hu,true,true);}else if(k==='dem'){dem=!dem;p.sang(dem);}else if(k==='lai'){try{localStorage.removeItem('rong_thu2');}catch{}location.reload();return;}else p[k]();if(k!=='dem')$('san').scrollIntoView({block:'center',behavior:'smooth'});};
 ve();
 try{
   const {phong}=await import('./rong3d/phong.js'),r=R();dem=new Date().getHours()>=18||new Date().getHours()<6;
