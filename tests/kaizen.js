@@ -24,7 +24,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
       history: [{ id: 'h1', date: M(-2, 1), principal: 0, interest: 4500000, iCount: 1, external: true, markOnly: true }, { id: 'h2', date: M(-1, 1), principal: 0, interest: 4400000, iCount: 1, external: true, markOnly: true }] };
     localStorage.setItem('tc_loans', JSON.stringify([L]));
     /* khoản định kỳ đến hạn trong 7 ngày */
-    localStorage.setItem('tc_recurring', JSON.stringify([{ id: 77, type: 'chi', name: 'Tiền internet', amount: 250000, group: 'Hóa đơn', item: 'Internet', walletId: '1', day: new Date(D(2) + 'T00:00:00').getDate(), lastLoggedYm: null }]));
+    localStorage.setItem('tc_recurring', JSON.stringify([{ id: 77, type: 'chi', name: 'Tiền internet', amount: 250000, group: 'Hóa đơn', item: 'Internet', walletId: '1', day: new Date(D(2) + 'T00:00:00').getDate(), lastLoggedYm: D(2).slice(0, 7) === D(0).slice(0, 7) ? null : D(0).slice(0, 7) }]));
   });
   await p.goto(BASE); await p.waitForTimeout(1800);
   /* ---- 1. chi phí lãi vay ---- */

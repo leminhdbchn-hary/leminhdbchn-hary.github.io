@@ -1683,7 +1683,7 @@ function renderRecurring(){
   let sThu=0,sChi=0;
   const rows=recurring.map(r=>{
     if(r.type==='thu')sThu+=r.amount;else sChi+=r.amount;
-    const thisDue=ymd(d0.getFullYear(),d0.getMonth(),r.day),done=r.lastLoggedYm===curYm;
+    const thisDue=ymd(d0.getFullYear(),d0.getMonth(),r.day),done=r.lastLoggedYm>=curYm;
     const next=done?ymd(d0.getFullYear(),d0.getMonth()+1,r.day):thisDue;
     const dd=Math.round((new Date(next+'T00:00:00')-d0)/864e5),nd=next.slice(8)+'/'+next.slice(5,7);
     const g=GROUPS[r.type].find(x=>x.name===r.group)||{};
@@ -1700,7 +1700,7 @@ function renderRecurring(){
 }
 function checkDueRecurring(){
   const now=new Date();const curYm=todayStr().slice(0,7);const curDay=now.getDate();
-  const due=recurring.filter(r=>r.lastLoggedYm!==curYm && curDay>=r.day);
+  const due=recurring.filter(r=>!(r.lastLoggedYm>=curYm) && curDay>=r.day);
   if(!due.length)return;
   const names=due.map(r=>r.name+' ('+fmt(r.amount)+')').join(', ');
   if(confirm('Có '+due.length+' khoản định kỳ đến hạn: '+names+'.\nThêm vào sổ thu chi ngay?')){
@@ -3340,7 +3340,8 @@ function renderReminders(){
   const cur=today.slice(0,7);
   recurring.forEach(r=>{
     const nom=(ym)=>{const y=+ym.slice(0,4),m=+ym.slice(5,7)-1;const dim=new Date(y,m+1,0).getDate();return ymd(new Date(y,m,Math.min(r.day,dim)));};
-    let dt=r.lastLoggedYm!==cur?nom(cur):nom(addMonths(today.slice(0,7)+'-01',1).slice(0,7));
+    /* v140: cuối tháng ghi trước kỳ tháng sau thì lastLoggedYm lớn hơn tháng này, không nhắc lại tháng này nữa */
+    let dt=r.lastLoggedYm>=cur?nom(addMonths(r.lastLoggedYm+'-01',1).slice(0,7)):nom(cur);
     if(dt<=lim){const g=day(dt);g.rec.push(r);g.dates.push(dt);(g.recDt=g.recDt||{})[r.id]=dt;}
   });
   txs.forEach(t=>{if(t.type==='family'&&t.repay&&!t.settled&&!t.settleOf&&t.dueDate&&t.dueDate<=lim){const g=day(t.dueDate);(g.fam=g.fam||[]).push(t);g.dates.push(t.dueDate);}});
@@ -3657,7 +3658,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='139';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='140';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

@@ -6,7 +6,7 @@
      pk/pt: phụ kiện đang mặc và lúc mặc; bé lai có thêm LAI}], trung:[mã màu gốc chưa nở], trungLai:[bé lai còn trong trứng, no: ngày nở được],
      ngay:{d: ngày, …điểm từng việc}, qua:{n: số quà, moc: ngày được quà gần nhất}, ngoc:{ngày: các việc đã được ngọc (cờ BIT)},
      tran:[ngày có thắng trận đấu], nv:{thứ Hai: nhiệm vụ tuần}, tu:[phụ kiện đã có], mo:[cảnh đã mở], xui: số lần liền ra giống trùng}.
-     dt:{ngày: số trận thắng có ngọc}, av:{từ tiếng Anh: số ngày × 10 + cấp nhớ} (rong3d/hoc.js).
+     dt:{ngày: số trận thắng có ngọc}, av:{từ tiếng Anh hoặc mã bài luyện (#c12): số ngày × 10 + cấp nhớ} (rong3d/hoc.js).
      Đi kèm bản sao lưu và đồng bộ Google của chủ app; khi nhận bản khác thì GỘP lấy phần lớn hơn, rồng không bao giờ nhỏ lại.
    - Mã m: 0..6 là bé gốc (bảng màu MAU trong rong3d/rong.js), bé lai lấy mã theo giờ tạo nên hai máy không trùng nhau.
    - NGỌC RỒNG không lưu số dư: soNgoc() = ngọc kiếm được (đếm từ D.ngoc, chuỗi 7 ngày, quà đầu 20) trừ ngọc đã tiêu (đếm từ số bé lai,
@@ -58,7 +58,7 @@ function sachLai(r){
   const ma=v=>nguyen(v,0,1e15)?+v:-1;return {g:+r.g,bm:[ma(r.bm&&r.bm[0]),ma(r.bm&&r.bm[1])],sungL:r.sungL,canhL:r.canhL,tuS:ma(r.tuS),tuC:ma(r.tuC),tuK:ma(r.tuK),kieu:nguyen(r.kieu,0,6)?+r.kieu:0,mau:mau,...(r.da?{da:1}:{}),...(r.bs?{bs:1}:{})};   /* da, bs: đã dùng đá ấp, bụi sao */
 }
 const la=r=>r.g!==undefined;   /* bé lai */
-const TU_AV=/^[A-Za-z][A-Za-z' -]{0,40}$/,dem=(x,mau,a,b)=>{const o={};if(x&&typeof x==='object')Object.keys(x).sort().forEach(k=>{if(mau.test(k)&&nguyen(x[k],a,b))o[k]=+x[k];});return o;};
+const TU_AV=/^([A-Za-z][A-Za-z' -]{0,40}|#[a-z]\d{1,4})$/,dem=(x,mau,a,b)=>{const o={};if(x&&typeof x==='object')Object.keys(x).sort().forEach(k=>{if(mau.test(k)&&nguyen(x[k],a,b))o[k]=+x[k];});return o;};
 const lonHon=(a,b)=>{const o=Object.assign({},a);Object.keys(b).forEach(k=>{o[k]=Math.max(o[k]||0,b[k]);});return o;};
 function sach(x){
   x=x&&typeof x==='object'?x:{};const rong=[],co=new Set(),cu=!(+x.v>=2);

@@ -70,6 +70,7 @@ async function page(browser, seed) {
     /* bỏ tích lại */
     openEditTx(t2.id); out.chk = document.getElementById('ltNoCf').checked; document.getElementById('ltNoCf').checked = false; saveLoanTxEdit(t2.id); out.off = !txs.find(t => t.id === l.history[0].txI).noCF;
     /* ô ở màn ghi nhận trả nợ */
+    loans[0].iPaid--; /* cho kỳ này lại đến hạn: kỳ tháng sau rơi cuối tuần thì dời quá 1 tháng, app không cho trả */
     showScreen('loans'); const cb = document.getElementById('loanPayNoCf_9'); out.payBox = !!cb;
     document.getElementById('loanPayPrincipal_9').value = '0'; document.getElementById('loanPayInterest_9').value = '500.000'; document.getElementById('loanPayWallet_9').value = '1'; cb.checked = true; submitLoanPayment(9);
     const h = loans[0].history[0]; out.payNoCf = txs.find(t => t.id === h.txI).noCF === true;
