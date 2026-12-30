@@ -1782,7 +1782,7 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 .dang-dau .nr-san{height:max(250px,min(37vh,400px));min-height:0;}
 .dang-dau #nrTt{display:none;}
 @media (max-width:999px){body:has(#screen-rong.active.dang-dau) .tabbar{display:none;}}   /* đang đấu thì giấu thanh dưới cho đủ chỗ câu hỏi; rời trận là hiện lại */
-@media (max-height:700px){.dang-dau .nr-san{height:215px;}}
+@media (max-height:700px){.dang-dau .nr-san{height:176px;}.dang-dau .nr-q{margin-top:8px;}.dang-dau .nr-q>div{min-height:46px;}}
 .nr-q{margin-top:12px;text-align:center;color:var(--text);font-size:17px;line-height:1.45;}
 .nr-q small{display:block;font-size:13px;color:var(--sub);}
 .nr-q small span{margin-left:8px;padding:1px 8px;border:1px solid rgba(194,154,92,.6);border-radius:9px;}
@@ -1829,3 +1829,17 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 .nr-tv i{position:absolute;left:0;top:0;background:#c29a5c;}
 .nr-tv i.gap{opacity:.4;}
 @media (prefers-reduced-motion:reduce){.nr-thanh i,.nr-chip{transition:none;}.nr-sat{animation-duration:.8s;}}
+/* v141: thanh mục nằm ngay dưới tiêu đề và luôn thấy; mỗi mục chỉ hiện phần cần dùng */
+#screen-rong .back-btn{width:44px;height:44px;}
+#screen-rong .nr-ngoc{min-height:44px;font-family:inherit;cursor:pointer;}
+#screen-rong .nr-tab{position:sticky;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:29;box-shadow:0 4px 14px rgba(0,0,0,.08);}
+#screen-rong .nr-the{scroll-margin-top:calc(env(safe-area-inset-top,0px) + 126px);}
+@media (max-width:999px){#screen-rong:not(.dang-dau) .nr-san{height:min(100vh - 330px,104vw);}
+#screen-rong[data-tab=lai]:not(.dang-dau) .nr-san{height:max(260px,min(42vh,104vw));min-height:0;}}
+#screen-rong:not([data-tab=bay]) :is(.nr-ngay,.nr-con,.nr-cs,.nr-canh){display:none;}
+#screen-rong.an-san:not(.dang-dau) :is(.nr-san,.nr-tt){display:none;}
+.nr-con{margin:-4px 2px 12px;}
+.nr-tudo>div{display:contents;}
+#nrSt .nr-luoi{grid-template-columns:repeat(auto-fill,minmax(72px,1fr));}
+#nrSt .nr-luoi img{width:60px;height:60px;}
+.nr-tat.hoi{--mq:#d0503a;color:var(--mq);font-weight:600;}

@@ -622,7 +622,7 @@ export async function phong(canvas,dem,mucDau,dau){
   const datMuc=m=>{muc=m;r.setPixelRatio(dpr());size();const c=m>1?1024:1536,b=sun.shadow;if(b.mapSize.x!==c){b.mapSize.set(c,c);b.map?.dispose();b.map=null;}r.shadowMap.autoUpdate=m<3;r.shadowMap.needsUpdate=true;};
   api.chay=()=>{let last=0,muot=16.7,n=-30,tong=0,goc=0,mucGoc=muc,xong=false,chan=false;if(muc)datMuc(muc);
     const f=now=>{if(api.het)return;requestAnimationFrame(f);const dt=now-last;if(dt<10)return;last=now;   /* màn 120Hz vẽ 60 hình, màn 90Hz vẽ đủ 90 */
-      if(document.hidden||!seen){n=-10;tong=0;return;}
+      if(document.hidden||!seen){n=-10;tong=0;if(!document.hidden&&(api.dangNo||dau_))api.step(Math.min(dt,50)/1000);return;}   /* cuộn đi chỗ khác thì thôi vẽ, nhưng việc đang dở (nở, lai, trận đấu) vẫn chạy tiếp */
       if(dt<200){muot=lerp(muot,Math.min(dt,50),.3);
         if(api.dangNo){n=-20;tong=0;}   /* đang nạp hình, lai, nở: chậm nhất thời, không tính */
         else if(!xong&&++n>0){tong+=dt;if(n>=45){const tb=tong/n;n=-8;tong=0;

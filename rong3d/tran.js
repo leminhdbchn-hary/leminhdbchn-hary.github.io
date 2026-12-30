@@ -9,7 +9,7 @@ const SU={ghi:['Máu','Ghi sổ đều'],chi:['Sức đánh','Giữ ngân sách'
 const Hoa=t=>t[0].toUpperCase()+t.slice(1),cho=ms=>new Promise(ok=>setTimeout(ok,ms));
 
 export function taoTran(C){
-  const {$,H}=C;let ai=null,T=null,dang=false,ket=null,lop=null,chieu=null,ke='';
+  const {$,H}=C;let ai=null,T=null,dang=false,ket=null,lop=null,chieu=null,ke='',hoiBo=0;
   const he=r=>heDau(C.la(r)?GIONG[r.g].goc:[r.m]),anhQ=q=>`<img src="rong3d/anh/quai-${q}.webp" alt="" width="256" height="256" class="nr-qa">`,the=h=>`<em class="nr-he h${h}">${HE_DAU[h]}</em>`;
   const dat=(id,html)=>{const e=$(id);if(e&&e.nr_!==html){e.nr_=html;e.innerHTML=html;}};
   const so=(r,Q)=>{const h=he(r);return h.some(x=>khac(x,Q.he))?1:h.some(x=>khac(Q.he,x))?-1:0;};
@@ -30,6 +30,7 @@ export function taoTran(C){
   const datDuoc=()=>[...(ket.ngoc?['1 ngọc']:[]),...(ket.dau?QUAI[ket.q].thuong.map(k=>'1 '+VAT[k][0].toLowerCase()):[])].join(' và ');
   function ve(){
     if(T){veTran();return;}
+    if(dang){dat('nrTran','<p class="nr-y">Đang gọi bé ra sân đấu…</p>');dat('nrSuc','');return;}
     const nay=todayStr(),n=C.soTran(),q=quaiNgay(nay,n),Q=QUAI[q],S=C.sucManh();chonSan(Q);
     const r=be(),ban=C.ban()||dang,hoc=ket&&ket.tu.length?`<h4>Vừa học ${ket.tu.length} câu, đúng ${ket.tu.filter(t=>t.ok).length}</h4>${dsTu(ket.tu)}<h4>Trận tiếp theo</h4>`:'';
     dat('nrTran',(ket&&ket.kq>0?`<div class="nr-moi">${anhQ(ket.q)}<div><h3>Thắng rồi!</h3><p class="nr-mo">${QUAI[ket.q].ten} ${QUAI[ket.q].thua}. ${datDuoc()?'Bạn được '+datDuoc()+'.':'Hôm nay đã đủ 10 trận có ngọc, trận này là luyện thêm.'}</p></div></div>`:ket?`<p class="nr-thua">Bé hết sức rồi, nhưng không mất gì cả. Bạn đánh lại được ngay.</p>`:'')+hoc+
@@ -67,17 +68,17 @@ export function taoTran(C){
     if(!c){dat('nrTran',`<p class="nr-y">${Q.ten} đang tới…</p>`);dat('nrSuc','');thanhMau();return;}
     dat('nrTran',`<p class="nr-y ${y}" aria-live="polite">${dang?ke+(/[.!?]$/.test(ke)?'':'.'):Q.ten+' '+SAP[y]+(y==='manh'?', nên Thủ hoặc tung tài':'')+'.'}</p><div class="nr-don" role="group" aria-label="Chọn chiêu trước khi trả lời">${T.he.map(h=>`<button type="button" data-d="don" data-h="${h}"${chon('don',h)}${k}>Đòn ${HE_DAU[h]}<small>${khac(h,Q.he)?'Khắc, đau hơn':khac(Q.he,h)?'Bị khắc':'Bình thường'}</small></button>`).join('')}`+
       `<button type="button" data-d="tai"${chon('tai')}${k||(T.nl<CAN?' disabled':'')}>${tai}<small>${T.nl<CAN?`Năng lượng ${T.nl}/${CAN}`:'Sẵn sàng, rất đau'}</small></button><button type="button" data-d="thu"${chon('thu')}${k}>Thủ<small>Đỡ và hồi máu</small></button></div>`+
-      veHoi()+(c.xong&&!dang&&!T.xong?'<button type="button" class="save-btn" data-tiep>Câu tiếp theo</button>':'')+`<button type="button" class="nr-tat" data-bo${dang?' disabled':''}>Bỏ trận</button>`);
+      veHoi()+(c.xong&&!dang&&!T.xong?'<button type="button" class="save-btn" data-tiep>Câu tiếp theo</button>':'')+`<button type="button" data-bo${dang?' disabled':''}${hoiBo?' class="nr-tat hoi"':' class="nr-tat"'}>${hoiBo?'Bấm lại để bỏ trận':'Bỏ trận'}</button>`);
     dat('nrSuc','');thanhMau();
   }
-  function het(){T=null;dang=false;chieu=null;$('screen-rong')?.classList.remove('dang-dau');$('nrVs')?.remove();document.querySelectorAll('.nr-sat').forEach(e=>e.remove());C.veBay();}
+  function het(){T=null;dang=false;chieu=null;$('screen-rong')?.classList.remove('dang-dau');$('nrVs')?.remove();document.querySelectorAll('.nr-sat').forEach(e=>e.remove());C.veBay();if(currentScreen()==='rong')window.scrollTo(0,0);}
   /* trong trận dòng chữ dưới cảnh được giấu cho gọn, lời kể hiện ngay trên câu hỏi */
   function noi(t){C.noi(t);ke=t;const e=document.querySelector('#nrTran .nr-y');if(T&&dang&&e)e.textContent=t+(/[.!?]$/.test(t)?'':'.');}
   async function vao(){
-    if(dang||C.ban())return;dang=true;ket=null;C.dungHang();C.len();noi('Đang gọi bé ra sân đấu');
+    if(dang||C.ban())return;dang=true;ket=null;hoiBo=0;$('screen-rong').classList.add('dang-dau');ve();C.dungHang();C.len();noi('Đang gọi bé ra sân đấu');
     try{const r=be();if(!r||!await C.raSan([r.m])||!C.p)return het();
       const [y,m,d]=todayStr().split('-').map(Number),ng=Date.UTC(y,m-1,d)/864e5;if(!lop||lop.ngay!==ng)lop=new LopHoc(C.D.av,ng);lop.so=C.D.av;lop.nhat=[];lop.cau=null;window.__lop=lop;   /* D có thể đã được gộp với máy khác nên lấy lại sổ từ */
-      T=vaoTran(C.sucManh(),he(r),quaiNgay(todayStr(),C.soTran()),C.soThang());$('screen-rong').classList.add('dang-dau');C.veBay();thanhMau();
+      T=vaoTran(C.sucManh(),he(r),quaiNgay(todayStr(),C.soTran()),C.soThang());C.veBay();thanhMau();
       const p=C.p;if(!await p.dauVao(r.m,T.q)||p!==C.p)return het();
       noi(QUAI[T.q].ten+' xuất hiện: '+QUAI[T.q].noi);dang=false;C.len();cauMoi();ve();
     }catch(e){console.warn(e);C.p?.dauRa(0);het();}
@@ -107,7 +108,7 @@ export function taoTran(C){
     if(b.dataset.doc!==undefined)return doc(b.dataset.doc);if(!T)return;if(b.dataset.tiep!==undefined){cauMoi();veTran();return;}
     if(b.dataset.a!==undefined)return traLoi(+b.dataset.a);if(b.dataset.kt!==undefined)return traLoi(-1);
     const c=lop.cau,m=b.dataset.them??b.dataset.bot;if(m!==undefined){if(c&&!c.xong){c.da=b.dataset.them!==undefined?[...c.da,+m]:c.da.filter(i=>i!==+m);veTran();}return;}
-    if(b.dataset.bo!==undefined){C.p?.dauRa(0);noi('Đã rời trận, lúc nào đánh lại cũng được');het();return;}
+    if(b.dataset.bo!==undefined){if(!hoiBo){hoiBo=1;veTran();const t=T;setTimeout(()=>{if(hoiBo){hoiBo=0;if(T===t&&!dang)veTran();}},4000);return;}hoiBo=0;C.p?.dauRa(0);noi('Đã rời trận, lúc nào đánh lại cũng được');het();return;}
     if(b.dataset.d){chieu={k:b.dataset.d,he:+b.dataset.h||0};veTran();}});
   return {ve,roi(){if(T||dang)het();}   /* cảnh 3D đã đóng giữa trận: coi như bỏ trận */};
 }
