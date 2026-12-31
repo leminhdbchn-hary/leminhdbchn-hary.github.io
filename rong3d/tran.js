@@ -1,6 +1,6 @@
 /* Giao diện trận đấu mỗi ngày (mục "Đấu" của màn Nuôi bầy rồng). Luật ở dau.js, diễn 3D ở phong.js (dauVao, dauDon, dauHet, dauRa).
    C: những gì nuoirong.js cho mượn, như lai.js; thêm C.sucManh, C.daThang (hôm nay đã thắng), C.soTran (số trận thắng hôm nay), C.soThang (số ngày thắng), C.soVat, C.ghiThang, C.nhoTu.
-   Mỗi lượt: chọn chiêu (có chọn sẵn), trả lời một câu tiếng Anh của lop (hoc.js). Đúng thì bé ra chiêu đó, sai thì mất lượt và được đọc lời giải rồi mới sang câu sau. */
+   Mỗi lượt: chọn chiêu (có chọn sẵn), trả lời một câu tiếng Anh của lop (hoc.js). Đúng thì bé ra chiêu đó, sai thì mất lượt; cả hai đều hiện lời giải, bấm mới sang câu sau. */
 import {GIONG,TAI,TUOI} from './giong.js';
 import {HE_DAU,QUAI,VAT,CAN,heDau,khac,quaiNgay,vaoTran,sapDanh,danh,capQuai,TRAN_NGOC} from './dau.js';
 import {LopHoc,KIEU,THUOC,cap,ngayGap,thongKe,kyNang,cauDung} from './hoc.js';
@@ -66,8 +66,9 @@ export function taoTran(C){
   function veTran(){
     const r=be(),Q=QUAI[T.q],y=sapDanh(T),c=lop.cau,k=dang||T.xong||!c||c.xong?' disabled':'',tai=C.la(r)?TAI[r.g].ten:'Đại chiêu',chon=(d,h)=>` aria-pressed="${!!chieu&&chieu.k===d&&(d!=='don'||chieu.he===h)}"`;
     if(!c){dat('nrTran',`<p class="nr-y">${Q.ten} đang tới…</p>`);dat('nrSuc','');thanhMau();return;}
-    dat('nrTran',`<p class="nr-y ${y}" aria-live="polite">${dang?ke+(/[.!?]$/.test(ke)?'':'.'):Q.ten+' '+SAP[y]+(y==='manh'?', nên Thủ hoặc tung tài':'')+'.'}</p><div class="nr-don" role="group" aria-label="Chọn chiêu trước khi trả lời">${T.he.map(h=>`<button type="button" data-d="don" data-h="${h}"${chon('don',h)}${k}>Đòn ${HE_DAU[h]}<small>${khac(h,Q.he)?'Khắc, đau hơn':khac(Q.he,h)?'Bị khắc':'Bình thường'}</small></button>`).join('')}`+
-      `<button type="button" data-d="tai"${chon('tai')}${k||(T.nl<CAN?' disabled':'')}>${tai}<small>${T.nl<CAN?`Năng lượng ${T.nl}/${CAN}`:'Sẵn sàng, rất đau'}</small></button><button type="button" data-d="thu"${chon('thu')}${k}>Thủ<small>Đỡ và hồi máu</small></button></div>`+
+    const roi_=c.xong&&!dang;   /* đang đọc lời giải: cất lời báo và các chiêu cho đỡ rối, sang câu mới hiện lại */
+    dat('nrTran',`${roi_?'':`<p class="nr-y ${y}" aria-live="polite">${dang?ke+(/[.!?]$/.test(ke)?'':'.'):Q.ten+' '+SAP[y]+(y==='manh'?', nên Thủ hoặc tung tài':'')+'.'}</p>`}${c.xong?'':`<div class="nr-don" role="group" aria-label="Chọn chiêu trước khi trả lời">${T.he.map(h=>`<button type="button" data-d="don" data-h="${h}"${chon('don',h)}${k}>Đòn ${HE_DAU[h]}<small>${khac(h,Q.he)?'Khắc, đau hơn':khac(Q.he,h)?'Bị khắc':'Bình thường'}</small></button>`).join('')}`+
+      `<button type="button" data-d="tai"${chon('tai')}${k||(T.nl<CAN?' disabled':'')}>${tai}<small>${T.nl<CAN?`Năng lượng ${T.nl}/${CAN}`:'Sẵn sàng, rất đau'}</small></button><button type="button" data-d="thu"${chon('thu')}${k}>Thủ<small>Đỡ và hồi máu</small></button></div>`}`+
       veHoi()+(c.xong&&!dang&&!T.xong?'<button type="button" class="save-btn" data-tiep>Câu tiếp theo</button>':'')+`<button type="button" data-bo${dang?' disabled':''}${hoiBo?' class="nr-tat hoi"':' class="nr-tat"'}>${hoiBo?'Bấm lại để bỏ trận':'Bỏ trận'}</button>`);
     dat('nrSuc','');thanhMau();
   }
@@ -95,17 +96,16 @@ export function taoTran(C){
       if(!ok||T!==t||p!==C.p)return het();
     }
     t.mau=that.mau;t.mauQ=that.mauQ;
-    if(t.xong){const thang=t.xong>0,tu=new Map();lop.nhat.forEach(x=>tu.set(x.en,{...x,ok:x.ok&&tu.get(x.en)?.ok!==false}));ket={kq:t.xong,q:t.q,tu:[...tu.values()],...(thang?C.ghiThang():{})};if(!thang)C.luu();   /* ghi nhận trước rồi mới diễn, lỡ thoát giữa chừng vẫn được thưởng */
-      noi(thang?Q.ten+' '+Q.thua:'Bé '+C.goi(be())+' hết sức, cả bầy chạy lại dỗ');await p.dauHet(t.xong);if(p===C.p)p.dauRa(t.xong);het();
-      if(thang)showMiniToast(datDuoc()?'Thắng rồi, được '+datDuoc():'Thắng rồi');return;}
-    dang=false;if(lop.cau.ok)cauMoi();veTran();
+    if(t.xong){const thang=t.xong>0,tu=new Map();lop.nhat.forEach(x=>tu.set(x.en,{...x,ok:x.ok&&tu.get(x.en)?.ok!==false}));ket={kq:t.xong,q:t.q,tu:[...tu.values()].sort((a,b)=>a.ok-b.ok),...(thang?C.ghiThang():{})};if(!thang)C.luu();   /* ghi nhận trước rồi mới diễn, lỡ thoát giữa chừng vẫn được thưởng */
+      noi(thang?Q.ten+' '+Q.thua:'Bé '+C.goi(be())+' hết sức, cả bầy chạy lại dỗ');await p.dauHet(t.xong);if(p===C.p)p.dauRa(t.xong);het();return;}
+    dang=false;veTran();document.querySelector('#nrTran [data-tiep]')?.scrollIntoView({block:'nearest',behavior:'smooth'});   /* đúng hay sai cũng dừng để đọc lời giải, bấm mới sang câu sau */
   }
   function traLoi(i){if(!T||dang||T.xong||!lop.cau||lop.cau.xong)return;const dung=lop.tra(i);C.nhoTu();return ra(dung?chieu:{k:'hut'});}
   $('nrT-dau').addEventListener('input',e=>{if(e.target.id==='nrGo'&&lop?.cau)lop.cau.nhap=e.target.value;});
   $('nrT-dau').addEventListener('submit',e=>{e.preventDefault();const o=$('nrGo');if(!o||!o.value.trim())return;lop.cau.nhap=o.value;o.blur();traLoi(-1);});
   $('nrT-dau').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
     if(b.dataset.vao!==undefined)return vao();if(b.dataset.m!==undefined){ai=+b.dataset.m;ve();return;}
-    if(b.dataset.doc!==undefined)return doc(b.dataset.doc);if(!T)return;if(b.dataset.tiep!==undefined){cauMoi();veTran();return;}
+    if(b.dataset.doc!==undefined)return doc(b.dataset.doc);if(!T)return;if(b.dataset.tiep!==undefined){cauMoi();veTran();window.scrollTo({top:0,behavior:'smooth'});return;}
     if(b.dataset.a!==undefined)return traLoi(+b.dataset.a);if(b.dataset.kt!==undefined)return traLoi(-1);
     const c=lop.cau,m=b.dataset.them??b.dataset.bot;if(m!==undefined){if(c&&!c.xong){c.da=b.dataset.them!==undefined?[...c.da,+m]:c.da.filter(i=>i!==+m);veTran();}return;}
     if(b.dataset.bo!==undefined){if(!hoiBo){hoiBo=1;veTran();const t=T;setTimeout(()=>{if(hoiBo){hoiBo=0;if(T===t&&!dang)veTran();}},4000);return;}hoiBo=0;C.p?.dauRa(0);noi('Đã rời trận, lúc nào đánh lại cũng được');het();return;}

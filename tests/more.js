@@ -35,11 +35,11 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   ok(rep.w2 === '35.000' && rep.all !== rep.w2 && rep.sv, 'báo cáo lọc theo ví + thẻ tỷ lệ tiết kiệm', rep);
 
   const nt = await p.evaluate(async () => {
-    /* kỳ trả rơi vào NGÀY LÀM VIỆC trong 1–3 ngày tới (tránh Thứ 7, CN, lễ bị dời ra ngoài khoảng nhắc 3 ngày) */
-    let due = null; for (let k = 1; k <= 3 && !due; k++) { const d = addDays(todayStr(), k); if (nextWorkday(d) === d) due = d; }
-    if (!due) { due = addDays(todayStr(), 1); window.nextWorkday = d => d; } /* trước kỳ nghỉ dài: không có ngày làm việc nào trong 3 ngày tới */
+    /* kỳ trả rơi vào NGÀY LÀM VIỆC trong 1–3 ngày tới (tránh Thứ 7, CN, lễ bị dời ra ngoài khoảng nhắc); nghỉ dài như 31/12, Tết thì nhắc xa hơn */
+    let due = null, nhac = 3; for (let k = 1; k <= 14 && !due; k++) { const d = addDays(todayStr(), k); if (nextWorkday(d) === d) { due = d; nhac = Math.max(3, k); } }
+    if (!due) due = addDays(todayStr(), 1);
     loans.push({ v: 2, id: 7, type: 'consumer', name: 'Vay', principal: 12000000, paidBefore: 0, balance: 12000000, startDate: addMonths(due, -1), termMonths: 12, rate: 10, rateChanges: [], interestDay: new Date(due + 'T00:00:00').getDate(), iPaid: 0, status: 'active', history: [] });
-    showScreen('loans'); setLoanNotify('3'); await new Promise(r => setTimeout(r, 600)); return { sent: Object.keys(JSON.parse(localStorage.getItem('tc_loan_notified') || '{}')).length, ui: !!document.getElementById('loanNotifySel') }; });
+    showScreen('loans'); setLoanNotify(String(nhac)); await new Promise(r => setTimeout(r, 600)); return { sent: Object.keys(JSON.parse(localStorage.getItem('tc_loan_notified') || '{}')).length, ui: !!document.getElementById('loanNotifySel') }; });
   ok(nt.ui && nt.sent >= 1, 'nhắc trả nợ vay: có cài đặt và nhắc khoản sắp đến hạn', nt);
 
   const bk = await p.evaluate(() => { localStorage.setItem('tc_last_backup', String(Date.now() - 10 * 864e5)); localStorage.removeItem('tc_backup_snooze'); renderHome();
