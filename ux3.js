@@ -177,9 +177,9 @@ document.addEventListener('click',e=>{if(!selMode)return;const r=e.target.closes
 window.selAll=function(){(window.histRes||[]).forEach(t=>sel.add(t.id));paintSel();};
 function selTx(){return [...sel].map(id=>txs.find(t=>t.id===id)).filter(Boolean);}
 window.selDelete=function(){const l=selTx();if(!l.length)return;if(!confirm('Xoá '+l.length+' giao dịch đã chọn? Số dư ví sẽ được hoàn lại.'))return;
-  const real=window.confirm;window.confirm=()=>true;try{l.forEach(t=>deleteTx(t.id));}finally{window.confirm=real;}
-  const ub=$('undoBar');if(ub&&l.length>1)ub.classList.remove('show'); /* thanh Hoàn tác chỉ khôi phục được khoản cuối → ẩn khi xoá nhiều */
-  showMiniToast('✓ Đã xoá '+l.length+' giao dịch');setSelMode(false);renderHistory(true);};
+  if(l.length>1&&window.deleteTxMany)deleteTxMany(l.map(t=>t.id)); /* v143: có Hoàn tác cho cả nhóm */
+  else{const real=window.confirm;window.confirm=()=>true;try{l.forEach(t=>deleteTx(t.id));}finally{window.confirm=real;}}
+  setSelMode(false);renderHistory(true);};
 window.selNoCF=function(){const l=selTx().filter(t=>t.type==='chi'||t.type==='thu');if(!l.length){showMiniToast('Chỉ áp dụng cho khoản Thu/Chi',true);return;}
   l.forEach(t=>t.noCF=true);saveAll();showMiniToast('✓ '+l.length+' giao dịch không tính vào thu chi');setSelMode(false);renderHistory(true);};
 window.selRecat=function(){

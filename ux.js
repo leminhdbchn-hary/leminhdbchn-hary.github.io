@@ -62,14 +62,22 @@ function showUndo(msg,snap){
 }
 $('undoBtn').addEventListener('click',function(){
   var s=undoSnap;if(!s)return;
-  txs=s.txs.map(function(t){return t.id===s.id?s.target:t;});
+  txs=s.many?s.txs.map(function(t){return s.many.get(t.id)||t;}):s.txs.map(function(t){return t.id===s.id?s.target:t;});
   wallets=s.wallets;debts=s.debts;loans=s.loans;rewardProfile=s.rp;rewardHistory=s.rh;userAchievements=s.ua;
   saveAll();
   ['renderHistory','renderHome','renderAccounts','renderDebts','renderLoans','renderReport'].forEach(function(f){
     if(typeof window[f]==='function'){try{window[f]();}catch(e){}}
   });
-  hideUndo();toast('✓ Đã khôi phục giao dịch');
+  hideUndo();toast('✓ Đã khôi phục '+(s.many?s.many.size+' ':'')+'giao dịch');
 });
+/* v143: xoá nhiều giao dịch cùng lúc (ux3.js selDelete) cũng hoàn tác được */
+window.deleteTxMany=function(ids){
+  var many=new Map();txs.forEach(function(t){if(ids.indexOf(t.id)>=0)many.set(t.id,clone(t));});
+  var snap={many:many,txs:txs.slice(),wallets:clone(wallets),debts:clone(debts),loans:clone(loans),rp:clone(rewardProfile),rh:clone(rewardHistory),ua:clone(userAchievements)};
+  var real=window.confirm;window.confirm=function(){return true;};
+  try{ids.forEach(function(id){window.deleteTx(id);});}finally{window.confirm=real;}
+  showUndo('Đã xoá '+many.size+' giao dịch',snap);
+};
 (function(){
   var o=window.deleteTx;if(typeof o!=='function')return;
   window.deleteTx=function(id){

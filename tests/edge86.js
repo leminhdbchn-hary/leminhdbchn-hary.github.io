@@ -26,10 +26,12 @@ async function page(browser, seed, opts) {
     const sum0 = walletTotal(); payLoanCore(loans[0], 1000000, 100000, '1', todayStr()); saveAll(); setSelMode(false); showScreen('history'); setSelMode(true); selAll(); selDelete();
     o.delAll = txs.length === 0 && Math.abs(walletTotal() - (sum0 - (100000 + 200000 + 50000) * -1 - 9000000 * 1) ) < 1 ? true : { left: txs.length, tot: walletTotal(), sum0 };
     o.loanRestored = loans[0].balance === 10000000 && loans[0].history.length === 0;
-    /* thanh Hoàn tác bị ẩn khi xoá nhiều */
-    o.undoHidden = !document.getElementById('undoBar').classList.contains('show');
+    /* v143: Hoàn tác khi xoá nhiều trả lại đủ giao dịch, ví và khoản vay */
+    o.undoShown = document.getElementById('undoBar').classList.contains('show'); document.getElementById('undoBtn').click();
+    o.undone = txs.length === 6 && loans[0].balance === 9000000 && loans[0].history.length === 1 && loans[0].iPaid === 1 && walletTotal() === sum0 - 1100000 ? true : { n: txs.length, l: loans[0].balance, h: loans[0].history.length, i: loans[0].iPaid, w: walletTotal(), sum0 };
+    setSelMode(true); selAll(); selDelete(); /* dọn lại sổ trống cho các mục sau */
     return o; });
-  ok(r.selSwipe && r.mixed && r.delAll === true && r.loanRestored && r.undoHidden, 'chọn nhiều: dòng đang vuốt, đổi hạng mục Thu+Chi lẫn lộn, xoá gồm khoản trả vay', r);
+  ok(r.selSwipe && r.mixed && r.delAll === true && r.loanRestored && r.undoShown && r.undone === true, 'chọn nhiều: dòng đang vuốt, đổi hạng mục Thu+Chi lẫn lộn, xoá gồm khoản trả vay', r);
   /* ẩn số dư: xem nhanh ví không lộ số */
   ok(await p.evaluate(() => { if (typeof toggleHideBal === 'function') toggleHideBal(); else hideBal = true; showScreen('accounts'); openWalletQuick(2); const t = document.getElementById('appModalBody').innerText; closeAppModal(); const ok2 = /\*\*\*\*/.test(t) && /\*\*\*\*/.test(document.getElementById('accList').innerText); hideBal = false; renderAccounts(); return ok2; }), 'bật ẩn số dư: danh sách ví và xem nhanh đều ẩn số');
   /* tên ví có ký tự đặc biệt: hiển thị đúng, lọc đúng */
