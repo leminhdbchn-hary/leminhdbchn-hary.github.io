@@ -44,7 +44,7 @@ function enhanceReport(){
       const a=cur(t),p=sumRange(P.start,P.end,t);
       if(!p){b.textContent=a?'mới':'';b.className='rep-delta';return;}
       const d=Math.round((a-p)/p*100),good=t==='thu'?d>=0:d<=0;
-      b.textContent=(d>0?'▲ ':d<0?'▼ ':'')+Math.abs(d)+'% kỳ trước';b.className='rep-delta '+(d===0?'':good?'good':'bad');b.title='Kỳ trước: '+fmt(p);
+      b.textContent=(d>0?'▲ ':d<0?'▼ ':'')+Math.abs(d)+'% kỳ trước';b.className='rep-delta '+(d===0?'':good?'good':'bad');b.title=(P.part?'Cùng số ngày kỳ trước: ':'Kỳ trước: ')+fmt(p);
     });
     const cmp=$('repCompare');if(cmp)cmp.style.display='none';
   }catch(e){console.error(e);}

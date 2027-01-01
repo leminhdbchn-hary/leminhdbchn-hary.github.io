@@ -1374,6 +1374,7 @@ function txByDayHTML(list,limit){
     return '<div class="day-group"><div class="day-head"><span class="dh-date">'+dayLabel(d)+'</span><span class="dh-sum">'+(thu?'<i class="pos">+'+fmtShort(thu)+'</i>':'')+(chi?'<i class="neg">−'+fmtShort(chi)+'</i>':'')+'</span></div>'+byDay[d].map(txItemHTML).join('')+'</div>';
   }).join('');
 }
+const HOME_N=5; /* v151: Tổng quan mặc định ('week') chỉ hiện 5 giao dịch mới nhất */
 let homeDay='',homeRange='week',homeTxLimit=40,homeTxObs=null;
 function setHomeRange(r){homeRange=r;homeDay='';homeTxLimit=40;const i=document.getElementById('homeDay');if(i)i.value='';renderHomeTxList();}
 function setHomeDay(v){homeDay=v||'';homeTxLimit=40;const i=document.getElementById('homeDay');if(i&&i.value!==homeDay)i.value=homeDay;if(!homeDay&&homeRange==='day')homeRange='week';renderHomeTxList();}
@@ -1383,13 +1384,12 @@ function renderHomeTxList(){
   const mode=homeDay?'day':homeRange;
   [['rlWeek','week'],['rlAll','all'],['rlDay','day']].forEach(([id,m])=>{const b=document.getElementById(id);if(b)b.classList.toggle('active',m===mode);});
   const dBtn=document.getElementById('rlDayTxt');if(dBtn)dBtn.textContent=homeDay?'📅 '+homeDay.split('-').reverse().join('/'):'📅 Chọn ngày';
-  const from=addDays(todayStr(),-6);
-  const list=mode==='day'?txs.filter(t=>t.date===homeDay):mode==='week'?txs.filter(t=>(t.date||'')>=from):txs;
+  const list=mode==='day'?txs.filter(t=>t.date===homeDay):txs;
   let foot='';
-  if(mode!=='all'){const n=txs.length-list.length;if(n>0)foot='<button class="load-more" onclick="setHomeRange(\'all\')">Xem tất cả giao dịch ('+txs.length+')</button>';}
-  if(!list.length){el.innerHTML='<div class="empty">'+(mode==='day'?'Không có giao dịch nào trong ngày '+homeDay.split('-').reverse().join('/')+'.':mode==='week'?'Không có giao dịch nào trong 7 ngày qua.':'Chưa có giao dịch nào. Bấm nút + để thêm.')+'</div>'+foot;return;}
-  const lim=mode==='all'?homeTxLimit:0;
-  const more=lim?list.length-lim:0;
+  if(mode!=='all'){const n=txs.length-(mode==='week'?Math.min(HOME_N,list.length):list.length);if(n>0)foot='<button class="load-more" onclick="setHomeRange(\'all\')">Xem tất cả giao dịch ('+txs.length+')</button>';}
+  if(!list.length){el.innerHTML='<div class="empty">'+(mode==='day'?'Không có giao dịch nào trong ngày '+homeDay.split('-').reverse().join('/')+'.':'Chưa có giao dịch nào. Bấm nút + để thêm.')+'</div>'+foot;return;}
+  const lim=mode==='all'?homeTxLimit:mode==='week'?HOME_N:0;
+  const more=mode==='all'?list.length-lim:0;
   el.innerHTML=txByDayHTML(list,lim)+(more>0?'<button class="load-more" id="homeMore" onclick="homeTxLimit+=60;renderHomeTxList()">Xem thêm ('+more+' giao dịch cũ hơn)</button>':'')+foot;
   if(homeTxObs){homeTxObs.disconnect();homeTxObs=null;}
   const btn=document.getElementById('homeMore');
@@ -3808,7 +3808,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='150';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='151';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

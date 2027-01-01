@@ -218,7 +218,7 @@ select{width:100%;border:none;background:none;font-size:14.5px;padding:6px 12px 
 .debt-amt{font-weight:700;font-size:15px;color:var(--blue);}
 .debt-sub{color:var(--sub);font-size:12px;margin-top:2px;}
 .debt-badge{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px;margin-top:6px;}
-.debt-badge.pending{background:#fdf1cf;color:#c9860b;}
+.debt-badge.pending{--db-nen:#fdf1cf;--db-chu:#7a4d00;background:var(--db-nen)!important;color:var(--db-chu)!important;}
 .debt-badge.overdue{background:#fbdfe0;color:var(--red);}
 .debt-badge.paid{background:#dcefe4;color:var(--green);}
 .debt-pay-row{display:flex;gap:8px;margin-top:10px;}
@@ -842,10 +842,10 @@ html.idb-wait body::after{content:'Đang tải dữ liệu…';position:fixed;in
 .cm-tag{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:10px;background:rgba(226,194,139,.14);color:#e2c28b;}
 .cm-tag.off{background:rgba(255,255,255,.08);color:var(--sub);}
 .cm-acts{margin-left:auto;display:flex;gap:6px;}
-.cm-acts button,.cm-menu button{border:1px solid rgba(226,194,139,.3);background:none;color:#e2c28b;border-radius:9px;padding:6px 10px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}
+.cm-acts button,.cm-menu button{border:1px solid rgba(226,194,139,.3);background:none;color:#e2c28b;border-radius:9px;padding:6px 12px;min-height:40px;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer;}
 .cm-acts .cm-del,.cm-menu .cm-del{color:var(--red);border-color:rgba(224,72,60,.4);}
 .cm-items{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
-.cm-item{display:flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.08);background:var(--bg);color:var(--text);border-radius:10px;padding:6px 9px;font-family:inherit;font-size:13px;cursor:pointer;}
+.cm-item{display:flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.08);background:var(--bg);color:var(--text);border-radius:10px;padding:6px 11px;min-height:40px;font-family:inherit;font-size:13px;cursor:pointer;}
 .cm-item.off{opacity:.5;text-decoration:line-through;}
 .cm-item small{font-size:11px;color:var(--sub);}
 .cm-menu{display:flex;flex-direction:column;gap:8px;margin-bottom:12px;}
@@ -1362,7 +1362,9 @@ html:not([class*="skin-"]) .loan-badge.overdue,html.skin-mono .loan-badge.overdu
 /* v97: nút Lưu ở đầu màn Thêm */
 .save-top{position:sticky;top:0;z-index:5;padding:6px 0 8px;margin:0 0 4px;background:var(--bg,#fff);}
 .save-top .save-btn{margin-top:0;}
-.save-top #cancelEditBtn{margin-top:6px;}
+.save-row #cancelEditBtn{flex:0 0 38%;}
+/* đang sửa giao dịch: chỉ để Cập nhật + Huỷ, ẩn các nút dùng khi thêm mới */
+#screen-add.dang-sua #saveNextBtn,#screen-add.dang-sua #addTools,#screen-add.dang-sua #qeBar,#screen-add.dang-sua #qeHint{display:none!important;}
 
 /* v99: linh vật Mèo Xu – chỉ trang trí ở góc thẻ chào, không chiếm chỗ */
 .home-head.has-mx{position:relative;overflow:visible;}
@@ -1538,7 +1540,7 @@ html.skin-mono #screen-more .more-item{--sc:#55524e;}
 .rc2-st.done{background:rgba(34,167,101,.15);color:var(--green);}
 .rc2-st.soon{background:rgba(255,255,255,.07);color:var(--sub);}
 button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;font:inherit;font-size:12px;font-weight:700;background:#c29a5c;color:#1a1714;cursor:pointer;}
-.rc2-x{background:none;border:none;color:var(--sub);font-size:15px;padding:6px 2px 6px 6px;cursor:pointer;}
+.rc2-x{background:none;border:none;color:var(--sub);font-size:15px;min-width:40px;min-height:40px;padding:0;margin-right:-10px;cursor:pointer;}
 .rc2-sum{display:flex;gap:8px;margin-bottom:12px;}
 .rc2-sum div{flex:1;background:var(--card);border-radius:12px;padding:9px 12px;}
 .rc2-sum small{display:block;font-size:11.5px;color:var(--sub);}
