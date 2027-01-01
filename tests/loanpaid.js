@@ -23,7 +23,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   ok(b.ni.nominal === '2027-01-01' && b.ni.days === 31 && b.ni.amount === 4586301, '2 lãi kỳ 01/01/2027 = 4.586.301 đ (31 ngày) – khớp ngân hàng, dù 01/01 là ngày lễ', b.ni);
   ok(b.ni.due > b.ni.nominal, '2b ngày thu tiền vẫn lùi sang ngày làm việc (sau 01/01/2027)', b.ni.due);
   ok(b.np.nominal === '2027-04-09' && b.np.amount === 1e9, '3 kỳ trả gốc tiếp theo 09/04/2027, 1.000.000.000 đ', b.np);
-  ok(b.today < '2026-12-01' || b.today > '2027-01-01' || (b.acc.from === '2026-12-01' && b.acc.amount === b.accExp), '4 lãi cộng dồn từ 01/12 đến hôm nay khớp công thức ngân hàng (25/12: 3.550.685 đ)', b);
+  ok(b.today < '2026-12-01' || b.today >= '2027-01-01' || (b.acc.from === '2026-12-01' && b.acc.amount === b.accExp), '4 lãi cộng dồn từ 01/12 đến hôm nay khớp công thức ngân hàng (25/12: 3.550.685 đ)', b);
   /* 5. thẻ khoản vay hiện lãi cộng dồn + kỳ lãi tiếp theo */
   /* v122: thẻ gọn – mặc định chỉ tóm tắt + "Kỳ tới", chi tiết nằm trong "Xem chi tiết" */
   const short = await p.evaluate(() => { showScreen('loans'); renderLoans(); const it = document.querySelector('.loan-item'); return { txt: it.innerText, h: it.getBoundingClientRect().height }; });

@@ -1844,3 +1844,11 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 #nrSt .nr-luoi img{width:60px;height:60px;}
 .nr-tat.hoi{--mq:#d0503a;color:var(--mq);font-weight:600;}
 #nrTran [data-tiep]{scroll-margin-bottom:calc(env(safe-area-inset-bottom,0px) + 16px);}   /* v142 */
+/* v144: khung "Không gồm sổ tiết kiệm" trong xem nhanh ví */
+.wq-sav{border:1px solid rgba(127,127,127,.28);border-radius:12px;padding:10px 12px;margin:0 0 12px;}
+.wq-sav-t{display:block;font-size:13.5px;font-weight:700;}
+.wq-sav p{margin:3px 0 0;font-size:12.5px;line-height:1.45;color:var(--text);opacity:.85;}
+.wq-sv{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin-top:8px;padding:8px 0 0;border:0;border-top:1px solid rgba(127,127,127,.22);background:none;color:var(--text);font:inherit;text-align:left;cursor:pointer;}
+.wq-sv span{min-width:0;}.wq-sv b{display:block;font-size:13.5px;font-weight:600;overflow-wrap:anywhere;}
+.wq-sv small{display:block;font-size:12px;opacity:.85;}.wq-sv.loose small{opacity:1;font-weight:600;}
+.wq-sv em{font-style:normal;font-weight:700;font-size:13.5px;white-space:nowrap;}

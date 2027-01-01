@@ -14,7 +14,7 @@ async function page(browser, seed, opts) {
 (async () => {
   const browser = await chromium.launch();
   const W = [{ id: 1, name: 'Tiền mặt', type: 'cash', balance: 3000000 }, { id: 2, name: 'VCB', type: 'bank', balance: 20000000 }];
-  const TX = []; for (let i = 0; i < 30; i++) TX.push({ id: i + 1, type: 'chi', amount: 50000 + i * 1000, group: i % 2 ? 'Ăn uống' : 'Đi lại', item: i % 2 ? 'Ăn trưa' : 'Xăng xe', walletId: 1, date: D(-i), time: '12:00' });
+  const TX = []; for (let i = 0; i < 30; i++) TX.push({ id: i + 1, type: 'chi', amount: 50000 + i * 1000, group: i % 2 ? 'Ăn uống' : 'Đi lại', item: i % 2 ? 'Ăn trưa' : 'Xăng xe', walletId: 1, date: D(i === 1 ? 0 : -i), time: '12:00' });
   TX.push({ id: 99, type: 'thu', amount: 15000000, group: 'Lương', item: 'Lương', walletId: 2, date: D(0) });
   let p = await page(browser, { tc_wallets: W, tc_txs: TX, tc_onboarded: '1' });
 

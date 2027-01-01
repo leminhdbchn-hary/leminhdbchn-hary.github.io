@@ -114,6 +114,22 @@ function walletBadge(w){
   const [bg,fg]=wbColors(c);
   return '<span class="acc-ic wb" style="background:'+bg+';--wbfg:'+fg+'">'+icon(ic,fg,18)+'</span>';
 }
+/* v144: nói rõ số dư ví KHÔNG gồm sổ tiết kiệm + liệt kê sổ liên quan: sổ đã trừ tiền từ ví này, và sổ cùng ngân hàng chưa trừ ví nào
+   (số dư do người dùng tự nhập nên app không biết đã tính cả tiền sổ đó chưa → chỉ cách kiểm tra) */
+function walletSavHtml(w){
+  const books=wallets.filter(s=>s.type==='saving'&&(s.balance||0)>0);if(!books.length||isCredit(w)||w.type==='saving')return '';
+  const key=x=>typeof bankLogoKey==='function'?bankLogoKey(x)||'':'',wk=w.type==='bank'?key(w):'',out=[],loose=[];
+  books.forEach(s=>{
+    const d=savDepTx(s),ins=txs.filter(t=>t===d||(t.type==='transfer'&&t.toName===s.name)),mine=ins.filter(t=>t.fromName===w.name);
+    if(mine.length)out.push([s,'Đã trừ '+hb(mine.reduce((a,t)=>a+(t.amount||0),0))+' khỏi ví này'+(mine.length===1&&mine[0].date?' ngày '+dmy(mine[0].date):'')]);
+    else if(!ins.length&&w.type==='bank'){const sk=key(s);if(!sk||sk===wk)loose.push([s,'Chưa trừ khỏi ví nào']);}
+  });
+  if(!out.length&&!loose.length&&w.type!=='bank')return '';
+  const row=([s,t],c)=>'<button type="button" class="wq-sv'+c+'" onclick="openWalletQuick('+s.id+')"><span><b>'+escH(s.name)+'</b><small>'+t+'</small></span><em>'+hb(s.balance)+' ›</em></button>';
+  return '<div class="wq-sav"><b class="wq-sav-t">Không gồm sổ tiết kiệm</b><p>Số dư trên chỉ là tiền trong ví. Sổ tiết kiệm được tính riêng ở nhóm "Tiết kiệm".</p>'+
+    out.map(x=>row(x,'')).join('')+loose.map(x=>row(x,' loose')).join('')+
+    (loose.length?'<p class="wq-sav-n">Nếu số dư bạn nhập cho ví đã tính cả tiền '+(loose.length>1?'các sổ':'sổ')+' "chưa trừ" thì tiền đang bị đếm hai lần. Khi đó, bấm vào sổ › Sửa sổ rồi chọn ví này ở "Tiền gửi lấy từ ví".</p>':'')+'</div>';
+}
 window.openWalletQuick=function(id){
   const w=wallets.find(x=>String(x.id)===String(id));if(!w)return;
   const ym=todayStr().slice(0,7),mine=t=>String(t.walletId)===String(w.id)||t.fromName===w.name||t.toName===w.name;
@@ -121,7 +137,7 @@ window.openWalletQuick=function(id){
   const thu=m.filter(t=>t.type==='thu'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0),chi=m.filter(t=>t.type==='chi'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0);
   const cr=isCredit(w),bal=cr?creditDebt(w):w.balance||0;
   openModal('<h3 class="wq-h">'+(typeof walletIconHtml==='function'?walletIconHtml(w,'wq-logo'):'')+'<span>'+escH(w.name)+'</span></h3>'+
-    '<div class="wq-bal"><span>'+(cr?'Dư nợ thẻ':'Số dư')+'</span><b class="'+((cr&&bal>0)||(!cr&&bal<0)?'neg':'')+'">'+hb(bal)+' VND</b><small>'+walletSub(w)+'</small></div>'+
+    '<div class="wq-bal"><span>'+(cr?'Dư nợ thẻ':'Số dư')+'</span><b class="'+((cr&&bal>0)||(!cr&&bal<0)?'neg':'')+'">'+hb(bal)+' VND</b><small>'+walletSub(w)+'</small></div>'+walletSavHtml(w)+
     '<div class="wq-month"><div><span>Thu tháng này</span><b class="pos">'+fmtShort(thu)+'</b></div><div><span>Chi tháng này</span><b class="neg">'+fmtShort(chi)+'</b></div></div>'+
     '<div class="wq-acts">'+(w.type!=='saving'?'<button type="button" onclick="walletQuickXfer('+w.id+')">⇄ Chuyển tiền</button>':'')+(cr&&bal>0?'<button type="button" onclick="closeAppModal();openCreditPay('+w.id+')">💳 Trả nợ thẻ</button>':'')+
       (w.type==='saving'?'<button type="button" onclick="closeAppModal();openWalletEdit('+w.id+')">✎ Sửa sổ</button><button type="button" class="wq-del" onclick="openSavDelete('+w.id+')">🗑 Xoá sổ</button>'
