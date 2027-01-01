@@ -78,7 +78,8 @@ const CR = `(el,bgEl)=>{const L=c=>{const m=c.match(/[\\d.]+/g).map(Number);retu
   ok(bd2.sub === 'Tháng này đã chi 650.000' && bd2.shown === '800.000' && bd2.b === 800000 && bd2.cards === 4 && bd2.unset === bd.unset - 1, '9 Ngân sách: đặt mức ở danh sách "Chưa đặt" → nhảy lên "Đang theo dõi", ô nhập tự chấm nghìn', bd2);
 
   const bd3 = await p.evaluate(() => { budgets['item:Con cái|Học phí'] = 500000; renderBudget(); const c = [...document.querySelectorAll('#budgetList .bd-card')].find(x => x.innerText.includes('Con cái'));
-    const r = { card: !!c, pill: c && !!c.querySelector('.bd-pill'), tog: c && c.querySelector('.ib-toggle').textContent, inUnset: [...document.querySelectorAll('#budgetList .bd-list .bd-r')].some(x => x.innerText.includes('Con cái')) }; delete budgets['item:Con cái|Học phí']; renderBudget(); return r; });
+    const pill = c && !!c.querySelector('.bd-pill'); toggleBudEdit('Con cái'); const c2 = [...document.querySelectorAll('.bd-card')].find(x => x.innerText.includes('Con cái'));
+    const r = { card: !!c, pill, tog: c2 && c2.querySelector('.ib-toggle').textContent, inUnset: [...document.querySelectorAll('#budgetList .bd-list .bd-r')].some(x => x.innerText.includes('Con cái')) }; delete budgets['item:Con cái|Học phí']; renderBudget(); return r; });
   ok(bd3.card && !bd3.pill && /theo từng mục \(1\)/.test(bd3.tog) && !bd3.inUnset, '9b Ngân sách: nhóm chỉ đặt mức theo từng mục vẫn hiện ở "Đang theo dõi" (không mất mức đã đặt)', bd3);
   /* 5. Thu chi định kỳ */
   const rc = await p.evaluate(() => { showScreen('recurring'); renderRecurring(); const rows = [...document.querySelectorAll('#recurList .rc2')];

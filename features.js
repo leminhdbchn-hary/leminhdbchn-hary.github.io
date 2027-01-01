@@ -254,6 +254,7 @@ function fxInit(){const s=document.getElementById('fxCur');if(!s||s.options.leng
 function fxCur(){const s=document.getElementById('fxCur');return s?s.value:'VND';}
 function fxChange(){
   fxInit();const cur=fxCur(),wrap=document.getElementById('fxWrap'),amt=document.getElementById('amountInput');
+  document.getElementById('fxRow').classList.toggle('vnd',cur==='VND'); /* v146: đang là VND thì ô loại tiền thu nhỏ vào góc thẻ */
   if(cur==='VND'){wrap.style.display='none';amt.readOnly=false;amt.classList.remove('fx-lock');return;}
   wrap.style.display='flex';amt.readOnly=true;amt.classList.add('fx-lock');
   const r=document.getElementById('fxRate');const saved=fxRates()[cur];const def=(FX_LIST.find(x=>x[0]===cur)||[])[2]||0;
@@ -613,7 +614,7 @@ function extraInsights(out,now){
 function homeExtras(){
   const inner=document.querySelector('#screen-home .inner');if(!inner)return;
   let box=document.getElementById('homeExtra');
-  if(!box){box=document.createElement('div');box.id='homeExtra';inner.insertBefore(box,inner.firstChild);}
+  if(!box){box=document.createElement('div');box.id='homeExtra';inner.insertBefore(box,document.getElementById('debtCard')||inner.firstChild);}
   let h='';
   const today=todayStr();let skip='';try{skip=localStorage.getItem('tc_remind_skip')||'';}catch(e){}
   if(new Date().getHours()>=19&&txs.length&&skip!==today&&!txs.some(t=>t.date===today)){

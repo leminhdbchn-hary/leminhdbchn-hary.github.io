@@ -102,7 +102,7 @@ window.dismissAnom=function(g){
 function renderAnom(){
   const home=$('screen-home');if(!home)return;
   let el=$('anomCard');
-  if(!el){const ref=home.querySelector('.month-row');if(!ref)return;el=document.createElement('div');el.id='anomCard';el.className='anom-card';ref.parentNode.insertBefore(el,ref);}
+  if(!el){const ref=$('topSpendTitle');if(!ref)return;el=document.createElement('div');el.id='anomCard';el.className='anom-card';ref.parentNode.insertBefore(el,ref);}
   const a=spendAnomalies();
   if(!a.length){el.style.display='none';el.innerHTML='';return;}
   const pct=r=>Math.round((r-1)*100);

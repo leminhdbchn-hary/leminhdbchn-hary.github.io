@@ -33,7 +33,7 @@ async function page(browser, seed, opts) {
   ok(await p.evaluate(() => !wallets.some(w => w.id === 2)) && p.native === 0, '11c bấm Đồng ý: xoá đúng ví, không hiện hộp của trình duyệt');
   /* 11 nhập liệu: lưu mẫu */
   await p.evaluate(() => { showScreen('add'); setType('chi'); pickCat('Ăn uống', 'Cafe'); setQuickAmount(30000); }); await p.waitForTimeout(100);
-  await p.click('#tplBar .tpl-chip.add'); await p.waitForTimeout(150);
+  await p.click('#tplAdd .tpl-chip.add'); await p.waitForTimeout(150);
   await p.fill('#appDlgIn', 'Cà phê sáng'); await p.click('#appDlgOk'); await p.waitForTimeout(200);
   ok(await p.evaluate(() => txTemplates.length === 1 && txTemplates[0].name === 'Cà phê sáng') && p.native === 0, '11d nhập tên mẫu bằng hộp nhập của app');
   /* 11 thông báo */
@@ -46,9 +46,9 @@ async function page(browser, seed, opts) {
   await p.evaluate(() => showScreen('history')); await p.waitForTimeout(300); await p.evaluate(() => window.scrollTo(0, 900)); await p.waitForTimeout(250);
   const st = await p.evaluate(() => { const h = document.querySelector('#screen-history .scr-head'); const r = h.getBoundingClientRect(); return { scrolled: document.body.classList.contains('scrolled'), top: Math.round(r.top), fs: getComputedStyle(h.querySelector('.screen-title')).fontSize }; });
   ok(st.scrolled && st.top <= 2 && st.fs === '17px', '3 cuộn xuống: tiêu đề dính trên cùng, thu nhỏ', st);
-  /* 4 biểu đồ tông vàng */
+  /* 4 v146: mỗi nhóm một màu (thay tông vàng, Minh Lê chọn) */
   const g = await p.evaluate(async () => { showScreen('report'); setPeriod('month', document.createElement('button')); await new Promise(r => setTimeout(r, 30)); const dots = [...document.querySelectorAll('#repDonut .donut-legend i')].map(i => i.style.background); return { dots, bg: document.querySelector('#repDonut .donut').style.background }; });
-  ok(g.dots.length >= 2 && g.dots.every(c => /226, 194, 139|201, 164, 106|176, 136, 80|#e2c28b|#c9a46a/.test(c)) && /226, 194, 139|#e2c28b/.test(g.bg), '4 biểu đồ cơ cấu chi tiêu dùng tông vàng', g);
+  ok(g.dots.length >= 2 && new Set(g.dots).size === g.dots.length && g.dots.every(c => g.bg.includes(c)), '4 biểu đồ cơ cấu chi tiêu: mỗi nhóm một màu, khớp chú thích', g);
   /* 7 số tiền chạy */
   const c = await p.evaluate(async () => { showScreen('home'); const before = document.getElementById('mChi').textContent; txs.unshift({ id: 500, type: 'chi', amount: 1000000, group: 'Ăn uống', item: 'Ăn trưa', walletId: 1, date: todayStr() }); renderHome();
     await new Promise(r => setTimeout(r, 120)); const mid = document.getElementById('mChi').textContent; await new Promise(r => setTimeout(r, 600)); return { before, mid, end: document.getElementById('mChi').textContent }; });

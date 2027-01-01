@@ -53,7 +53,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     recalcLoan(l); l.iPaid = loanSchedule(l).filter(x => x.due <= todayStr()).length; loans = [l]; const ip0 = l.iPaid, w0 = wallets[0].balance;
     renderLoans(); const n0 = document.querySelectorAll('#loanMonthBox .ls-paid').length;
     payLoanCore(l, 0, 9000000, '__mark', todayStr(), loanSchedule(l)[l.iPaid].due); payLoanCore(l, 0, 9100000, '__mark', todayStr(), loanSchedule(l)[l.iPaid].due);
-    saveAll(); showScreen('loans'); renderLoans();
+    loanRecentOpen = true; saveAll(); showScreen('loans'); renderLoans();
     return { ip0, w0, n0, ip: l.iPaid, exp: [loanSchedule(l)[ip0 + 1].nominal, loanSchedule(l)[ip0].nominal].map(dmy), rows: [...document.querySelectorAll('.ls-undo-row')].map(r => r.innerText), paid: document.querySelectorAll('#loanMonthBox .ls-paid').length, box: document.getElementById('loanMonthBox').innerText };
   });
   ok(u.n0 === 1 && u.ip === u.ip0 + 2 && u.paid === 0 && u.rows.length === 3 && u.exp.every((e, i) => u.rows[i].includes(e)), '11 thẻ Tổng dư nợ: ẩn kỳ sau hơn 1 tháng, hiện 2 lần vừa bấm kèm đúng kỳ', u);
@@ -66,7 +66,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     const day = Math.min(28, +addDays(todayStr(), -8).slice(8, 10)), mk = (id, noHist) => { const l = { v: 2, id, type: 'overdraft', name: 'Vay ' + id, principal: 2e9, paidBefore: 0, startDate: addMonths(todayStr(), -4), termMonths: 24, rate: 5.4, rateChanges: [], interestDay: day, history: [], status: 'active', iPaid: 0 };
       recalcLoan(l); const sch = loanSchedule(l), past = sch.filter(x => x.due < todayStr()).length; if (noHist) l.iPaid = past; else { l.iPaid = past - 1; loanAutoCatchUp(l); }
       [0, 1].forEach(() => payLoanCore(l, 0, 9000000, '__mark', todayStr(), sch[l.iPaid].due)); l.want = past - 1; return l; };
-    loans = [mk(21, false), mk(22, true)]; saveAll(); renderLoans();
+    loans = [mk(21, false), mk(22, true)]; loanRecentOpen = true; saveAll(); renderLoans();
     return { ip: loans.map(l => l.iPaid - l.want), auto: loans[0].history[2].auto, rows: [...document.querySelectorAll('.ls-undo-row')].map(r => r.innerText) };
   });
   ok(c.ip.join() === '3,3' && c.auto && c.rows.length === 6 && /app tự đánh dấu/.test(c.rows[2]) && /đã đánh dấu trả/.test(c.rows[5]), '13 thẻ hiện cả kỳ vừa qua (app tự đánh dấu / đánh dấu sẵn)', c);

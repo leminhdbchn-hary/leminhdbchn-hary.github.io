@@ -15,11 +15,14 @@ function tplAmount(){return parseInt((document.getElementById('amountInput').val
 window.renderTplBar=function(){
   const bar=document.getElementById('tplBar');if(!bar)return;
   const normal=currentType==='chi'||currentType==='thu';
-  bar.style.display=normal?'':'none';if(!normal)return;
+  /* v146: chưa có mẫu nào thì không chiếm chỗ phía trên ô số tiền, chỉ để nút "Lưu thành mẫu" dưới ô ghi chú */
+  let add=document.getElementById('tplAdd');const note=document.getElementById('noteInput');
+  if(!add&&note){add=document.createElement('div');add.id='tplAdd';add.className='tpl-add';add.innerHTML='<button type="button" class="tpl-chip add" onclick="saveCurAsTpl()">＋ Lưu thành mẫu ghi nhanh</button><div class="tpl-hint">Lưu sẵn khoản hay dùng, lần sau bấm 1 lần là ghi xong.</div>';note.parentNode.insertAdjacentElement('afterend',add);}
+  if(add)add.style.display=normal&&!txTemplates.length?'':'none';
+  bar.style.display=normal&&txTemplates.length?'':'none';if(!normal||!txTemplates.length){bar.innerHTML='';return;}
   const chips=txTemplates.map(t=>'<button type="button" class="tpl-chip '+(t.type==='thu'?'thu':'chi')+'" onclick="useTpl('+t.id+')" title="'+escH(t.item+(t.amount?' · '+fmt(t.amount):''))+'">'+escH(itemEmoji(t.type,t.group,t.item)||'⚡')+' '+escH(t.name)+'</button>').join('');
-  bar.innerHTML='<div class="tpl-head"><span>Mẫu ghi nhanh</span>'+(txTemplates.length?'<button type="button" onclick="openTplMgr()">Sửa mẫu</button>':'')+'</div>'+
-    '<div class="tpl-scroll">'+chips+'<button type="button" class="tpl-chip add" onclick="saveCurAsTpl()">＋ Lưu thành mẫu</button></div>'+
-    (txTemplates.length?'':'<div class="tpl-hint">Lưu sẵn khoản hay dùng, lần sau bấm 1 lần là ghi xong.</div>');
+  bar.innerHTML='<div class="tpl-head"><span>Mẫu ghi nhanh</span><button type="button" onclick="openTplMgr()">Sửa mẫu</button></div>'+
+    '<div class="tpl-scroll">'+chips+'<button type="button" class="tpl-chip add" onclick="saveCurAsTpl()">＋ Lưu thành mẫu</button></div>';
 };
 window.saveCurAsTpl=function(){
   if(currentType!=='chi'&&currentType!=='thu'){alert('Mẫu chỉ dùng cho khoản Thu hoặc Chi');return;}
@@ -341,7 +344,7 @@ function renderHomeSearch(){
 const _renderHome=window.renderHome;
 window.renderHome=function(){_renderHome.apply(this,arguments);try{renderDebtCard();}catch(e){console.error(e);}};
 const _renderHistory=window.renderHistory;
-window.renderHistory=function(){_renderHistory.apply(this,arguments);try{renderHistQSum();if(!arguments[0])fillHistList();}catch(e){console.error(e);}};
+window.renderHistory=function(){_renderHistory.apply(this,arguments);try{['hfType','hfMonth','hfGroup','hfWallet'].forEach(id=>{const s=document.getElementById(id);if(s)s.classList.toggle('on',!!s.value);}); /* ô đang lọc có viền đậm */renderHistQSum();if(!arguments[0])fillHistList();}catch(e){console.error(e);}};
 const _renderLoans=window.renderLoans;
 window.renderLoans=function(){_renderLoans.apply(this,arguments);try{renderLoanNotify();}catch(e){console.error(e);}};
 const _onType=window.onTypeExtras;

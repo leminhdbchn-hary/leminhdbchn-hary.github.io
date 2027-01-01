@@ -1520,7 +1520,7 @@ function computeInsights(monthTx,thu,chi,byGroup,now){
 }
 
 /* ---------- REPORT ---------- */
-let reportPeriod='day', reportRef=new Date();
+let reportPeriod='month',reportRef=new Date();
 function setPeriod(p,btn){reportPeriod=p;document.querySelectorAll('.period-tabs button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');reportRef=new Date();renderReport();}
 function navPeriod(dir){const d=new Date(reportRef);if(reportPeriod==='day')d.setDate(d.getDate()+dir);if(reportPeriod==='week')d.setDate(d.getDate()+dir*7);if(reportPeriod==='month')d.setMonth(d.getMonth()+dir,1);if(reportPeriod==='year')d.setFullYear(d.getFullYear()+dir);reportRef=d;renderReport();}
 function getRange(){
@@ -1677,12 +1677,12 @@ function renderBudget(){
   const ic=g=>'<span class="bd-ic" style="'+tintVars(g.accent)+'">'+icon(g.icon,g.accent,19)+'</span>';
   if(set.length){
     h+='<div class="bd-sec">Đang theo dõi</div>'+set.map(({g,sp,b})=>{const p=b?Math.round(sp/b*100):0,r=b-sp;
-      return '<div class="bd-card"><div class="bd-h">'+ic(g)+'<span class="bd-n">'+pfEsc(g.name)+'</span>'+(b?'<span class="bd-pill '+bdLvl(p)+'">'+p+'%</span>':'')+'</div>'+
+      return '<div class="bd-card"><div class="bd-h">'+ic(g)+'<span class="bd-n">'+pfEsc(g.name)+'</span>'+(b?'<span class="bd-pill '+bdLvl(p)+'">'+p+'%</span>':'')+'<button type="button" class="bd-ed" aria-expanded="'+!!bdOpen(g.name)+'" onclick="toggleBudEdit(\''+pfEsc(esc1(g.name))+'\')">'+(bdOpen(g.name)?'Xong':'Sửa')+'</button></div>'+
         (b?'<div class="bd-bar"><i style="width:'+Math.min(p,100)+'%;background:'+bdCol(p)+'"></i></div>'+
         '<div class="bd-line"><span>Đã chi <b>'+fmtShort(sp)+'</b> / '+fmtShort(b)+'</span><span>'+(r>=0?'Còn <b>'+fmtShort(r)+'</b>':'<b class="neg">Vượt '+fmtShort(-r)+'</b>')+'</span></div>'
         :'<div class="bd-line" style="margin-top:8px"><span>Tháng này đã chi <b>'+fmtShort(sp)+'</b> · chỉ đặt theo từng mục</span></div>')+
-        '<div class="bd-edit"><label>Ngân sách mỗi tháng</label><input class="bd-in" type="tel" inputmode="numeric" value="'+(b?fmtShort(b):'')+'" placeholder="Đặt mức…" oninput="fmtInput(this)" onchange="setBudget(\''+pfEsc(esc1(g.name))+'\',this.value)"></div>'+
-        itemBudgetHtml(g,monthChi)+'</div>';}).join('');
+        (!bdOpen(g.name)?'':'<div class="bd-edit"><label>Ngân sách mỗi tháng</label><input class="bd-in" type="tel" inputmode="numeric" value="'+(b?fmtShort(b):'')+'" placeholder="Đặt mức…" oninput="fmtInput(this)" onchange="setBudget(\''+pfEsc(esc1(g.name))+'\',this.value)"></div>'+
+        itemBudgetHtml(g,monthChi))+'</div>';}).join('');
   }
   if(unset.length){
     h+='<div class="bd-sec">Chưa đặt ngân sách</div><div class="bd-list">'+unset.map(g=>{const sp=spentOf(g.name);
@@ -1692,6 +1692,10 @@ function renderBudget(){
   document.getElementById('budgetList').innerHTML=h;
 }
 function itemKey(g,it){return 'item:'+g+'|'+it;}
+/* v146: ô sửa mức + ngân sách từng mục chỉ hiện khi bấm "Sửa" */
+const openBudEdit={};
+function bdOpen(n){return openBudEdit[n]||openItemBud[n];}
+function toggleBudEdit(n){if(bdOpen(n)){openBudEdit[n]=openItemBud[n]=false;}else openBudEdit[n]=true;renderBudget();}
 const openItemBud={};
 function toggleItemBud(n){openItemBud[n]=!openItemBud[n];renderBudget();}
 function itemBudgetHtml(g,monthChi){
@@ -2358,12 +2362,13 @@ function undoLoanFrom(loanId,hid){
 }
 function loanRecentHtml(){
   const r=loanRecentPays();if(!r.length)return '';
-  return '<div class="ls-undo-box" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,rgba(128,128,128,.35))"><b style="font-size:14px">Đã ghi nhận trả gần đây</b>'+
-    '<div class="loan-hint" style="margin:2px 0 4px;">Bấm Hoàn tác ở kỳ nào thì kỳ đó và các kỳ sau của khoản vay về lại "chưa trả".</div>'+
+  return '<div class="ls-undo-box" style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line,rgba(128,128,128,.35))"><button type="button" class="ls-undo-tog" aria-expanded="'+loanRecentOpen+'" onclick="loanRecentOpen=!loanRecentOpen;renderLoans()"><span>Đã ghi nhận trả gần đây ('+r.length+')</span><span>'+(loanRecentOpen?'▴':'▾')+'</span></button>'+
+    (!loanRecentOpen?'</div>':'<div class="loan-hint" style="margin:2px 0 4px;">Bấm Hoàn tác ở kỳ nào thì kỳ đó và các kỳ sau của khoản vay về lại "chưa trả".</div>'+
     r.map(x=>'<div class="ls-undo-row" style="display:flex;align-items:center;gap:10px;padding:8px 0"><div style="flex:1;min-width:0;font-size:13.5px"><b>'+escH(x.l.name)+'</b><div style="color:var(--sub)">'+
       (x.last?'Kỳ '+(x.first!==x.last?dmy(x.first.nominal)+' đến ':'')+dmy(x.last.nominal):'Ngày trả '+dmy(x.h.date))+(x.h?(x.h.principal?' · gốc '+fmtShort(x.h.principal):'')+(x.h.interest?' · lãi '+fmtShort(x.h.interest):'')+(x.h.auto?' · app tự đánh dấu':''):' · đã đánh dấu trả')+'</div></div>'+
-      '<button type="button" class="ls-undo" style="flex:none;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--red);background:transparent;color:var(--red);font-weight:700;font-family:inherit;font-size:13px" onclick="undoLoanFrom('+x.l.id+',\''+(x.h?x.h.id:'')+'\')">Hoàn tác</button></div>').join('')+'</div>';
+      '<button type="button" class="ls-undo" style="flex:none;min-height:36px;padding:6px 14px;border-radius:999px;border:1px solid var(--red);background:transparent;color:var(--red);font-weight:700;font-family:inherit;font-size:13px" onclick="undoLoanFrom('+x.l.id+',\''+(x.h?x.h.id:'')+'\')">Hoàn tác</button></div>').join('')+'</div>');
 }
+var loanRecentOpen=false; /* v146: danh sách kỳ đã trả thu lại, bấm mới mở */
 /* v122: các thẻ khoản vay đang mở "Xem chi tiết" (giữ nguyên khi vẽ lại) */
 const loanOpen=new Set();
 function renderLoans(){
@@ -3434,8 +3439,17 @@ function renderReminders(){
   const weekHtml=week>0?'<div class="rc-week"><div><span>Cả 7 ngày cần chuẩn bị</span><b>'+fmtShort(week)+' VND</b></div>'+
     (have<week?'<div class="rc-short">⚠ Ví chi tiêu hiện có '+fmtShort(have)+' — còn thiếu <b>'+fmtShort(week-have)+' VND</b></div>':'<div class="rc-ok">✓ Ví chi tiêu đủ tiền ('+fmtShort(have)+')</div>')+'</div>':'';
   el.innerHTML='<div class="rc-title">🔔 Sắp đến hạn (7 ngày tới)</div>'+weekHtml+html;
+  /* v146: mặc định chỉ hiện khoản quá hạn + ngày gần nhất; các ngày sau thu lại (còn đúng 1 khoản thì hiện luôn) */
+  const ds=[...el.querySelectorAll('.rc-day')],far=ds.slice(ds[0].classList.contains('od')?2:1),all=el.querySelectorAll('.rc-line').length;
+  if(far.reduce((s,d)=>s+d.querySelectorAll('.rc-line').length,0)>1){
+    far.forEach(d=>d.classList.add('rc-hide'));
+    const b=document.createElement('button');b.type='button';b.className='rc-more';
+    const lb=()=>{b.textContent=remindOpen?'Thu gọn ▴':'Xem cả '+all+' khoản ▾';b.setAttribute('aria-expanded',remindOpen);el.classList.toggle('open',remindOpen);};
+    b.onclick=()=>{remindOpen=!remindOpen;lb();};lb();el.appendChild(b);
+  }
   el.style.display='block';
 }
+var remindOpen=false; /* giữ trạng thái mở khi vẽ lại */
 let remindPayKey=null;
 function openRemindPay(k){
   const g=remindDays[k];if(!g||!g.loans.length)return;remindPayKey=k;
@@ -3713,7 +3727,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='145';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='146';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

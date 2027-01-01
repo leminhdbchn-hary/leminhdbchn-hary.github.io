@@ -21,7 +21,7 @@ const CASH = [{ id: 1, name: 'Tiền mặt', type: 'cash', balance: 5e6 }, { id:
       Object.assign({ tc_cloud_gate_skip: '1', tc_onboarded: '1', tc_swipe_hint: '1' }, s));
     await p.goto(BASE); await p.clock.runFor(1500); return p;
   };
-  const lines = p => p.evaluate(() => { showScreen('home'); const c = document.getElementById('remindCard'); return { shown: c.style.display !== 'none', l: [...c.querySelectorAll('.rc-line')].map(x => x.innerText.replace(/\s+/g, ' ')), txt: c.innerText.replace(/\s+/g, ' ') }; });
+  const lines = p => p.evaluate(() => { remindOpen = true; showScreen('home'); const c = document.getElementById('remindCard'); return { shown: c.style.display !== 'none', l: [...c.querySelectorAll('.rc-line')].map(x => x.innerText.replace(/\s+/g, ' ')), txt: c.innerText.replace(/\s+/g, ' ') }; });
 
   /* ---- 1. nhắc hạn ---- */
   let p = await open({

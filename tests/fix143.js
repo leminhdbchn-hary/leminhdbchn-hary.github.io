@@ -45,7 +45,7 @@ const ok = (c, ten, x) => { if (c) dat++; else { hong++; console.log('✘ ' + te
   ok(r.n === r.n2 && r.a === 1 && r.a2 === 2 && r.ten === 'Tiền mặt', 'không cho hai ví trùng tên', r);
 
   r = await ev(() => { rebuildGroups(); customCats = { chi: { groups: [{ name: "Quà d'or", emoji: '🎁', items: [["Hộp d'art", '🎁']] }], add: {}, hidden: [] } }; rebuildGroups(); budgets = { "Quà d'or": 100000 }; showScreen('budget'); renderBudget();
-    const t = [...document.querySelectorAll('.ib-toggle')][0]; t.click(); const i = document.querySelector('.ib-row input'); i.value = '50.000'; i.dispatchEvent(new Event('change')); return { b: budgets }; });
+    document.querySelector('.bd-ed').click(); const t = [...document.querySelectorAll('.ib-toggle')][0]; t.click(); const i = document.querySelector('.ib-row input'); i.value = '50.000'; i.dispatchEvent(new Event('change')); return { b: budgets }; });
   ok(Object.values(r.b).includes(50000), 'ngân sách từng mục: tên nhóm có dấu nháy vẫn đặt được', r);
 
   r = await ev(async () => { txTemplates.push({ id: 1, name: 'm', type: 'chi', group: 'Ăn uống', item: 'Cafe', amount: 1 }); const n = txs.length; await clearAll(); const l = await StcStore.listBackups(); const k = l.find(x => x.label === 'Trước khi xoá hết'); const con = [txs.length, wallets.length, txTemplates.length]; if (k) await restoreBackup(k.id); return { n, con, k: k && k.n, sau: txs.length }; });
