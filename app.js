@@ -517,7 +517,8 @@ function savSrcHint(){
 document.addEventListener('input',e=>{if(e.target&&e.target.id==='accBalInput'&&selectedWType==='saving')savSrcHint();});
 /* Giao dịch "Gửi tiết kiệm" đã trừ tiền ví nguồn của sổ (sổ cũ chưa lưu depTxId thì tìm theo ghi chú) */
 function savDepTx(w){
-  return (w.depTxId!=null&&txs.find(t=>t.id===w.depTxId))||txs.find(t=>t.type==='transfer'&&t.toName===w.name&&String(t.note||'')==='Gửi tiết kiệm: '+w.name)||null;
+  /* v150: giao dịch gửi đã bị sửa sang ví khác hoặc loại khác thì không còn là tiền gửi của sổ này */
+  return (w.depTxId!=null&&txs.find(t=>t.id===w.depTxId&&t.type==='transfer'&&t.toName===w.name))||txs.find(t=>t.type==='transfer'&&t.toName===w.name&&String(t.note||'')==='Gửi tiết kiệm: '+w.name)||null;
 }
 /* Kế hoạch cộng/trừ ví khi sửa sổ: số tiền mới trong sổ + ví lấy tiền mới. moves = [[ví, số cộng thêm]] */
 function savMovePlan(w,newBal,srcId){
@@ -650,7 +651,7 @@ function openWalletEdit(id){
     (isCredit(w)?'<label>Dư nợ thẻ hiện tại (VND)</label><input id="weBal" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(-(w.balance||0))+'" oninput="fmtInput(this)">'
       :sav?(()=>{const dtx=savDepTx(w),src=dtx?wallets.find(x=>x.name===dtx.fromName&&x!==w):null;
         return '<label>Số tiền trong sổ (VND)</label><input id="weBal" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(w.balance)+'" oninput="fmtInput(this);savEditFx()">'+
-        '<label>Tiền gửi lấy từ ví</label><select id="weSrc" class="we-in" onchange="savEditFx()">'+savWalletOpts(src?src.id:'')+'<option value="'+SAV_NONE+'"'+(src?'':' selected')+'>Sổ đã có từ trước – không trừ ví nào</option></select>'+
+        '<label>Tiền gửi lấy từ ví</label><select id="weSrc" class="we-in" onchange="savEditFx()">'+(src&&!getCashWallets().includes(src)?'<option value="'+src.id+'" selected>'+pfEsc(src.name)+'</option>':'')+savWalletOpts(src?src.id:'')+'<option value="'+SAV_NONE+'"'+(src?'':' selected')+'>Sổ đã có từ trước – không trừ ví nào</option></select>'+
         '<div id="weSavFx" class="sav-fx">'+(dtx&&!src?'Ví đã trừ tiền gửi ('+pfEsc(dtx.fromName)+') không còn trong app.':dtx?'Đã trừ '+fmt(dtx.amount)+' từ '+pfEsc(src.name)+' ngày '+dmy(dtx.date)+'.':'Sổ này chưa trừ tiền ví nào. Chọn ví để trừ tiền gửi.')+'</div>';})()
       :'<label>Số dư hiện tại (VND)</label><input id="weBal" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(w.balance)+'" oninput="fmtInput(this)">')+
     '<div id="weCreditWrap" style="display:'+(isCredit(w)?'block':'none')+'">'+
@@ -728,7 +729,7 @@ function saveWalletEdit(){
   showMiniToast('✓ Đã lưu '+(w.type==='saving'?'sổ':'ví')+' "'+name+'"');
 }
 /* v121: xoá sổ tiết kiệm – (1) rút tiền về ví (tất toán/rút trước hạn) hoặc (2) huỷ hẳn vì nhập nhầm: hoàn tiền về ví đã trừ, bỏ giao dịch gửi */
-function savCreateTxs(w){const d=savDepTx(w);return txs.filter(t=>t===d||(t.savOf!=null&&String(t.savOf)===String(w.id))||(t.type==='thu'&&t.note==='Lãi trả trước: '+w.name&&t.date===w.depositDate));}
+function savCreateTxs(w){const d=savDepTx(w);return txs.filter(t=>t===d||(t.savOf!=null&&String(t.savOf)===String(w.id)&&t.type==='thu'&&t.item==='Lãi tiết kiệm')||(t.type==='thu'&&t.note==='Lãi trả trước: '+w.name&&t.date===w.depositDate));}
 function openSavDelete(id){
   const w=wallets.find(x=>String(x.id)===String(id)&&x.type==='saving');if(!w)return;
   const bal=w.balance||0,cw=getCashWallets(),dtx=savDepTx(w),src=dtx?wallets.find(x=>x.name===dtx.fromName&&x!==w):null;
@@ -1124,7 +1125,9 @@ function saveTx(){
             /* v149: sửa lần trả hết thành số nhỏ hơn thì đó chỉ là trả một phần, phần còn lại vẫn nợ */
             if(amount<debtLeft(d)){d.pays=debtPays(d).concat({txId:old.id,date,amount,walletId:walletId||null});d.status='pending';d.paidDate=null;d.paidWalletId=null;d.inTxId=null;setTimeout(()=>showMiniToast(d.person+' còn nợ '+fmt(debtLeft(d))),400);}
             else{d.paidDate=date;d.paidWalletId=walletId||null;}}
-          const p=d&&debtPays(d).find(x=>x.txId===old.id);if(p){p.amount=amount;p.date=date;p.walletId=walletId||null;}}
+          const p=d&&debtPays(d).find(x=>x.txId===old.id);if(p){p.amount=amount;p.date=date;p.walletId=walletId||null;
+            /* v150: sửa lên đúng bằng số còn nợ thì khoản đó đã trả hết */
+            if(d.status==='pending'&&debtLeft(d)===0){d.pays=d.pays.filter(x=>x!==p);d.status='paid';d.paidDate=date;d.paidWalletId=walletId||null;d.inTxId=old.id;}}}
         delete old.fromName;delete old.toName;delete old.dir;delete old.repay;delete old.dueDate;delete old.settled;
         if(window.txExtras){try{txExtras(old);}catch(e){console.error(e);}}
         if(currentType!=='chi'&&old.reward_status==='REWARDED'){revokeTxLinhLuc(old,true);delete old.reward_status;delete old.rewarded_at;}
@@ -3805,7 +3808,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='149';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='150';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

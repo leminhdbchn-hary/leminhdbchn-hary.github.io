@@ -55,13 +55,17 @@ var bar=document.createElement('div');bar.id='undoBar';bar.innerHTML='<span id="
 document.body.appendChild(bar);
 var undoT=null,undoSnap=null;
 function clone(x){try{return typeof structuredClone==='function'?structuredClone(x):JSON.parse(JSON.stringify(x));}catch(e){return JSON.parse(JSON.stringify(x));}}
+/* v150: dấu vân của sổ ngay sau khi xoá. Nếu sau đó có ghi/sửa gì khác thì bỏ nút Hoàn tác, vì khôi phục bản cũ sẽ làm mất khoản vừa ghi */
+var undoSig='';
+function dauVan(){return JSON.stringify([txs.map(function(t){return [t.id,t.type,t.amount,t.date,t.walletId,t.fromName,t.toName,t.group,t.item,t.note,t.noCF,t.settled];}),wallets,debts,loans]);}
 function hideUndo(){bar.classList.remove('show');undoSnap=null;clearTimeout(undoT);}
 function showUndo(msg,snap){
-  undoSnap=snap;$('undoMsg').textContent=msg;bar.classList.add('show');
+  undoSnap=snap;undoSig=dauVan();$('undoMsg').textContent=msg;bar.classList.add('show');
   clearTimeout(undoT);undoT=setTimeout(hideUndo,7000);
 }
 $('undoBtn').addEventListener('click',function(){
   var s=undoSnap;if(!s)return;
+  if(dauVan()!==undoSig){hideUndo();toast('Sổ đã có thay đổi mới nên không hoàn tác được nữa');return;}
   txs=s.many?s.txs.map(function(t){return s.many.get(t.id)||t;}):s.txs.map(function(t){return t.id===s.id?s.target:t;});
   wallets=s.wallets;debts=s.debts;loans=s.loans;rewardProfile=s.rp;rewardHistory=s.rh;userAchievements=s.ua;
   saveAll();
@@ -70,6 +74,7 @@ $('undoBtn').addEventListener('click',function(){
   });
   hideUndo();toast('✓ Đã khôi phục '+(s.many?s.many.size+' ':'')+'giao dịch');
 });
+wrap('saveAll',null,function(){if(undoSnap&&dauVan()!==undoSig)hideUndo();});
 /* v143: xoá nhiều giao dịch cùng lúc (ux3.js selDelete) cũng hoàn tác được */
 window.deleteTxMany=function(ids){
   var many=new Map();txs.forEach(function(t){if(ids.indexOf(t.id)>=0)many.set(t.id,clone(t));});
