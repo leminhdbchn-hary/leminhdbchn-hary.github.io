@@ -119,7 +119,7 @@ window.advPending=advPending;
 /* Thẻ "Cho vay & vay nợ" ở Tổng quan: cho vay, tạm ứng chờ thu, vay ngân hàng, nợ người khác + hạn gần nhất */
 function renderDebtCard(){
   const el=document.getElementById('debtCard');if(!el)return;
-  const today=todayStr(),rows=[],sum=a=>a.reduce((s,d)=>s+(d.amount||0),0);
+  const today=todayStr(),rows=[],sum=a=>a.reduce((s,d)=>s+debtLeft(d),0);
   const soon=list=>{const s=list.filter(d=>d.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];if(!s)return null;const k=daysBetween(today,s.dueDate);
     return {t:escH(s.person)+(k<0?' quá hạn '+(-k)+' ngày':k===0?' hẹn hôm nay':k===1?' hẹn ngày mai':' hẹn '+dmy(s.dueDate)),od:k<=0};};
   const out=debts.filter(d=>d.status==='pending'&&!debtIsIn(d)),inn=debts.filter(d=>d.status==='pending'&&debtIsIn(d));
@@ -218,9 +218,7 @@ window.reportExtras=function(inRange,start,end){
    ===================================================================== */
 function notifyDays(){return +lsGet('tc_loan_notify')||0;}
 function notifPerm(){return 'Notification' in window?Notification.permission:'unsupported';}
-function renderLoanNotify(){
-  let box=document.getElementById('loanNotify');
-  if(!box){const ref=document.querySelector('#screen-loans .loan-summary');if(!ref)return;box=document.createElement('div');box.id='loanNotify';box.className='loan-notify';ref.parentNode.insertBefore(box,ref.nextSibling);}
+function notifyBoxHtml(label){
   const n=notifyDays(),p=notifPerm();
   let hint='';
   if(n){
@@ -230,9 +228,24 @@ function renderLoanNotify(){
     else hint='<button type="button" class="sug-btn" onclick="askNotifyPerm()">Cho phép thông báo</button>';
     hint+='<br><small>Thông báo được kiểm tra mỗi khi bạn mở app hoặc app đang chạy.</small>';
   }
-  box.innerHTML='<div class="ln-row"><span>🔔 Nhắc trước ngày trả gốc/lãi</span><select id="loanNotifySel" onchange="setLoanNotify(this.value)">'+
+  return '<div class="ln-row"><span>🔔 '+label+'</span><select class="ln-sel" onchange="setLoanNotify(this.value)" aria-label="Nhắc trước mấy ngày">'+
     [0,1,2,3].map(d=>'<option value="'+d+'"'+(d===n?' selected':'')+'>'+(d?d+' ngày':'Tắt')+'</option>').join('')+'</select></div>'+(hint?'<div class="loan-hint" style="margin:6px 0 0;">'+hint+'</div>':'');
 }
+function renderLoanNotify(){
+  let box=document.getElementById('loanNotify');
+  if(!box){const ref=document.querySelector('#screen-loans .loan-summary');if(ref){box=document.createElement('div');box.id='loanNotify';box.className='loan-notify';ref.parentNode.insertBefore(box,ref.nextSibling);}}
+  if(box){box.innerHTML=notifyBoxHtml('Nhắc trước ngày trả gốc/lãi');box.querySelector('select').id='loanNotifySel';}
+  const m=document.getElementById('dueNotify');if(m)m.innerHTML=notifyBoxHtml('Nhắc trước');
+}
+/* v148: Cài đặt › Nhắc đến hạn – cùng một lựa chọn với ô ở màn Vay, kèm danh sách khoản sắp tới */
+window.openDueNotify=function(){
+  const today=todayStr(),L=loanDueItems(addDays(today,31)).concat(otherDueItems(addDays(today,31))).sort((a,b)=>a.dt.localeCompare(b.dt));
+  openModal('<h3>Nhắc đến hạn</h3><div class="loan-notify" id="dueNotify" style="padding:0;background:none;"></div>'+
+    '<p class="loan-hint" style="margin:0 0 12px;">Nhắc mọi khoản có ngày hẹn: vay ngân hàng, thẻ tín dụng, sổ tiết kiệm đáo hạn, thu chi định kỳ, cho vay, vay nợ và tiền gia đình.</p>'+
+    '<div class="wq-t">31 ngày tới</div>'+(L.length?'<div class="dn-list">'+L.slice(0,12).map(m=>'<div class="dn-row"><b>'+dmy(m.dt).slice(0,5)+'</b><span>'+escH(m.ic+' '+m.txt)+'</span></div>').join('')+(L.length>12?'<div class="loan-hint">và '+(L.length-12)+' khoản nữa</div>':'')+'</div>':'<div class="empty">Không có khoản nào đến hạn.</div>')+
+    '<div class="edit-modal-actions"><button class="edit-modal-save" onclick="closeAppModal()">Đóng</button></div>');
+  renderLoanNotify();
+};
 window.setLoanNotify=function(v){lsSet('tc_loan_notify',String(+v||0));if(+v&&notifPerm()==='default')askNotifyPerm();else{renderLoanNotify();checkLoanNotify();}};
 window.askNotifyPerm=function(){
   if(!('Notification' in window)){renderLoanNotify();return;}
@@ -244,25 +257,53 @@ function showNotif(title,body){
   const viaSW=('serviceWorker' in navigator)?navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification(title,opt).then(()=>true):false):Promise.resolve(false);
   return viaSW.catch(()=>false).then(ok=>{if(ok)return true;try{new Notification(title,opt);return true;}catch(e){return false;}});
 }
+/* Mỗi khoản đến hạn: {key,dt (ngày phải trả), nom (ngày hợp đồng), ic, txt, out (tiền phải chi), loan} */
+function loanDueItems(lim){
+  const today=todayStr(),out=[];
+  (Array.isArray(loans)?loans:[]).forEach(l=>{try{ensureLoanV2(l);}catch(e){}if(l.status==='closed'||!l.termMonths)return;
+    const d=loanDueUntil(l,lim);
+    Object.keys(d.items).forEach(dt=>{if(dt<today)return;const it=d.items[dt];if(!it.p&&!it.i)return;
+      let nom=dt;try{nom=loanNominalOf(l,dt);}catch(e){}
+      out.push({key:l.id+'|'+dt,dt,nom,ic:'🏦',loan:true,out:(it.p||0)+(it.i||0),txt:l.name+': '+[it.p?'gốc '+fmtShort(it.p)+' đ':'',it.i?'lãi '+fmtShort(it.i)+' đ':''].filter(Boolean).join(' + ')});});});
+  return out;
+}
+/* v148: thẻ tín dụng, sổ tiết kiệm, thu chi định kỳ, cho vay / vay nợ, tiền gia đình hẹn trả */
+function otherDueItems(lim){
+  const today=todayStr(),out=[],ok=d=>d&&d>=today&&d<=lim;
+  const add=(key,dt,ic,txt,amt)=>{if(ok(dt))out.push({key:key+'|'+dt,dt,nom:dt,ic,txt,out:amt||0});};
+  wallets.forEach(w=>{
+    if(isCredit(w)){const c=creditDue(w);if(c&&c.amt>0)add('the'+w.id,c.date,'💳','Trả thẻ '+w.name+': '+fmtShort(c.amt)+' đ',c.amt);}
+    else if(w.type==='saving'&&!w.matured&&(w.balance||0)>0)add('so'+w.id,w.maturityDate,'🐷',w.name+' đáo hạn: '+fmtShort(w.balance)+' đ',0);
+  });
+  const cur=today.slice(0,7),nom=(r,m)=>{const y=+m.slice(0,4),k=+m.slice(5,7)-1;return ymd(new Date(y,k,Math.min(r.day,new Date(y,k+1,0).getDate())));};
+  recurring.forEach(r=>{
+    /* chưa ghi tháng này thì nhắc tháng này; ngày đã qua hoặc đã ghi thì xem tháng kế tiếp */
+    let m=r.lastLoggedYm>=cur?addMonths(r.lastLoggedYm+'-01',1).slice(0,7):cur;if(nom(r,m)<today)m=addMonths(m+'-01',1).slice(0,7);
+    add('dk'+r.id,nom(r,m),'🔁',(r.type==='thu'?'Thu ':'Chi ')+r.name+': '+fmtShort(r.amount)+' đ',r.type==='thu'?0:r.amount);});
+  /* ngày hẹn trùng ngày vay nghĩa là chưa đặt hẹn nên không nhắc */
+  debts.forEach(d=>{if(d.status!=='pending'||d.dueDate===d.date)return;const inn=debtIsIn(d),v=debtLeft(d);add('no'+d.id,d.dueDate,inn?'💸':'🤝',(inn?'Trả nợ '+d.person:d.person+' hẹn trả bạn')+': '+fmtShort(v)+' đ',inn?v:0);});
+  txs.forEach(t=>{if(t.type==='family'&&t.repay&&!t.settled&&!t.settleOf)add('gd'+t.id,t.dueDate,'🏠',(t.dir==='in'?'Trả lại '+t.person:t.person+' hẹn trả bạn')+': '+fmtShort(t.amount)+' đ',t.dir==='in'?t.amount:0);});
+  return out;
+}
+window.otherDueItems=otherDueItems;
 function checkLoanNotify(){
-  const n=notifyDays();if(!n||!Array.isArray(loans)||!loans.length)return;
+  const n=notifyDays();if(!n)return;
   const today=todayStr(),lim=addDays(today,n);
   let sent={};try{sent=JSON.parse(lsGet('tc_loan_notified')||'{}')||{};}catch(e){}
   Object.keys(sent).forEach(k=>{if(sent[k]<addDays(today,-60))delete sent[k];});
-  const msgs=[];
-  loans.forEach(l=>{try{ensureLoanV2(l);}catch(e){}if(l.status==='closed'||!l.termMonths)return;
-    const d=loanDueUntil(l,lim);
-    Object.keys(d.items).forEach(dt=>{if(dt<today)return;const it=d.items[dt];if(!it.p&&!it.i)return;
-      const key=l.id+'|'+dt+(dt===today?'|0':'');if(sent[key])return;let nom=dt;try{nom=loanNominalOf(l,dt);}catch(e){}msgs.push({key,name:l.name,dt,nom,p:it.p,i:it.i});});});
+  const msgs=loanDueItems(lim).concat(otherDueItems(lim)).map(m=>Object.assign(m,{key:m.key+(m.dt===today?'|0':'')})).filter(m=>!sent[m.key]);
   if(!msgs.length)return;
   msgs.sort((a,b)=>a.dt.localeCompare(b.dt));
+  const only=msgs.every(m=>m.loan); /* chỉ có vay ngân hàng thì giữ nguyên câu chữ cũ */
   const when=dt=>{const k=daysBetween(today,dt);return k===0?'hôm nay':k===1?'ngày mai':'còn '+k+' ngày';};
-  /* v116: mỗi khoản một dòng – "28/12 · Vay 2,45 tỷ: lãi 10.310.137 đ (ngày mai)" */
-  const lines=msgs.map(m=>dmy(m.nom).slice(0,5)+(m.nom!==m.dt?' (thu '+dmy(m.dt).slice(0,5)+')':'')+' · '+m.name+': '+[m.p?'gốc '+fmtShort(m.p)+' đ':'',m.i?'lãi '+fmtShort(m.i)+' đ':''].filter(Boolean).join(' + ')+' – '+when(m.dt));
-  if(msgs.length>1)lines.push('Tổng: '+fmtShort(msgs.reduce((s,m)=>s+(m.p||0)+(m.i||0),0))+' đ');
-  const title=msgs.some(m=>m.dt===today)?'🏦 Hôm nay đến hạn trả nợ vay':'🏦 Sắp đến hạn trả nợ vay';
+  /* v116: mỗi khoản một dòng – "28/12 · Vay 2,45 tỷ: lãi 10.310.137 đ – ngày mai" */
+  const lines=msgs.map(m=>dmy(m.nom).slice(0,5)+(m.nom!==m.dt?' (thu '+dmy(m.dt).slice(0,5)+')':'')+' · '+(only?'':m.ic+' ')+m.txt+' – '+when(m.dt));
+  const pay=msgs.filter(m=>m.out>0);
+  if(pay.length>1)lines.push((only?'Tổng: ':'Tổng phải trả: ')+fmtShort(pay.reduce((s,m)=>s+m.out,0))+' đ');
+  const td=msgs.some(m=>m.dt===today);
+  const title=only?(td?'🏦 Hôm nay đến hạn trả nợ vay':'🏦 Sắp đến hạn trả nợ vay'):(td?'🔔 Hôm nay có khoản đến hạn':'🔔 Sắp có khoản đến hạn');
   showNotif(title,lines.join('\n')).then(ok=>{
-    if(!ok)showMiniToast(title.replace('🏦 ','🏦 ')+': '+lines.join(' · '),true);
+    if(!ok)showMiniToast(title+': '+lines.join(' · '),true);
     msgs.forEach(m=>sent[m.key]=today);lsSet('tc_loan_notified',JSON.stringify(sent));
   });
 }

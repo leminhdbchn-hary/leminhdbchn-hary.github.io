@@ -21,6 +21,7 @@ function interestPaidList(){
   (typeof txs!=='undefined'?txs:[]).forEach(t=>{if(t&&t.type==='chi'&&t.item==='Trả lãi vay'&&!t.loanHistId&&!t.loanId&&t.date)out.push({date:t.date,amount:t.amount||0,loanId:null,name:t.note||'Trả lãi vay'});});
   return out;
 }
+window.interestPaidList=interestPaidList;
 /* Lãi còn phải trả đến đáo hạn (ước tính theo dư nợ và lãi suất hiện tại) */
 function loanRemainInterest(l){
   try{if(l.status==='closed'||!l.termMonths)return 0;const sch=loanSchedule(l);let s=0;for(let j=l.iPaid||0;j<sch.length;j++)s+=loanPeriodInterest(l,j).amount||0;return s;}catch(e){return 0;}

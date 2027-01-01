@@ -1465,6 +1465,7 @@ html.skin-mono .bk-logo img,html.skin-mono .bk-logo.bk-txt{filter:grayscale(1);}
 #screen-more .more-item>span:first-child:not(.pf-av) svg [opacity=".5"]{opacity:.7;}
 #more-hist,#more-budget,#more-exportjson,#more-update{--sc:#2f7de1;}
 #more-recur,#more-autobk,#more-autolock,#more-iconstyle{--sc:#7a5af0;}
+#more-nhac{--sc:#d63d6b;}#more-year{--sc:#0f9488;}
 #more-cats,#more-debts,#more-import{--sc:#d95f16;}
 #more-split,#more-family,#more-about{--sc:#0f9488;}
 #more-acc,#more-exportcsv,#more-bio{--sc:#1f9253;}
@@ -1885,3 +1886,43 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 .ls-undo-tog{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:40px;padding:0;border:0;background:none;color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
 .summary-row .summary-box{padding-left:6px;padding-right:6px;}
 .rep-delta{white-space:nowrap;}
+
+/* ===================== v148: trả từng phần, nhắc đến hạn, tổng kết năm ===================== */
+.debt-amt{text-align:right;white-space:nowrap;}
+.debt-amt small{display:block;font-size:11px;font-weight:500;color:var(--sub);}
+.db-prog{margin-top:10px;}
+.db-bar{height:7px;border-radius:5px;background:rgba(127,127,127,.18);overflow:hidden;}
+.db-bar i{display:block;height:100%;border-radius:5px;background:var(--green);}
+.db-line{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--sub);margin-top:2px;}
+.db-tog{min-height:36px;border:none;background:none;color:var(--text);font:inherit;font-size:12.5px;font-weight:600;padding:0 2px;}
+.db-pays{border-top:1px solid rgba(127,127,127,.16);}
+.db-pay{display:flex;align-items:center;gap:10px;min-height:40px;font-size:13px;}
+.db-pay+.db-pay{border-top:1px solid rgba(127,127,127,.1);}
+.db-pay span{flex:1;min-width:0;color:var(--sub);}.db-pay b{font-variant-numeric:tabular-nums;}
+.db-pay button{min-height:32px;padding:0 10px;border:1px solid rgba(127,127,127,.35);border-radius:9px;background:none;color:var(--text);font:inherit;font-size:12px;}
+.debt-actions{flex-wrap:wrap;}
+.dn-list{margin-bottom:14px;}
+.dn-row{display:flex;gap:12px;padding:9px 0;font-size:13.5px;border-bottom:1px solid rgba(127,127,127,.14);}
+.dn-row b{flex:0 0 44px;font-variant-numeric:tabular-nums;}
+.yr-hero{background:var(--card);border-radius:18px;padding:18px 16px;margin-bottom:12px;text-align:center;}
+.yr-hero small,.yr-hero span{display:block;font-size:13px;color:var(--sub);}
+.yr-hero b{display:block;font-size:clamp(24px,8vw,34px);line-height:1.25;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:var(--green);margin:2px 0 4px;}
+.yr-hero.neg b{color:var(--red);}
+.yr-d{display:block;font-size:12px;font-weight:600;color:var(--sub);margin-top:2px;}
+.yr-d.pos{color:var(--green);}.yr-d.neg{color:var(--red);}
+.ts-sub .yr-d{margin:0;white-space:nowrap;}
+.yr-note{margin:0 0 14px;}
+.yr-trend .trend-col{border:none;background:none;padding:0;font:inherit;color:inherit;cursor:pointer;border-radius:8px;min-width:0;}
+.yr-trend .trend-bars{gap:2px;}
+.yr-trend .trend-col.cur{background:rgba(127,127,127,.14);}
+.yr-f{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:11px 0;font-size:14px;}
+.yr-f+.yr-f{border-top:1px solid rgba(127,127,127,.12);}
+.yr-f span{min-width:0;overflow-wrap:anywhere;}
+.yr-f small{display:block;font-size:12px;color:var(--sub);}.yr-f b{white-space:nowrap;font-variant-numeric:tabular-nums;}
+#screen-year .range-nav button:disabled{opacity:.3;}
+.yr-open{display:block;width:100%;min-height:44px;margin:0 0 12px;border:1px solid rgba(127,127,127,.3);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:14px;font-weight:600;}
+.yr-card{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:16px;padding:4px 8px 4px 16px;margin-bottom:12px;}
+.yr-go{flex:1;min-width:0;text-align:left;border:none;background:none;color:var(--text);font:inherit;padding:10px 0;cursor:pointer;}
+.yr-go b{display:block;font-size:14.5px;}.yr-go small{font-size:12.5px;color:var(--sub);}
+.yr-card .bw-x{border:none;background:none;color:var(--sub);width:40px;height:40px;font-size:15px;flex:none;}
+#dueNotify .ln-row span{white-space:nowrap;}#dueNotify .ln-row select{width:auto;flex:0 0 auto;min-width:110px;margin:0;min-height:40px;}

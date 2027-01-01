@@ -153,7 +153,7 @@ window.walletQuickAll=function(id){closeAppModal();Object.assign(histF,{q:'',typ
 /* =====================================================================
    5. CÀI ĐẶT CHIA NHÓM
    ===================================================================== */
-const MORE_SECS=[['Ghi chép',['more-hist','more-recur','more-cats','more-split']],['Tiền & ví',['more-acc','more-budget','more-goals','more-rong']],
+const MORE_SECS=[['Ghi chép',['more-hist','more-recur','more-nhac','more-year','more-cats','more-split']],['Tiền & ví',['more-acc','more-budget','more-goals','more-rong']],
   ['Vay & nợ',['more-loans','more-debts','more-borrow','more-adv','more-family']],['Dữ liệu & bảo mật',['grp-backup','more-lock','more-autolock','more-bio','more-admin','more-update','more-about']],
   ['Giao diện',['grp-skin','grp-fs','more-iconstyle','more-reward','more-chars']]];
 function groupMore(){

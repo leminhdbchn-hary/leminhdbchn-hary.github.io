@@ -163,7 +163,7 @@ HH .dh-date{color:var(--sub)!important;font-weight:600!important}
 HH .screen-title{font-size:26px!important;font-weight:750!important;letter-spacing:-.7px!important}
 HH .scr-head .screen-title{font-size:21px!important}
 HH{--r-card:20px;--r-btn:16px}
-HH .bd-sum,HH .bd-card,HH .bd-list,HH .rc2,HH .fam-month,HH .debt-summary,HH .loan-summary,HH .loan-cost,HH .cm-group,HH .nocf-row,HH .cat-row{border-radius:20px!important}
+HH .bd-sum,HH .bd-card,HH .bd-list,HH .rc2,HH .fam-month,HH .debt-summary,HH .loan-summary,HH .loan-cost,HH .yr-hero,HH .yr-card,HH .cm-group,HH .nocf-row,HH .cat-row{border-radius:20px!important}
 HH #screen-more input,HH #screen-report select{border-radius:14px}
 HH #screen-loans .field input:not([type=checkbox]),HH #screen-loans .field select{border-radius:12px;border-color:transparent}
 HH .scr-head{margin-bottom:12px}
