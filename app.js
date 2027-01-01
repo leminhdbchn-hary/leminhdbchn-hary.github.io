@@ -1083,6 +1083,9 @@ function saveTx(){
     const old=txs.find(x=>x.id===editingTxId);
     if(!old){resetEditUI();}
     else{
+      /* v149: lần trả của một khoản cho vay / vay nợ không đổi sang loại khác được, nếu không khoản đó sẽ lệch số */
+      {const d=old.debtId&&debts.find(x=>x.id===old.debtId);
+        if(d&&currentType!==old.type&&(d.inTxId===old.id||debtPays(d).some(x=>x.txId===old.id))){alert('Đây là lần trả của '+d.person+' nên không đổi loại được. Muốn bỏ thì xoá giao dịch này.');return;}}
       reverseTxBalance(old); // hoàn tác ảnh hưởng số dư của giao dịch cũ trước khi ghi giá trị mới
       if(currentType==='family'){
         const f=readFamForm();if(!f){applyTxBalance(old);return;}
@@ -1110,7 +1113,6 @@ function saveTx(){
         /* v148: sửa một lần trả dần thì không được vượt số còn nợ */
         {const d=old.debtId&&debts.find(x=>x.id===old.debtId),p=d&&debtPays(d).find(x=>x.txId===old.id);
           if(p){const mx=d.status==='paid'?p.amount:debtLeft(d)+p.amount;
-            if(currentType!==old.type){applyTxBalance(old);alert('Đây là một lần trả dần của '+d.person+' nên không đổi loại được. Muốn bỏ thì xoá giao dịch này.');return;}
             if(amount>mx||(d.status==='paid'&&amount!==p.amount)){applyTxBalance(old);alert(d.status==='paid'?'Khoản này đã trả hết nên không sửa số tiền của lần trả dần được. Hãy bấm "Đánh dấu chưa trả" ở khoản đó trước.':'Lần trả này không thể lớn hơn số còn nợ: '+fmt(mx));return;}}}
         /* v143:nhóm của giao dịch cũ có thể đã bị xoá khỏi danh mục: giữ nguyên tên nhóm, biểu tượng cũ */
         const g0=GROUPS[currentType].find(x=>x.name===selectedGroup),g=g0||{name:selectedGroup,accent:old.accent,bg:old.bg,emoji:'📁'};
@@ -1118,7 +1120,10 @@ function saveTx(){
         const person=document.getElementById('personInput').value;
         const ic=!g0&&old.icon?old.icon:'e:'+(selectedItem===g.name&&!g.single?g.emoji:itemEmoji(currentType,g.name,selectedItem));
         Object.assign(old,{type:currentType,amount,group:g.name,item:selectedItem,icon:ic,accent:g.accent,bg:!g0||selectedItem===g.name?g.bg:itemTint(currentType,g.name,selectedItem),walletId:walletId||null,person,note,receipt:receiptData,date,time});
-        {const d=old.debtId&&debts.find(x=>x.id===old.debtId);if(d&&d.inTxId===old.id){d.paidDate=date;d.paidWalletId=walletId||null;}
+        {const d=old.debtId&&debts.find(x=>x.id===old.debtId);if(d&&d.inTxId===old.id){
+            /* v149: sửa lần trả hết thành số nhỏ hơn thì đó chỉ là trả một phần, phần còn lại vẫn nợ */
+            if(amount<debtLeft(d)){d.pays=debtPays(d).concat({txId:old.id,date,amount,walletId:walletId||null});d.status='pending';d.paidDate=null;d.paidWalletId=null;d.inTxId=null;setTimeout(()=>showMiniToast(d.person+' còn nợ '+fmt(debtLeft(d))),400);}
+            else{d.paidDate=date;d.paidWalletId=walletId||null;}}
           const p=d&&debtPays(d).find(x=>x.txId===old.id);if(p){p.amount=amount;p.date=date;p.walletId=walletId||null;}}
         delete old.fromName;delete old.toName;delete old.dir;delete old.repay;delete old.dueDate;delete old.settled;
         if(window.txExtras){try{txExtras(old);}catch(e){console.error(e);}}
@@ -1821,7 +1826,7 @@ function toggleDebtForm(){
     renderDebtSourceWalletSelect();
     const o=document.querySelector('#debtSourceWallet option[value=""]');if(o)o.textContent=debtDir==='in'?'-- Không cộng vào ví nào --':'-- Không trừ ví nào --';
     document.getElementById('debtDate').value=todayStr();
-    document.getElementById('debtDueDate').value=todayStr();
+    document.getElementById('debtDueDate').value='';
   }
 }
 function debtStartTx(d,walletId){
@@ -1834,7 +1839,7 @@ function saveDebt(){
   const person=document.getElementById('debtPerson').value.trim();
   const amount=parseInt(document.getElementById('debtAmount').value.replace(/\D/g,''))||0;
   const date=document.getElementById('debtDate').value||todayStr();
-  const dueDate=document.getElementById('debtDueDate').value||date;
+  const dueDate=document.getElementById('debtDueDate').value||'';
   const sourceWalletId=document.getElementById('debtSourceWallet').value||null;
   const note=document.getElementById('debtNote').value.trim();
   if(!person){alert(inn?'Vui lòng nhập tên người cho vay':'Vui lòng nhập tên người vay');return;}
@@ -1857,6 +1862,8 @@ function saveDebt(){
 function debtPays(d){return Array.isArray(d.pays)?d.pays:[];}
 function debtPaidSum(d){return debtPays(d).reduce((s,p)=>s+(p.amount||0),0);}
 function debtLeft(d){return Math.max(0,(d.amount||0)-debtPaidSum(d));}
+/* v149: ngày hẹn trả là tuỳ chọn. Bản cũ tự điền ngày hẹn = ngày vay, nên trùng ngày cũng coi như chưa hẹn (không báo quá hạn) */
+function debtDue(d){return d.dueDate&&d.dueDate!==d.date?d.dueDate:'';}
 let debtOpen=new Set();
 function toggleDebtPays(id){if(debtOpen.has(id))debtOpen.delete(id);else debtOpen.add(id);renderDebts();}
 function debtPaysHtml(d){
@@ -1911,6 +1918,7 @@ function undoDebtPart(id,txId){
 }
 function debtStatusInfo(d){
   if(d.status==='paid')return {label:(debtIsIn(d)?'Đã trả nợ ngày ':'Đã trả ngày ')+d.paidDate.split('-').reverse().join('/'),cls:'paid'};
+  if(!debtDue(d))return {label:'Chưa hẹn ngày trả',cls:'pending'};
   const left=daysUntil(d.dueDate);
   if(left<0)return {label:'Quá hạn '+Math.abs(left)+' ngày',cls:'overdue'};
   if(left===0)return {label:'Hẹn trả hôm nay',cls:'overdue'};
@@ -1926,7 +1934,7 @@ function renderDebts(){
   if(!mine.length){list.innerHTML='<div class="empty">'+(inn?'Chưa có khoản vay nợ nào.':'Chưa có khoản cho vay nào.')+'</div>';return;}
   const sorted=mine.slice().sort((a,b)=>{
     if(a.status!==b.status)return a.status==='pending'?-1:1;
-    return new Date(a.dueDate)-new Date(b.dueDate);
+    return (debtDue(a)||'9999').localeCompare(debtDue(b)||'9999')||(b.date||'').localeCompare(a.date||'');
   });
   const walletOpts=(sel)=>getSpendableWallets().map(x=>'<option value="'+x.id+'"'+(sel&&String(x.id)===String(sel)?' selected':'')+'>'+x.name+'</option>').join('')||'<option value="">Chưa có ví</option>';
   list.innerHTML=sorted.map(d=>{
@@ -3797,7 +3805,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='148';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='149';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}
@@ -3954,7 +3962,7 @@ function openDebtEdit(id){
     '<label>'+(inn?'Người cho vay':'Người vay')+'</label><input id="deP" class="we-in" type="text" value="'+d.person.replace(/"/g,'&quot;')+'">'+
     '<label>Số tiền (VND)</label><input id="deA" class="we-in" type="tel" inputmode="numeric" value="'+fmtShort(d.amount)+'" oninput="fmtInput(this)">'+
     '<label>'+(inn?'Ngày vay':'Ngày cho vay')+'</label><input id="deD" class="we-in" type="date" value="'+d.date+'">'+
-    '<label>Ngày hẹn trả</label><input id="deDue" class="we-in" type="date" value="'+(d.dueDate||'')+'">'+
+    '<label>Ngày hẹn trả (tuỳ chọn)</label><input id="deDue" class="we-in" type="date" value="'+debtDue(d)+'">'+
     '<label>'+(inn?'Nhận tiền vào ví':'Xuất tiền từ ví')+'</label><select id="deW" class="we-in"><option value="">'+(inn?'-- Không cộng vào ví nào --':'-- Không trừ ví nào --')+'</option>'+wl.map(x=>'<option value="'+x.id+'"'+(String(x.id)===String(d.sourceWalletId)?' selected':'')+'>'+x.name+'</option>').join('')+'</select>'+
     '<label>Ghi chú</label><input id="deN" class="we-in" type="text" value="'+(d.note||'').replace(/"/g,'&quot;')+'">'+
     '</div><div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal()">Huỷ</button><button class="edit-modal-save" onclick="saveDebtEdit()">Lưu thay đổi</button></div>'+
@@ -3966,7 +3974,7 @@ function saveDebtEdit(){
   const person=document.getElementById('deP').value.trim(),amount=parseInt(document.getElementById('deA').value.replace(/\D/g,''))||0;
   if(!person){alert('Vui lòng nhập tên người');return;}if(amount<=0){alert('Số tiền không hợp lệ');return;}
   const got=debtPaidSum(d);if(got&&amount<=got){alert('Đã trả dần '+fmt(got)+' nên số tiền của khoản này phải lớn hơn số đó.');return;}
-  const date=document.getElementById('deD').value||d.date,dueDate=document.getElementById('deDue').value||date;
+  const date=document.getElementById('deD').value||d.date,dueDate=document.getElementById('deDue').value||'';
   const wid=document.getElementById('deW').value||null,note=document.getElementById('deN').value.trim();
   // cập nhật giao dịch chi "Cho vay"
   let out=d.outTxId?txs.find(x=>x.id===d.outTxId):null;

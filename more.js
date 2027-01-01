@@ -120,7 +120,7 @@ window.advPending=advPending;
 function renderDebtCard(){
   const el=document.getElementById('debtCard');if(!el)return;
   const today=todayStr(),rows=[],sum=a=>a.reduce((s,d)=>s+debtLeft(d),0);
-  const soon=list=>{const s=list.filter(d=>d.dueDate).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];if(!s)return null;const k=daysBetween(today,s.dueDate);
+  const soon=list=>{const s=list.filter(d=>debtDue(d)).sort((a,b)=>a.dueDate.localeCompare(b.dueDate))[0];if(!s)return list.length===1?{t:escH(list[0].person)+' chưa hẹn ngày',od:false}:null;const k=daysBetween(today,s.dueDate);
     return {t:escH(s.person)+(k<0?' quá hạn '+(-k)+' ngày':k===0?' hẹn hôm nay':k===1?' hẹn ngày mai':' hẹn '+dmy(s.dueDate)),od:k<=0};};
   const out=debts.filter(d=>d.status==='pending'&&!debtIsIn(d)),inn=debts.filter(d=>d.status==='pending'&&debtIsIn(d));
   if(out.length){const s=soon(out);rows.push({ic:'🤝',lb:'Đang cho vay',v:sum(out),sub:out.length+' người'+(s?' · '+s.t:''),od:s&&s.od,go:"openDebts('out')",sign:1});}
@@ -281,7 +281,7 @@ function otherDueItems(lim){
     let m=r.lastLoggedYm>=cur?addMonths(r.lastLoggedYm+'-01',1).slice(0,7):cur;if(nom(r,m)<today)m=addMonths(m+'-01',1).slice(0,7);
     add('dk'+r.id,nom(r,m),'🔁',(r.type==='thu'?'Thu ':'Chi ')+r.name+': '+fmtShort(r.amount)+' đ',r.type==='thu'?0:r.amount);});
   /* ngày hẹn trùng ngày vay nghĩa là chưa đặt hẹn nên không nhắc */
-  debts.forEach(d=>{if(d.status!=='pending'||d.dueDate===d.date)return;const inn=debtIsIn(d),v=debtLeft(d);add('no'+d.id,d.dueDate,inn?'💸':'🤝',(inn?'Trả nợ '+d.person:d.person+' hẹn trả bạn')+': '+fmtShort(v)+' đ',inn?v:0);});
+  debts.forEach(d=>{if(d.status!=='pending'||!debtDue(d))return;const inn=debtIsIn(d),v=debtLeft(d);add('no'+d.id,d.dueDate,inn?'💸':'🤝',(inn?'Trả nợ '+d.person:d.person+' hẹn trả bạn')+': '+fmtShort(v)+' đ',inn?v:0);});
   txs.forEach(t=>{if(t.type==='family'&&t.repay&&!t.settled&&!t.settleOf)add('gd'+t.id,t.dueDate,'🏠',(t.dir==='in'?'Trả lại '+t.person:t.person+' hẹn trả bạn')+': '+fmtShort(t.amount)+' đ',t.dir==='in'?t.amount:0);});
   return out;
 }
