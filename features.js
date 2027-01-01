@@ -553,7 +553,14 @@ function saveSplitBill(){
 function prevRange(){
   const saved=reportRef,d=new Date(reportRef);
   if(reportPeriod==='day')d.setDate(d.getDate()-1);else if(reportPeriod==='week')d.setDate(d.getDate()-7);else if(reportPeriod==='month')d.setMonth(d.getMonth()-1,1);else d.setFullYear(d.getFullYear()-1);
-  reportRef=d;let r;try{r=getRange();}finally{reportRef=saved;}return r;
+  reportRef=d;let r;try{r=getRange();}finally{reportRef=saved;}
+  /* kỳ đang chạy dở thì chỉ so với cùng số ngày của kỳ trước (ngày 10 so với 10 ngày đầu tháng trước) */
+  const c=getRange(),t=new Date(todayStr()+'T00:00:00'),last=new Date(c.end);last.setHours(0,0,0,0);
+  if(t>=c.start&&t<last){const e=new Date(r.start);
+    if(reportPeriod==='year'){const m=t.getMonth();e.setMonth(m,Math.min(t.getDate(),new Date(e.getFullYear(),m+1,0).getDate()));}
+    else e.setDate(e.getDate()+Math.round((t-new Date(c.start).setHours(0,0,0,0))/864e5));
+    e.setHours(23,59,59,999);if(e<r.end)return {...r,end:e,part:true};}
+  return r;
 }
 function inDates(t,a,b){const d=new Date((t.date||'')+'T00:00:00');return d>=a&&d<=b;}
 function walletBalanceHistory(months){
@@ -578,7 +585,7 @@ function reportExtras(inRange,start,end){
   const by=(list)=>{const m={};list.forEach(t=>{const k=t.group||'Khác';m[k]=(m[k]||0)+t.amount;});return m;};
   const c=by(cur),p=by(prev);const keys=[...new Set(Object.keys(c).concat(Object.keys(p)))].sort((a,b)=>(c[b]||0)-(c[a]||0)||(p[b]||0)-(p[a]||0)).slice(0,10);
   let h='';
-  h+='<div class="rep-card"><div class="rep-card-t">So với kỳ trước · chi theo nhóm</div>'+(keys.length?'<div class="cmp-list">'+keys.map(k=>{
+  h+='<div class="rep-card"><div class="rep-card-t">So với '+(P.part?'cùng số ngày kỳ trước':'kỳ trước')+' · chi theo nhóm</div>'+(keys.length?'<div class="cmp-list">'+keys.map(k=>{
     const a=c[k]||0,b=p[k]||0;let tag='';
     if(b>0){const d=Math.round((a-b)/b*100);tag=d===0?'<span class="cmp-eq">=</span>':'<span class="'+(d>0?'cmp-up':'cmp-down')+'">'+(d>0?'▲ ':'▼ ')+Math.abs(d)+'%</span>';}else if(a>0)tag='<span class="cmp-new">mới</span>';
     return '<div class="cmp-row"><span class="cmp-n">'+escH(k)+'</span><span class="cmp-v">'+fmtShort(a)+'<small>trước '+fmtShort(b)+'</small></span>'+tag+'</div>';}).join('')+'</div>':'<div class="empty">Chưa có dữ liệu để so sánh.</div>')+'</div>';
