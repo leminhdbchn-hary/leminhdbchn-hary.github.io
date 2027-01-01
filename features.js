@@ -573,7 +573,7 @@ function walletBalanceHistory(months){
 }
 function reportExtras(inRange,start,end){
   const el=document.getElementById('repExtras');if(!el)return;
-  const P=prevRange();const prev=txs.filter(t=>t.type==='chi'&&isCashFlow(t)&&repWalletOk(t)&&inDates(t,P.start,P.end));const cur=inRange.filter(t=>t.type==='chi'&&isCashFlow(t));
+  const P=prevRange();const prev=repTxs().filter(t=>t.type==='chi'&&repCF(t)&&repWalletOk(t)&&inDates(t,P.start,P.end));const cur=inRange.filter(t=>t.type==='chi'&&repCF(t));
   const by=(list)=>{const m={};list.forEach(t=>{const k=t.group||'Khác';m[k]=(m[k]||0)+t.amount;});return m;};
   const c=by(cur),p=by(prev);const keys=[...new Set(Object.keys(c).concat(Object.keys(p)))].sort((a,b)=>(c[b]||0)-(c[a]||0)||(p[b]||0)-(p[a]||0)).slice(0,10);
   let h='';

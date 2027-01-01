@@ -141,7 +141,7 @@ window.renderDebtCard=renderDebtCard;
 /* Bấm ô Thu / Chi của tháng ở Tổng quan → Báo cáo tháng này, mở sẵn bảng chi tiết */
 window.openMonthDetail=function(type){
   showScreen('report');const b=[...document.querySelectorAll('#screen-report .period-tabs button')].find(x=>/Tháng/.test(x.textContent))||document.createElement('button');
-  repWalletId='';setPeriod('month',b);if(repDetailType!==type)toggleRepDetail(type);
+  repWalletId='';repAll=false;setPeriod('month',b);if(repDetailType!==type)toggleRepDetail(type);
   const d=document.getElementById('repDetail');if(d)setTimeout(()=>d.scrollIntoView({behavior:'smooth',block:'start'}),200);
 };
 let advList=[];
@@ -190,7 +190,7 @@ function fillRepWallet(){
   sel.value=repWalletId;sel.classList.toggle('on',!!repWalletId);
 }
 function savingsCard(inRange){
-  const thu=inRange.filter(t=>t.type==='thu'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0),chi=inRange.filter(t=>t.type==='chi'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0);
+  const thu=inRange.filter(t=>t.type==='thu'&&repCF(t)).reduce((s,t)=>s+t.amount,0),chi=inRange.filter(t=>t.type==='chi'&&repCF(t)).reduce((s,t)=>s+t.amount,0);
   const rate=(a,b)=>a>0?Math.round((a-b)/a*100):null;const r=rate(thu,chi);
   const base=new Date(reportRef),cols=[];
   for(let i=11;i>=0;i--){const a=new Date(base.getFullYear(),base.getMonth()-i,1),b=new Date(base.getFullYear(),base.getMonth()-i+1,0);const t=sumRange(a,b,'thu'),c=sumRange(a,b,'chi');cols.push({lb:'T'+(a.getMonth()+1),r:rate(t,c),t,c});}
@@ -201,7 +201,7 @@ function savingsCard(inRange){
   return '<div class="rep-card"><div class="rep-card-t">Tỷ lệ tiết kiệm</div>'+
     '<div class="sv-now"><b style="color:'+col(r)+'">'+(r===null?'—':r+'%')+'</b><span>'+(r===null?'Kỳ này chưa có khoản thu nên chưa tính được.':'Kỳ này để dành được '+fmt(thu-chi)+' trên tổng thu '+fmt(thu)+'.')+'</span></div>'+
     '<div class="bh-chart sv-chart">'+bars+'</div>'+
-    '<div class="loan-hint" style="margin:8px 0 0;">Tỷ lệ tiết kiệm = (thu − chi) ÷ thu, không tính cho vay, tạm ứng, chia tiền. '+(avg!==null?'Trung bình 12 tháng: <b>'+avg+'%</b>. ':'')+'Nên giữ từ 20% trở lên.</div></div>';
+    '<div class="loan-hint" style="margin:8px 0 0;">Tỷ lệ tiết kiệm = (thu − chi) ÷ thu, '+(repAll?'đang gồm cả khoản không tính vào thu chi (cho vay, tạm ứng, tiền gia đình…)':'không tính cho vay, tạm ứng, chia tiền')+'. '+(avg!==null?'Trung bình 12 tháng: <b>'+avg+'%</b>. ':'')+'Nên giữ từ 20% trở lên.</div></div>';
 }
 const _repExtras=window.reportExtras;
 window.reportExtras=function(inRange,start,end){

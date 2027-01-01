@@ -1534,9 +1534,10 @@ function getRange(){
 function renderReport(){
   const {start,end,label}=getRange();
   document.getElementById('rangeLabel').textContent=label;
-  const inRange=txs.filter(t=>{if(t.type==='transfer'||!repWalletOk(t))return false;const td=new Date(t.date+'T00:00:00');return td>=start&&td<=end;});
-  const thu=inRange.filter(t=>t.type==='thu'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0);
-  const chi=inRange.filter(t=>t.type==='chi'&&isCashFlow(t)).reduce((s,t)=>s+t.amount,0);
+  const inRange=repTxs().filter(t=>{if(t.type==='transfer'||!repWalletOk(t))return false;const td=new Date(t.date+'T00:00:00');return td>=start&&td<=end;});
+  const thu=inRange.filter(t=>t.type==='thu'&&repCF(t)).reduce((s,t)=>s+t.amount,0);
+  const chi=inRange.filter(t=>t.type==='chi'&&repCF(t)).reduce((s,t)=>s+t.amount,0);
+  renderRepAll(start,end);
   document.getElementById('repThu').textContent=fmtShort(thu);document.getElementById('repChi').textContent=fmtShort(chi);
   const net=document.getElementById('repNet');net.textContent=(thu-chi>=0?'+':'')+fmtShort(thu-chi);net.style.color=(thu-chi>=0)?'var(--green)':'var(--red)';
   renderRepDetail(inRange);
@@ -1556,7 +1557,7 @@ function renderRepDetail(inRange){
   ['thu','chi'].forEach(k=>{const b=document.getElementById(k==='thu'?'repThuBox':'repChiBox');if(b)b.classList.toggle('on',repDetailType===k);});
   if(!repDetailType){box.style.display='none';box.innerHTML='';return;}
   const type=repDetailType,word=type==='thu'?'thu':'chi';
-  const list=inRange.filter(t=>t.type===type&&isCashFlow(t));
+  const list=inRange.filter(t=>t.type===type&&repCF(t));
   box.style.display='block';
   if(!list.length){box.innerHTML='<div class="rep-detail-t">Chi tiết '+word+'</div><div class="empty">Không có khoản '+word+' nào trong kỳ này.</div>';return;}
   const total=list.reduce((s,t)=>s+t.amount,0);
@@ -1565,15 +1566,15 @@ function renderRepDetail(inRange){
   const top=list.slice().sort((a,b)=>b.amount-a.amount||(b.date||'').localeCompare(a.date||'')).slice(0,5);
   box.innerHTML='<div class="rep-detail-t">'+(type==='thu'?'Thu gì':'Chi gì')+' · tổng '+fmt(total)+'<button class="icon-btn" onclick="toggleRepDetail(\''+type+'\')" aria-label="Đóng">✕</button></div>'+
     rows.map(([k,o])=>{const open=repOpenItems.has(k);
-      const its=open?list.filter(t=>(t.item||t.group||'Khác')===k).sort((a,b)=>b.amount-a.amount||(b.date||'').localeCompare(a.date||'')):[];
-      const sub=open?'<div class="rep-sub">'+its.map(repTxRow).join('')+'<button class="rep-all" data-k="'+encodeURIComponent(k)+'" onclick="openHistSearch(decodeURIComponent(this.dataset.k))">🔍 Xem tất cả «'+k+'» từ trước đến nay ›</button><button class="rep-nocf-all" data-k="'+encodeURIComponent(k)+'" onclick="repExcludeItem(this)">Không tính cả mục «'+k+'» vào thu chi ('+its.length+' giao dịch trong kỳ)</button></div>':'';
+      const its=open?list.filter(t=>(t.item||t.group||'Khác')===k).sort((a,b)=>b.amount-a.amount||(b.date||'').localeCompare(a.date||'')):[],nCF=its.filter(isCashFlow).length;
+      const sub=open?'<div class="rep-sub">'+its.map(repTxRow).join('')+'<button class="rep-all" data-k="'+encodeURIComponent(k)+'" onclick="'+(its.every(t=>t.fam)?'showScreen(\'family\')':'openHistSearch(decodeURIComponent(this.dataset.k))')+'">🔍 Xem tất cả «'+k+'» từ trước đến nay ›</button>'+(nCF?'<button class="rep-nocf-all" data-k="'+encodeURIComponent(k)+'" onclick="repExcludeItem(this)">Không tính cả mục «'+k+'» vào thu chi ('+nCF+' giao dịch trong kỳ)</button>':'')+'</div>':'';
       return '<div class="tx-item rep-cat" data-k="'+encodeURIComponent(k)+'" onclick="toggleRepItem(this)" style="cursor:pointer"><div class="tx-icon" style="'+grpTintVars(type,o.g,o.accent)+'">'+icon(o.icon,o.accent,19)+'</div><div class="tx-info"><div class="cat">'+k+' <span class="rep-caret">'+(open?'▾':'▸')+'</span></div><div class="note">'+(o.g&&o.g!==k?o.g+' • ':'')+o.n+' giao dịch • '+Math.round(o.v/total*100)+'%</div></div><div class="tx-amt '+(type==='thu'?'in':'out')+'">'+fmt(o.v)+'</div></div>'+sub;}).join('')+
     '<div class="loan-hint" style="margin:4px 0 0;">Bấm vào từng hạng mục để xem chi tiết các giao dịch.</div>'+
     '<div class="rep-detail-t" style="margin-top:12px;">'+(top.length<5?top.length:5)+' khoản '+word+' lớn nhất</div>'+
     top.map((t,i)=>'<div class="rep-top"><span class="rep-rank">'+(i+1)+'</span>'+repTxRow(t)+'</div>').join('');
 }
 /* Giao dịch trong bảng chi tiết kèm nút "Không tính thu chi": bấm là giao dịch biến khỏi báo cáo (số dư ví giữ nguyên) */
-function repTxRow(t){return '<div class="rep-txw">'+repTopItem(t)+'<button class="rep-nocf" onclick="repExclude(['+t.id+'])">Không tính thu chi</button></div>';}
+function repTxRow(t){return '<div class="rep-txw">'+repTopItem(t)+(isCashFlow(t)?'<button class="rep-nocf" onclick="repExclude(['+t.id+'])">Không tính thu chi</button>':'')+'</div>';}
 function repExclude(ids,silent){
   const n=ids.length;ids.forEach(id=>{const t=txs.find(x=>x.id===id);if(t)t.noCF=true;});
   saveAll();renderReport();try{renderHome();}catch(e){}
@@ -1585,11 +1586,26 @@ function repExcludeItem(el){
   if(!ids.length||!confirm('Không tính '+ids.length+' giao dịch «'+k+'» trong kỳ này vào thu chi? Số dư ví vẫn giữ nguyên.'))return;
   repExclude(ids);
 }
-function repTopItem(t){const h=txItemHTML(t),n='<div class="note">';return h.includes(n+t.date)?h.replace(n+t.date,n+dmy(t.date)):h.replace(n,n+dmy(t.date)+' • ');}
+function repTopItem(t){if(t.fam)return txItemHTML(txs.find(x=>x.id===t.id)||t);const h=txItemHTML(t),n='<div class="note">';return h.includes(n+t.date)?h.replace(n+t.date,n+dmy(t.date)):h.replace(n,n+dmy(t.date)+' • ');}
+/* v145: ô tích "Gồm cả khoản không tính vào thu chi" (repAll, chỉ giữ đến khi đóng app). Mọi số trong Báo cáo phải lấy qua
+   repTxs() + repCF(), không dùng thẳng txs + isCashFlow. Tiền gia đình được đổi thành bản sao kiểu thu/chi (fam, noCF), dữ liệu gốc giữ nguyên.
+   Chuyển tiền giữa các ví, gửi tiết kiệm và lần trả nợ chỉ đánh dấu (loanmark) không bao giờ gồm. */
+let repAll=false;
+function repCF(t){return repAll||isCashFlow(t);}
+function repFamRow(t){return t.type!=='family'?t:Object.assign({},t,{type:t.dir==='in'?'thu':'chi',group:'Tiền gia đình',item:t.dir==='in'?'Nhận từ gia đình':'Đưa cho gia đình',icon:'house',accent:'#d678aa',bg:'#f7e4ee',fam:true,noCF:true});}
+function repTxs(){return repAll?txs.map(repFamRow):txs;}
+function setRepAll(on){repAll=!!on;repOpenItems.clear();renderReport();}
+function renderRepAll(start,end){
+  const c=document.getElementById('repAllChk'),n=document.getElementById('repAllNote');if(!c||!n)return;
+  c.checked=repAll;
+  const ex=txs.map(repFamRow).filter(t=>{if((t.type!=='thu'&&t.type!=='chi')||isCashFlow(t)||!repWalletOk(t))return false;const d=new Date(t.date+'T00:00:00');return d>=start&&d<=end;});
+  const s=k=>ex.filter(t=>t.type===k).reduce((x,t)=>x+t.amount,0),a=s('thu'),b=s('chi');
+  n.textContent=ex.length?(repAll?'Đang gồm thêm ':'Đang bỏ ra ')+ex.length+' khoản: '+[a?'thu '+fmtShort(a):'',b?'chi '+fmtShort(b):''].filter(Boolean).join(', '):'Kỳ này không có khoản nào như vậy';
+}
 /* Lọc báo cáo theo ví ('' = tất cả ví) */
 let repWalletId='';
 function repWalletOk(t){return !repWalletId||String(t.walletId)===repWalletId;}
-function sumRange(a,b,type){return txs.filter(t=>t.type===type&&isCashFlow(t)&&repWalletOk(t)&&(()=>{const d=new Date(t.date+'T00:00:00');return d>=a&&d<=b;})()).reduce((x,t)=>x+t.amount,0);}
+function sumRange(a,b,type){return repTxs().filter(t=>t.type===type&&repCF(t)&&repWalletOk(t)&&(()=>{const d=new Date(t.date+'T00:00:00');return d>=a&&d<=b;})()).reduce((x,t)=>x+t.amount,0);}
 function renderReportCharts(inRange,thu,chi){
   // So sánh kỳ trước
   const saved=new Date(reportRef),pr=new Date(reportRef);
@@ -1599,7 +1615,7 @@ function renderReportCharts(inRange,thu,chi){
   const cmp=(cur,prev,good)=>{if(!prev)return cur?'<b>mới phát sinh</b>':'không đổi';const d=Math.round((cur-prev)/prev*100);const up=d>0;const ok=good==='up'?up:!up;return '<b style="color:'+(d===0?'var(--sub)':ok?'var(--green)':'var(--red)')+'">'+(up?'▲ ':d<0?'▼ ':'')+Math.abs(d)+'%</b>';};
   document.getElementById('repCompare').innerHTML='So với kỳ trước ('+P.label+'): Chi '+cmp(chi,pChi,'down')+' · Thu '+cmp(thu,pThu,'up');
   // Donut cơ cấu chi
-  const by={};inRange.filter(t=>t.type==='chi'&&isCashFlow(t)).forEach(t=>{const k=t.group||'Khác';by[k]=by[k]||{v:0,c:t.accent||'#7c8b98'};by[k].v+=t.amount;});
+  const by={};inRange.filter(t=>t.type==='chi'&&repCF(t)).forEach(t=>{const k=t.group||'Khác';by[k]=by[k]||{v:0,c:t.accent||'#7c8b98'};by[k].v+=t.amount;});
   const rows=Object.entries(by).sort((a,b)=>b[1].v-a[1].v);
   const dn=document.getElementById('repDonut');
   if(!chi){dn.innerHTML='<div class="empty" style="padding:10px">Chưa có chi tiêu.</div>';}
@@ -1620,7 +1636,7 @@ function moneyShort(v){v=Math.abs(Number(v)||0);const f=(x,u)=>(Math.round(x*10)
   if(v>=1e9)return f(v/1e9,' tỷ');if(v>=1e6)return f(v/1e6,'tr');if(v>=1e3)return Math.round(v/1e3)+'k';return String(Math.round(v));}
 function repRenderGroup(inRange,type,elId,emptyMsg){
   const byCat={};
-  inRange.filter(t=>t.type===type&&isCashFlow(t)).forEach(t=>{const k=t.group||'Khác';if(!byCat[k]){const G=(GROUPS[type]||[]).find(x=>x.name===k);byCat[k]=G?{sum:0,icon:G.icon,accent:G.accent,items:{}}:{sum:0,icon:t.icon||'khac',accent:t.accent||'#7c8b98',items:{}};}byCat[k].sum+=t.amount;const it=t.item||k;byCat[k].items[it]=(byCat[k].items[it]||0)+t.amount;});
+  inRange.filter(t=>t.type===type&&repCF(t)).forEach(t=>{const k=t.group||'Khác';if(!byCat[k]){const G=(GROUPS[type]||[]).find(x=>x.name===k);byCat[k]=G?{sum:0,icon:G.icon,accent:G.accent,items:{}}:{sum:0,icon:t.icon||'khac',accent:t.accent||'#7c8b98',items:{}};}byCat[k].sum+=t.amount;const it=t.item||k;byCat[k].items[it]=(byCat[k].items[it]||0)+t.amount;});
   const rows=Object.entries(byCat).sort((a,b)=>b[1].sum-a[1].sum);
   const list=document.getElementById(elId);
   if(!rows.length){list.innerHTML='<div class="empty">'+emptyMsg+'</div>';return;}
@@ -3697,7 +3713,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='144';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='145';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

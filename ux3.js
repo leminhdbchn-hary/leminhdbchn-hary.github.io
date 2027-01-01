@@ -16,11 +16,11 @@ function hb(v){return (typeof hideBal!=='undefined'&&hideBal)?'******':fmtShort(
    ===================================================================== */
 function repChiGroups(){
   const {start,end}=getRange();const by={};
-  txs.forEach(t=>{if(t.type!=='chi'||!isCashFlow(t)||!repWalletOk(t))return;const d=new Date(t.date+'T00:00:00');if(d<start||d>end)return;const k=t.group||'Khác';by[k]=(by[k]||0)+t.amount;});
+  repTxs().forEach(t=>{if(t.type!=='chi'||!repCF(t)||!repWalletOk(t))return;const d=new Date(t.date+'T00:00:00');if(d<start||d>end)return;const k=t.group||'Khác';by[k]=(by[k]||0)+t.amount;});
   return Object.entries(by).sort((a,b)=>b[1]-a[1]);
 }
 window.openRepGroup=function(g){
-  const list=repInRange.filter(t=>t.type==='chi'&&isCashFlow(t)&&(t.group||'Khác')===g);
+  const list=repInRange.filter(t=>t.type==='chi'&&repCF(t)&&(t.group||'Khác')===g);
   repDetailType='chi';repOpenItems.clear();list.forEach(t=>repOpenItems.add(t.item||t.group||'Khác'));renderRepDetail(repInRange);
   const d=$('repDetail');if(d)d.scrollIntoView({behavior:'smooth',block:'start'});
 };
@@ -38,7 +38,7 @@ function enhanceReport(){
     c.onclick=()=>goReportMonth(m);});
   /* ▲▼ so với kỳ trước trong ô Thu / Chi */
   try{
-    const P=prevRange(),cur=t=>repInRange.filter(x=>x.type===t&&isCashFlow(x)).reduce((s,x)=>s+x.amount,0);
+    const P=prevRange(),cur=t=>repInRange.filter(x=>x.type===t&&repCF(x)).reduce((s,x)=>s+x.amount,0);
     [['thu','repThu'],['chi','repChi']].forEach(([t,id])=>{
       const box=$(id);if(!box)return;let b=box.parentNode.querySelector('.rep-delta');if(!b){b=document.createElement('div');b.className='rep-delta';box.parentNode.appendChild(b);}
       const a=cur(t),p=sumRange(P.start,P.end,t);

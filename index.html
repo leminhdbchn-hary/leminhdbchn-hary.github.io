@@ -10,23 +10,23 @@
 <meta name="theme-color" content="#0e0d0c">
 <link rel="manifest" href="manifest.json">
 <meta name="format-detection" content="telephone=no">
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=144">
-<link rel="icon" type="image/png" href="favicon.png?v=144">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=145">
+<link rel="icon" type="image/png" href="favicon.png?v=145">
 <title>Sổ Thu Chi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="cloud.js?v=144">
+<link rel="modulepreload" href="cloud.js?v=145">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="app.css?v=144">
-<script src="skin.js?v=144"></script>
+<link rel="stylesheet" href="app.css?v=145">
+<script src="skin.js?v=145"></script>
 <script>try{var _f=localStorage.getItem('tc_fs');if(_f)document.documentElement.style.setProperty('--fs',_f+'px');if(localStorage.getItem('tc_ls_partial')==='1')document.documentElement.classList.add('idb-wait');}catch(e){}</script>
 </head>
 <body>
-<div id="splash" class="splash" aria-hidden="true"><img src="icon-192.png?v=144" alt=""><b>Sổ Thu Chi</b></div>
+<div id="splash" class="splash" aria-hidden="true"><img src="icon-192.png?v=145" alt=""><b>Sổ Thu Chi</b></div>
 <div id="lockScreen" class="lock-screen">
-  <img class="lock-pet lock-logo normal-only" src="icon-192.png?v=144" alt="">
+  <img class="lock-pet lock-logo normal-only" src="icon-192.png?v=145" alt="">
   <div class="lock-title" id="lockTitle">Nhập mật khẩu</div>
   <div class="lock-sub" id="lockSub">Nhập mật khẩu để mở sổ thu chi</div>
   <input id="lockUser" class="lock-user" type="text" placeholder="Tên đăng nhập" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" style="display:none" onkeydown="if(event.key==='Enter'){if(pinMode==='setUser')pinUserNext();else this.blur();}">
@@ -38,7 +38,7 @@
 <script>try{if(localStorage.getItem('tc_pin_hash')||localStorage.getItem('tc_bio_id'))document.documentElement.classList.add('is-locked');}catch(e){}</script>
 
 <div id="cloudGateScreen" class="cloud-gate">
-  <img class="lock-pet lock-logo normal-only" src="icon-192.png?v=144" alt="">
+  <img class="lock-pet lock-logo normal-only" src="icon-192.png?v=145" alt="">
   <div class="lock-title">Sổ Thu Chi</div>
   <div class="lock-sub" id="gateSub">Đang kiểm tra đăng nhập...</div>
   <div id="gateBtnWrap" style="display:none;width:100%;max-width:300px;">
@@ -275,6 +275,7 @@
     <button onclick="setPeriod('year',this)">Năm</button>
   </div>
   <div class="range-nav"><button onclick="navPeriod(-1)">‹</button><div class="range-label" id="rangeLabel"></div><button onclick="navPeriod(1)">›</button></div>
+  <label class="nocf-row rep-all-row"><input type="checkbox" id="repAllChk" onchange="setRepAll(this.checked)"><span><b>Gồm cả khoản không tính vào thu chi</b><small id="repAllNote"></small></span></label>
   <div class="unit-note">Đơn vị: VND</div>
   <div class="summary-row">
     <div class="summary-box rep-tap" id="repThuBox" onclick="toggleRepDetail('thu')"><div class="l">Thu ›</div><div class="v" style="color:var(--green)" id="repThu">0</div></div>
@@ -620,18 +621,18 @@
   <button class="tab" data-s="more" onclick="showScreen('more')"><span class="tab-icon" id="nav-more"></span><span class="tab-label">Cài đặt</span></button>
 </div>
 
-<script type="module" src="cloud.js?v=144"></script>
-<script src="store.js?v=144"></script>
-<script src="icons.js?v=144"></script>
-<script src="app.js?v=144"></script>
-<script src="features.js?v=144"></script>
-<script src="ux.js?v=144"></script>
-<script src="more.js?v=144"></script>
-<script src="ux2.js?v=144"></script>
-<script src="ux3.js?v=144"></script>
-<script src="pro.js?v=144"></script>
-<script src="mascot.js?v=144"></script>
-<script src="kaizen.js?v=144"></script>
-<script src="nuoirong.js?v=144"></script>
+<script type="module" src="cloud.js?v=145"></script>
+<script src="store.js?v=145"></script>
+<script src="icons.js?v=145"></script>
+<script src="app.js?v=145"></script>
+<script src="features.js?v=145"></script>
+<script src="ux.js?v=145"></script>
+<script src="more.js?v=145"></script>
+<script src="ux2.js?v=145"></script>
+<script src="ux3.js?v=145"></script>
+<script src="pro.js?v=145"></script>
+<script src="mascot.js?v=145"></script>
+<script src="kaizen.js?v=145"></script>
+<script src="nuoirong.js?v=145"></script>
 </body>
 </html>
