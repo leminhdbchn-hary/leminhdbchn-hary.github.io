@@ -77,7 +77,7 @@ const VIS = `e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility
   await ctx.close();
 
   /* 9. giao diện sáng / tối giản: nút đủ rõ, không lỗi */
-  for (const sk of ['sky', 'apple', 'mono']) {
+  for (const sk of ['sky', 'apple', 'mono', 'dem', 'ngoc']) {
     ({ p, ctx, errs } = await page(browser, sk));
     r = await p.evaluate(() => {
       const L = c => { const m = c.match(/[\d.]+/g).map(Number); return m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); };

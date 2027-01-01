@@ -230,7 +230,7 @@ async function page(browser, seed, vp) {
 
   /* ===== J. Mở mọi màn hình, mọi giao diện màu, điện thoại + máy tính ===== */
   for (const vp of [{ width: 390, height: 844 }, { width: 1400, height: 900 }]) {
-    for (const skin of ['gold', 'sky', 'red', 'mono']) {
+    for (const skin of ['gold', 'sky', 'red', 'mono', 'dem', 'ngoc']) {
       p = await page(browser, Object.assign({}, OLD, { tc_skin: skin }), vp);
       await p.evaluate(s => localStorage.setItem('tc_skin', s), skin);
       const screens = ['home', 'accounts', 'add', 'history', 'report', 'budget', 'recurring', 'family', 'debts', 'loans', 'goals', 'cats', 'more', 'cloud'];

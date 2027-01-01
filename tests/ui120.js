@@ -110,7 +110,7 @@ const CR = `(el,bgEl)=>{const L=c=>{const m=c.match(/[\\d.]+/g).map(Number);retu
   ok(!errs.length, '17 không lỗi JS (giao diện vàng)', errs); await ctx.close();
 
   /* 9. giao diện sáng: nút mới chữ đủ rõ, ô Cài đặt theo màu chủ đạo */
-  for (const sk of ['sky', 'apple', 'red', 'mono']) {
+  for (const sk of ['sky', 'apple', 'red', 'mono', 'dem', 'ngoc']) {
     ({ p, ctx, errs } = await page(browser, sk));
     const c = await p.evaluate(cr => { const f = eval(cr); showScreen('recurring'); renderRecurring(); const go = document.querySelector('#recurList .rc2-go');
       showScreen('goals'); renderGoals(); const add = document.querySelector('#goalList .gl-add'); showScreen('budget'); renderBudget(); const pill = document.querySelector('#budgetList .bd-pill');

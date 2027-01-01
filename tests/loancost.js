@@ -20,7 +20,7 @@ const state = () => {
 };
 (async () => {
   const browser = await chromium.launch();
-  for (const sk of ['gold', 'sky', 'red', 'mono', 'apple']) {
+  for (const sk of ['gold', 'sky', 'red', 'mono', 'apple', 'dem', 'ngoc']) {
     const ctx = await browser.newContext({ viewport: { width: 360, height: 800 } }), p = await ctx.newPage(), errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss());
     await p.addInitScript(s => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.clear(); Object.entries(s).forEach(([k, v]) => localStorage.setItem(k, v)); }, SEED(sk));

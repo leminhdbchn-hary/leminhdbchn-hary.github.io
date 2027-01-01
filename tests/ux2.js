@@ -78,11 +78,11 @@ async function page(browser, seed, opts) {
   ok(p.errs.length === 0, 'không lỗi JS (máy tính)', p.errs); await p.ctx.close();
 
   /* 8. giao diện tự động theo máy */
-  for (const [scheme, want] of [['light', 'sky'], ['dark', 'gold']]) {
+  for (const [scheme, want] of [['light', 'ngoc'], ['dark', 'dem']]) {
     p = await page(browser, { tc_wallets: W }, { colorScheme: scheme });
-    const r = await p.evaluate(() => { chooseSkin('auto'); return { pref: getSkinPref(), skin: getSkin(), sky: document.documentElement.classList.contains('skin-sky'), active: document.querySelector('.skin-opt.active') && document.querySelector('.skin-opt.active').dataset.skin }; });
-    ok(r.pref === 'auto' && r.skin === want && r.sky === (want === 'sky') && r.active === 'auto', '8 tự động theo máy (' + scheme + ' → ' + want + ')', r);
-    if (scheme === 'light') { await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(200); ok(await p.evaluate(() => getSkin() === 'gold' && !document.documentElement.classList.contains('skin-sky')), '8b điện thoại đổi sang tối → app tự đổi theo'); }
+    const r = await p.evaluate(() => { chooseSkin('auto'); return { pref: getSkinPref(), skin: getSkin(), ngoc: document.documentElement.classList.contains('skin-ngoc'), active: document.querySelector('.skin-opt.active') && document.querySelector('.skin-opt.active').dataset.skin }; });
+    ok(r.pref === 'auto' && r.skin === want && r.ngoc === (want === 'ngoc') && r.active === 'auto', '8 tự động theo máy (' + scheme + ' → ' + want + ')', r);
+    if (scheme === 'light') { await p.emulateMedia({ colorScheme: 'dark' }); await p.waitForTimeout(200); ok(await p.evaluate(() => getSkin() === 'dem' && !document.documentElement.classList.contains('skin-ngoc')), '8b điện thoại đổi sang tối → app tự đổi theo'); }
     await p.ctx.close();
   }
   console.log((fail ? fails.map(f => '✘ ' + f).join('\n') + '\n' : '') + '✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail);

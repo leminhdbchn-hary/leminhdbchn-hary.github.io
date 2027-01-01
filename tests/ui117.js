@@ -7,7 +7,7 @@ let pass = 0, fail = 0; const fails = [];
 function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undefined ? ' → ' + JSON.stringify(x).slice(0, 600) : '')); } }
 (async () => {
   const browser = await chromium.launch();
-  for (const sk of ['gold', 'red', 'apple', 'mono']) {
+  for (const sk of ['gold', 'red', 'apple', 'mono', 'dem', 'ngoc']) {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 } }); const p = await c.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss());
     await p.addInitScript(s => { if (sessionStorage.getItem('s')) return; sessionStorage.setItem('s', '1'); localStorage.setItem('tc_skin', s); ['tc_cloud_gate_skip', 'tc_onboarded', 'tc_swipe_hint'].forEach(k => localStorage.setItem(k, '1')); localStorage.setItem('tc_last_backup', String(Date.now()));

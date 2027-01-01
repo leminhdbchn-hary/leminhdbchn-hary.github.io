@@ -906,7 +906,7 @@ html.idb-wait body::after{content:'Đang tải dữ liệu…';position:fixed;in
 .total-card .tc-v{font-size:26px;font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.18);}
 /* Số tiền trong danh sách giao dịch: to hơn bản gốc một chút nhưng vừa mắt, đồng nhất với các số khác */
 .tx-item>.tx-amt,.tx-amt{font-size:15.5px;font-weight:700;}
-html.skin-sky .tx-amt.fam,html.skin-red .tx-amt.fam{color:#c2508f!important;}
+html.skin-sky .tx-amt.fam,html.skin-red .tx-amt.fam,html.skin-ngoc .tx-amt.fam{color:#c2508f!important;}
 
 /* ===== v51: Một cỡ chữ/số chung (--fs) cho các chữ & số phổ biến; chỉnh ở Cài đặt → Cỡ chữ & số ===== */
 :root{--fs:13px;}
@@ -1164,7 +1164,9 @@ html.skin-mono .total-card .tc-l{color:#9b968e!important;}
 .hb-track em{position:absolute;top:-3px;width:2px;height:14px;background:var(--text);opacity:.5;border-radius:1px;}
 .hb-msg{font-size:12px;color:var(--sub);}
 .home-budget.over .hb-msg{color:var(--red);}
-.sw-auto{background:linear-gradient(135deg,#1a1714 50%,#eaf4fb 50%);border:1px solid #3a3733}
+.sw-dem{background:linear-gradient(135deg,#e5c68c 50%,#0a0b0d 50%)}
+.sw-ngoc{background:linear-gradient(135deg,#0b5a4a 50%,#d3f36b 50%)}
+.sw-auto{background:linear-gradient(135deg,#e5c68c 50%,#0b5a4a 50%);border:1px solid #3a3733}
 
 /* v86: báo cáo bấm được, ví dạng danh sách, cài đặt chia nhóm, chọn nhiều, dòng Hôm nay */
 .leg-tap,.trend-tap,#repDonut .donut{cursor:pointer;}
@@ -1352,8 +1354,8 @@ button:active,.tx-item:active,.more-item:active,.acc-row:active,.dc-row:active,.
 .sw-apple{background:linear-gradient(135deg,#f2f2f7 50%,#007aff 50%);border:1px solid #c7c7cc}
 
 /* v94: chữ đủ rõ ở mọi giao diện (kiểm bằng tests/contrast.js) */
-html:not([class*="skin-"]) .debt-pay-row button{color:#062a14;}
-html:not([class*="skin-"]) .loan-badge.overdue,html.skin-mono .loan-badge.overdue{color:#a61b13!important;}
+html:not([class*="skin-"]) .debt-pay-row button,html.skin-dem .debt-pay-row button{color:#062a14;}
+html:not([class*="skin-"]) .loan-badge.overdue,html.skin-mono .loan-badge.overdue,html.skin-dem .loan-badge.overdue{color:#a61b13!important;}
 
 
 

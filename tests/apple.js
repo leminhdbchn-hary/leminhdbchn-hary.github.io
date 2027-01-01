@@ -73,9 +73,9 @@ async function page(browser, vp, skin) {
   const dk = await p.evaluate(async () => { const out = []; for (const s of [...document.querySelectorAll('.screen')].map(x => x.id.slice(7)).filter(x => !['admin', 'cloud'].includes(x))) { try { showScreen(s); } catch (e) { out.push(s + ': ' + e.message); } await new Promise(r => setTimeout(r, 80)); }
     const tb = getComputedStyle(document.querySelector('.tabbar')); return { out, border: tb.borderRightWidth, bg: tb.backgroundColor }; });
   ok(dk.out.length === 0 && p.errs.length === 0 && parseFloat(dk.border) > 0, 'máy tính + Apple: mọi màn hình chạy, thanh bên kính mờ có viền mảnh', { dk, errs: p.errs }); await p.ctx.close();
-  /* chế độ Tự động vẫn dùng Xanh trắng (không đổi hành vi cũ) */
+  /* chế độ Tự động: Đêm vàng / Ngọc sáng (v147), không phải Apple */
   p = await page(browser, { width: 390, height: 844 });
-  ok(await p.evaluate(() => { chooseSkin('auto'); return getSkinPref() === 'auto' && ['gold', 'sky'].includes(getSkin()); }), 'chế độ Tự động theo máy vẫn như cũ (Vàng đen / Xanh trắng)'); await p.ctx.close();
+  ok(await p.evaluate(() => { chooseSkin('auto'); return getSkinPref() === 'auto' && ['dem', 'ngoc'].includes(getSkin()); }), 'chế độ Tự động theo máy dùng Đêm vàng / Ngọc sáng'); await p.ctx.close();
   console.log((fail ? fails.map(f => '✘ ' + f).join('\n') + '\n' : '') + '✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail);
   await browser.close(); process.exit(fail ? 1 : 0);
 })();

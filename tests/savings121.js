@@ -179,7 +179,7 @@ const W = `n=>wallets.find(w=>w.name===n)`;
   await ctx.close();
 
   /* 16. giao diện sáng (sky) + apple: chữ hộp xoá / gợi ý đủ rõ, không lỗi */
-  for (const sk of ['sky', 'apple']) {
+  for (const sk of ['sky', 'apple', 'dem', 'ngoc']) {
     ({ p, ctx, errs } = await page(browser, { tc_skin: sk }));
     r = await p.evaluate(() => {
       const L = c => { const m = c.match(/[\d.]+/g).map(Number); return m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0); };

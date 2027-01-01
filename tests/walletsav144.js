@@ -39,7 +39,7 @@ const SO = [so(11, 'Sổ A', 20500000, { bankCode: 'VCB', depTxId: 91 }), so(12,
   p = await open(VI); ok(await box(p, 2) === null, '10 chưa có sổ nào thì không hiện khung'); await p.context().close();
   p = await open([...VI, so(14, 'Sổ nhà', 9000000)]); r = await box(p, 2); ok(r && r.loose === 1, '11 sổ không ghi ngân hàng, chưa trừ ví: vẫn nhắc', r); await p.context().close();
 
-  for (const sk of ['gold', 'sky', 'red', 'mono', 'apple']) {
+  for (const sk of ['gold', 'sky', 'red', 'mono', 'apple', 'dem', 'ngoc']) {
     p = await open([...VI, ...SO], sk); await box(p, 2); await p.waitForTimeout(400);
     r = await p.evaluate(() => {
       const n = c => c.match(/[\d.]+/g).map(Number), L = a => a.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i], 0);

@@ -1,7 +1,7 @@
-/* Quét độ tương phản chữ/nền ở mọi màn hình theo từng giao diện (mặc định: apple). Chạy: node tests/contrast.js [skin ...] */
+/* Quét độ tương phản chữ/nền ở mọi màn hình theo từng giao diện (mặc định: apple, dem, ngoc). Chạy: node tests/contrast.js [skin ...] */
 const { chromium } = require('playwright');
 const BASE = process.env.BASE || 'http://localhost:8765/index.html';
-const SKINS = process.argv.slice(2).length ? process.argv.slice(2) : ['apple'];
+const SKINS = process.argv.slice(2).length ? process.argv.slice(2) : ['apple', 'dem', 'ngoc'];
 const D = (d) => { const t = new Date(); t.setDate(t.getDate() + d); return t.toISOString().slice(0, 10); };
 const SEED = {
   tc_wallets: [{ id: 1, name: 'Tiền mặt', type: 'cash', balance: 3000000 }, { id: 2, name: 'VCB', type: 'bank', balance: 20000000, code: 'VCB' }, { id: 3, name: 'Thẻ TD', type: 'credit', balance: -500000, limit: 10000000, stmtDay: 20, dueDay: 5 },

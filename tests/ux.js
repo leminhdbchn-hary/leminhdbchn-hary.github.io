@@ -28,7 +28,7 @@ const bal = (p, id) => p.evaluate(i => wallets.find(w => w.id === i).balance, id
   /* 1. Không tràn viền ngang ở nhiều chiều rộng, mọi giao diện màu */
   for (const w of [360, 390, 430]) {
     const p = await fresh(browser, w);
-    for (const skin of ['gold', 'sky', 'red', 'mono']) {
+    for (const skin of ['gold', 'sky', 'red', 'mono', 'dem', 'ngoc']) {
       await p.evaluate(s => setSkin(s), skin);
       for (const s of ['home', 'accounts', 'add', 'history', 'report', 'budget', 'recurring', 'family', 'debts', 'loans', 'more']) {
         await p.evaluate(s => showScreen(s), s);
