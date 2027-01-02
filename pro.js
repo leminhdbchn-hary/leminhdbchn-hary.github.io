@@ -101,7 +101,7 @@ function donutPal(){let s='gold';try{s=window.getSkin?getSkin():'gold';}catch(e)
 /* v146: mỗi nhóm một màu cố định, dễ phân biệt (Tối giản giữ sắc xám, Apple giữ màu iOS) */
 const GRP_COL={'Ăn uống':'#35b57c','Con cái':'#f0a63a','Trang phục':'#4f8ff7','Đi lại':'#b07ae8','Sức khỏe':'#f2695c','Dịch vụ sinh hoạt':'#36b3c9','Nhà cửa':'#a07c56','Hiếu hỉ':'#e070a8','Hưởng thụ':'#cdb92f','Ngân hàng':'#5f68d6','Phát triển bản thân':'#8cc63f','Khác':'#8e959c'};
 function grpPal(leg){
-  const nm=leg.map(l=>l.textContent.replace(/ · \d+%$/,'').trim()),free=Object.keys(GRP_COL).filter(k=>!nm.includes(k)).map(k=>GRP_COL[k]);
+  const nm=leg.map(l=>l.textContent.replace(/ · (\d+%|đã bỏ)$/,'').trim()),free=Object.keys(GRP_COL).filter(k=>!nm.includes(k)).map(k=>GRP_COL[k]);
   return nm.map((n,i)=>GRP_COL[n]||free.shift()||GOLD[i%GOLD.length]);
 }
 function goldDonut(){
@@ -111,6 +111,7 @@ function goldDonut(){
   const sk=window.getSkin?getSkin():'gold',PAL=(sk==='mono'||sk==='apple'||!leg.length)?donutPal():grpPal(leg);let i=0;const seg=m[1].replace(/(#[0-9a-fA-F]{3,8}|rgba?\([^)]*\))(\s+[\d.]+deg\s+[\d.]+deg)/g,(_,c,rest)=>PAL[(i++)%PAL.length]+rest);
   dn.style.background='conic-gradient('+seg+')';dn.dataset.gold=(window.getSkin?getSkin():'gold');
   leg.forEach((l,k)=>{const d=l.querySelector('i');if(d)d.style.background=PAL[k%PAL.length];});
+  if(window.repDonutFx)try{repDonutFx();}catch(e){console.error(e);} /* v153: tổng ở giữa, chạm nhóm để bỏ ra (bieudo.js) */
 }
 
 /* =====================================================================

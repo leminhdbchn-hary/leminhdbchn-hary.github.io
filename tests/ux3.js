@@ -47,7 +47,7 @@ const M = (mo) => { const t = new Date(); t.setDate(3); t.setMonth(t.getMonth() 
   /* 1 + 2 báo cáo */
   const R = await p.evaluate(() => { txs.forEach(t => delete t.noCF); saveAll(); showScreen('report'); setPeriod('month', document.createElement('button'));
     const r = { delta: document.querySelector('#repChi').parentNode.querySelector('.rep-delta').textContent, cmpHidden: document.getElementById('repCompare').style.display === 'none' };
-    const leg = document.querySelector('#repDonut .leg-tap'); r.g = leg.dataset.g; leg.click(); r.detail = repDetailType === 'chi' && repOpenItems.size > 0;
+    const leg = document.querySelector('#repDonut .leg-tap'); r.g = leg.dataset.g; openRepGroup(r.g); /* v153: chạm chú thích = bỏ nhóm ra khỏi vòng (bieudo153.js); chi tiết mở bằng lát bánh, nấc "Tiền đi đâu" */ r.detail = repDetailType === 'chi' && repOpenItems.size > 0;
     const cols = document.querySelectorAll('#repTrend .trend-tap'); cols[cols.length - 2].click(); r.month = document.getElementById('rangeLabel').textContent; return r; });
   ok(/kỳ trước|mới/.test(R.delta) && R.cmpHidden && R.detail && /Tháng/.test(R.month), '1–2 báo cáo: nhãn ▲▼ trong ô Chi, bấm tên nhóm mở chi tiết, bấm cột → tháng trước', R);
   const lbl0 = await p.evaluate(() => { setPeriod('month', document.createElement('button')); return document.getElementById('rangeLabel').textContent; });
