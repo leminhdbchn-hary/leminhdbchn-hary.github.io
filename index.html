@@ -316,10 +316,15 @@
       <button id="recTabChi" class="active chi" onclick="setRecType('chi')">Chi</button>
       <button id="recTabThu" class="thu" onclick="setRecType('thu')">Thu</button>
     </div>
+    <label class="fl" for="recName">Tên</label>
     <input id="recName" type="text" placeholder="Tên" title="Ví dụ: Tiền nhà, Lương">
+    <label class="fl" for="recAmount">Số tiền (VND)</label>
     <input id="recAmount" type="tel" inputmode="numeric" placeholder="Số tiền (VND)">
+    <label class="fl" for="recGroup">Hạng mục</label>
     <select id="recGroup"></select>
+    <label class="fl" for="recWallet">Ví</label>
     <select id="recWallet"></select>
+    <label class="fl" for="recDay">Ngày trong tháng</label>
     <input id="recDay" type="number" min="1" max="28" placeholder="Ngày trong tháng (1-28)">
     <button class="save-btn" onclick="saveRecurring()">Lưu định kỳ</button>
   </div>
@@ -346,7 +351,9 @@
   <div class="debt-summary"><span id="debtTotalLbl">Tổng đang cho vay</span><span id="debtTotalLine">0 VND</span></div>
   <div id="debtList"></div>
   <div id="addDebtForm" class="add-acc-form" style="display:none;">
+    <label class="fl" for="debtPerson">Tên người</label>
     <input id="debtPerson" type="text" placeholder="Tên người vay" title="Ví dụ: Chị Lan">
+    <label class="fl" for="debtAmount">Số tiền (VND)</label>
     <input id="debtAmount" type="tel" inputmode="numeric" placeholder="Số tiền cho vay (VND)">
     <div id="debtDateLbl" style="padding:4px 2px 6px;font-size:12px;color:var(--sub);">Ngày cho vay</div>
     <input id="debtDate" type="date">
@@ -354,6 +361,7 @@
     <input id="debtDueDate" type="date">
     <div id="debtWalletLbl" style="padding:8px 2px 6px;font-size:12px;color:var(--sub);">Xuất tiền từ ví (tuỳ chọn)</div>
     <select id="debtSourceWallet"><option value="">-- Không trừ ví nào --</option></select>
+    <label class="fl" for="debtNote">Ghi chú (tuỳ chọn)</label>
     <input id="debtNote" type="text" placeholder="Ghi chú (tuỳ chọn)">
     <button class="save-btn" id="debtSaveBtn" onclick="saveDebt()">Lưu khoản cho vay</button>
   </div>

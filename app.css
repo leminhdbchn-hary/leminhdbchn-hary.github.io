@@ -1930,3 +1930,45 @@ button.rc2-go{margin-top:4px;border:none;border-radius:20px;padding:4px 12px;fon
 #dueNotify .ln-row span{white-space:nowrap;}#dueNotify .ln-row select{width:auto;flex:0 0 auto;min-width:110px;margin:0;min-height:40px;}
 /* v149: máy rất hẹp (320px) – số dư lớn không đẩy nút mắt ra ngoài, ô Giờ không tràn */
 @media (max-width:345px){.tc-v{font-size:25px!important;flex-wrap:wrap;}#screen-add .field{min-width:0;}#screen-add .field input{min-width:0;width:100%;padding-left:8px;padding-right:8px;}}
+
+/* v152: soi theo danh sách kiểm tra của UI UX Pro Max (chữ đủ rõ 4,5:1, nút dễ bấm, biểu mẫu có nhãn) */
+.scr-head{margin-bottom:12px;}
+/* hộp thoại: viền ô nhập cùng kiểu, nút Lưu luôn thấy khi nội dung dài */
+.edit-modal-card input:not([type=checkbox]):not([type=radio]),.edit-modal-card select,.we-in{border:1px solid rgba(127,127,127,.38);border-radius:12px;background:var(--bg);min-height:44px;}
+#appModal .edit-modal-actions{position:sticky;bottom:-20px;z-index:2;background:var(--card);margin:8px -20px -20px;padding:12px 20px 20px;}
+#appModal .edit-modal-actions:not(:last-child){margin-bottom:0;padding-bottom:10px;}
+.field:focus-within,.edit-modal-card input:focus,.edit-modal-card select:focus,.add-acc-form input:focus,.add-acc-form select:focus{outline:2px solid var(--blue)!important;outline-offset:-1px;}
+.edit-modal-card .emo-pick{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;}
+.edit-modal-card .emo-pick button{width:auto;min-height:40px;}
+.we-del{color:var(--red);}
+/* bản sao lưu tự động: trước đây nút trần của trình duyệt, chữ dính nhau */
+.bk-list{margin:12px 0;border-top:1px solid rgba(127,127,127,.22);}
+.bk-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 0;border-bottom:1px solid rgba(127,127,127,.22);}
+.bk-l{flex:1 1 100%;min-width:0;}.bk-l b{display:block;font-size:14.5px;}.bk-l small{display:block;margin-top:2px;font-size:12.5px;color:var(--sub);}
+.bk-act{display:flex;gap:8px;flex:1;}
+.bk-act button{flex:1;min-height:40px;border-radius:12px;border:1px solid rgba(127,127,127,.38);background:none;color:var(--text);font:inherit;font-size:13.5px;font-weight:600;}
+/* Báo cáo › khoản lớn nhất: số thứ tự ngang dòng */
+.rep-top{align-items:flex-start;gap:8px;}
+.rep-top>.rep-txw{flex:1;min-width:0;}
+.rep-rank{margin-top:20px;background:none;border:1px solid var(--sub);color:var(--text);}
+.icon-btn{color:var(--sub);}
+.rep-detail-t .icon-btn{min-width:40px;min-height:40px;}
+/* Lịch sử: tổng Thu, Chi nằm chung một dòng */
+.hf-sum>span:first-child{flex:1 0 100%;}
+/* nút nhỏ dễ bấm hơn */
+.rc-pay,.ls-paid,button.rc2-go,.lc-tog,.hist-sel-btn{min-height:36px;}
+.bal-links button{min-height:40px;}
+.eye-btn,.hq-toggle,.ib-toggle,.tpl-head button,.loan-actions button{position:relative;}
+.eye-btn::after,.hq-toggle::after,.ib-toggle::after,.tpl-head button::after,.loan-actions button::after{content:'';position:absolute;inset:-10px -4px;}
+.loan-actions button{min-height:36px;color:var(--text);}
+.amt-chips button{min-height:38px;padding:6px 10px;}
+.add-acc-form label.fl{font-size:12.5px;}
+html:not([class*="skin-"]) .loan-badge.pending{color:#7a4d00;}
+html.skin-sky .loan-badge.pending,html.skin-red .loan-badge.pending,html.skin-apple .loan-badge.pending,html.skin-ngoc .loan-badge.pending{background:#fdf1cf!important;color:#7a4d00!important;}
+html.skin-mono .loan-badge.pending{background:rgba(255,255,255,.1)!important;color:#ece8e1!important;}
+html.skin-sky .tx-amt.fam,html.skin-red .tx-amt.fam,html.skin-apple .tx-amt.fam,html.skin-ngoc .tx-amt.fam{color:#a83a78!important;}
+html:not([class*="skin-"]) .rc-pay,html:not([class*="skin-"]) .rl-tabs button.active,html:not([class*="skin-"]) #catMgrChi.active,html:not([class*="skin-"]) #catMgrThu.active{background:linear-gradient(145deg,#d6b37a,#ab8349);}
+/* Vàng đen: chữ tối trên nút vàng */
+html:not([class*="skin-"]) .save-btn:not(.ghost-btn):not([style*="transparent"]),html:not([class*="skin-"]) .edit-modal-save:not(.sd-go),html:not([class*="skin-"]) .period-tabs button.active,html:not([class*="skin-"]) .type-tabs button.active.xfer{color:#1d160a!important;}
+html:not([class*="skin-"]) .type-tabs button.active.chi{background:#c93f30;}
+html:not([class*="skin-"]) .total-card{background:linear-gradient(135deg,#8a6a3c 0%,#6e532e 60%,#5a4324 100%);}
