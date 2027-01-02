@@ -8,9 +8,9 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
 (async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stc-bundle-')), out = path.join(dir, 'so-thu-chi.html');
   const log = execFileSync('python3', [path.join(__dirname, '..', 'tools', 'bundle-sothuchi.py'), path.join(__dirname, '..'), out]).toString();
-  ok(fs.existsSync(out) && /143 biểu tượng 3D/.test(log) && /51 logo ngân hàng/.test(log), '1 gộp được 1 tệp HTML kèm 143 biểu tượng 3D + 51 logo ngân hàng', log.trim());
+  ok(fs.existsSync(out) && /143 biểu tượng 3D/.test(log) && /143 biểu tượng Noto/.test(log) && /51 logo ngân hàng/.test(log), '1 gộp được 1 tệp HTML kèm 143 biểu tượng 3D + 51 logo ngân hàng', log.trim());
   const browser = await chromium.launch(); const res = {};
-  for (const st of ['3d', 'flat', 'native']) {
+  for (const st of ['3d', 'flat', 'native', 'noto']) {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); const p = await c.newPage(); const errs = [], miss = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('requestfailed', r => { if (r.url().startsWith('file:')) miss.push(r.url().split('/').slice(-2).join('/')); });
     await p.addInitScript(s => { localStorage.setItem('tc_cloud_gate_skip', '1'); localStorage.setItem('tc_onboarded', '1'); localStorage.setItem('tc_icon_style', s);
@@ -21,6 +21,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     res[st].errs = errs; res[st].miss = miss; await c.close();
   }
   ok(res['3d'].n3d > 0 && res['3d'].loaded === res['3d'].n3d, '2 kiểu 3D: mọi biểu tượng 3D hiện từ ảnh nhúng trong tệp', res['3d']);
+  ok(res.noto.n3d > 0 && res.noto.loaded === res.noto.n3d, '2b kiểu Google Noto hiện từ ảnh nhúng trong tệp', res.noto);
   ok(res.flat.fe > 0 && res.flat.n3d === 0, '3 kiểu Phẳng hiện đủ', res.flat);
   ok(Object.values(res).every(r => r.mx), '4 ảnh Mèo Xu hiện ở cả 3 kiểu', Object.values(res).map(r => r.mx));
   ok(Object.values(res).every(r => r.logos === '3:3'), '4b logo ngân hàng (VCB, Techcombank) + biểu tượng 3D ví Tiền mặt (v120) hiện từ ảnh nhúng trong tệp', Object.values(res).map(r => r.logos));

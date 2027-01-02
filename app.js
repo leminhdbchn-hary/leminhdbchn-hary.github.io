@@ -31,7 +31,7 @@ function walletIconHtml(w,cls){
   if(t&&!cr&&w.type!=='saving'){const [bg,fg]=typeof wbColors==='function'?wbColors(t[2]):[t[2],'#fff'];return '<span class="bk-logo bk-txt bk-2l'+c+'" style="background:'+bg+';color:'+fg+'">'+t[1]+'</span>';}
   if(w.bankCode&&!cr&&w.type!=='saving')return '';
   const n=cr?'credit-card':w.type==='saving'?'money-bag':w.type==='ewallet'?'purse':w.type==='cash'?'dollar-banknote':'bank';
-  return '<span class="bk-logo bk-3d'+c+'"><img src="icons3d/'+n+'.webp" alt="" decoding="async" draggable="false"></span>';
+  return '<span class="bk-logo bk-3d'+c+'"><img src="'+iconImg(n)+'" alt="" decoding="async" draggable="false"></span>';
 }
 const WTYPES=[{id:'cash',name:'Tiền mặt',color:'#22a765'},{id:'bank',name:'Ngân hàng',color:'#1487d8'},{id:'ewallet',name:'Ví điện tử',color:'#f7941d'},{id:'credit',name:'Thẻ tín dụng',color:'#e0483c'},{id:'saving',name:'Tiết kiệm',color:'#7b2d8e'}];
 /* Hạng mục thu/chi – mỗi mục có biểu tượng riêng (emoji). icon:'e:<emoji>' được hàm icon() vẽ thành emoji */
@@ -167,13 +167,15 @@ cloudsync:'<path d="M7 18a4.5 4.5 0 1 1 .9-8.9A6 6 0 0 1 19.5 11 3.5 3.5 0 0 1 1
 };
 /* Biểu tượng (icons.js): hạng mục = Fluent Emoji (Microsoft, MIT), giao diện = Solar Bold Duotone (480 Design, CC BY 4.0).
    Cài đặt › Kiểu biểu tượng = "Emoji của máy" thì dùng lại emoji/nét vẽ cũ. */
-/* Kiểu biểu tượng hạng mục: 'native' (emoji của máy, mặc định) · 'flat' (Fluent phẳng) · '3d' (Fluent 3D, ảnh icons3d/).
-   Icon giao diện (Solar) dùng ở mọi kiểu. */
-function iconStyle(){let s='native';try{s=localStorage.getItem('tc_icon_style')||'native';}catch(e){}return s==='flat'||s==='3d'?s:'native';}
+/* Kiểu biểu tượng hạng mục: 'noto' (Google Noto, ảnh iconsnoto/ – mặc định từ v154) · 'native' (emoji của máy) · 'flat' (Fluent phẳng) · '3d' (Fluent 3D, ảnh icons3d/).
+   Icon giao diện (Solar) dùng ở mọi kiểu. iconsnoto/ và icons3d/ cùng tên tệp, tra theo FLUENT_3D. */
+try{if(localStorage.getItem('tc_owner')==='1'&&!localStorage.getItem('tc_icon_v154')){localStorage.setItem('tc_icon_v154','1');localStorage.setItem('tc_icon_style','noto');}}catch(e){}/* chủ app chọn Noto: bật một lần, sau đó đổi lại thì giữ nguyên */
+function iconStyle(){let s='';try{s=localStorage.getItem('tc_icon_style')||'';}catch(e){}return s==='flat'||s==='3d'||s==='native'?s:'noto';}
+function iconImg(n,st){st=st||iconStyle();return (st==='noto'?'iconsnoto/':'icons3d/')+n+'.webp';}
 function iconNative(){return iconStyle()==='native';}
 const FE_MAP={},FE3_MAP={};(function(){const F=window.FLUENT_EMOJI||{},T=window.FLUENT_3D||{};Object.keys(F).forEach(k=>{FE_MAP[k]=F[k];FE_MAP[k.replace(/\ufe0f/g,'')]=F[k];});Object.keys(T).forEach(k=>{FE3_MAP[k]=T[k];FE3_MAP[k.replace(/\ufe0f/g,'')]=T[k];});})();
 function fluentSvg(e){const st=iconStyle();if(st==='native')return '';const k=String(e).replace(/\ufe0f/g,'');
-  if(st==='3d'){const n=FE3_MAP[e]||FE3_MAP[k];if(n)return '<img class="fe fe3d" src="icons3d/'+n+'.webp" alt="" decoding="async" draggable="false">';}
+  if(st==='3d'||st==='noto'){const n=FE3_MAP[e]||FE3_MAP[k];if(n)return '<img class="fe fe3d" src="'+iconImg(n,st)+'" alt="" decoding="async" draggable="false">';if(st==='noto')return '';}
   const b=FE_MAP[e]||FE_MAP[k];return b?'<svg class="fe" viewBox="0 0 32 32" width="1em" height="1em" aria-hidden="true">'+b+'</svg>':'';}
 function icon(name,color,size){
   if(String(name).startsWith('e:')){const e=name.slice(2);return '<span class="emo-ic" data-f="1" style="font-size:'+Math.round((size||20)*1.05)+'px">'+(fluentSvg(e)||e)+'</span>';}
@@ -183,18 +185,18 @@ function icon(name,color,size){
 function upgradeEmoji(root){if(iconNative())return;(root||document).querySelectorAll('.emo-ic:not([data-f]),.dc-ic:not([data-f]),.emo-pick button:not([data-f])').forEach(el=>{el.dataset.f='1';if(el.children.length)return;const t=el.textContent.trim(),s=t&&fluentSvg(t);if(s)el.innerHTML=s;});}
 (function(){let q=false;const mo=new MutationObserver(()=>{if(q)return;q=true;Promise.resolve().then(()=>{q=false;upgradeEmoji();});});
   const start=()=>{upgradeEmoji();mo.observe(document.body,{childList:true,subtree:true});};if(document.body)start();else document.addEventListener('DOMContentLoaded',start);})();
-const ICON_STYLE_NAMES={flat:'Phẳng (Fluent)','3d':'3D bóng bẩy (Fluent)',native:'Emoji của máy'};
+const ICON_STYLE_NAMES={noto:'Google Noto',flat:'Phẳng (Fluent)','3d':'3D bóng bẩy (Fluent)',native:'Emoji của máy'};
 function toggleIconStyle(){
   const cur=iconStyle(),demo=['🍜','⛽','💡','🎁','💰','🏠'];
-  const prev=st=>demo.map(e=>{const k=e;if(st==='native')return '<span>'+e+'</span>';if(st==='3d'){const n=FE3_MAP[k];return n?'<img src="icons3d/'+n+'.webp" alt="">':'<span>'+e+'</span>';}const b=FE_MAP[k];return b?'<svg viewBox="0 0 32 32">'+b+'</svg>':'<span>'+e+'</span>';}).join('');
-  document.getElementById('appModalBody').innerHTML='<h3>Kiểu biểu tượng hạng mục</h3><div class="is-opts">'+['native','flat','3d'].map(st=>
+  const prev=st=>demo.map(e=>{const k=e;if(st==='native')return '<span>'+e+'</span>';if(st==='3d'||st==='noto'){const n=FE3_MAP[k];return n?'<img src="'+iconImg(n,st)+'" alt="">':'<span>'+e+'</span>';}const b=FE_MAP[k];return b?'<svg viewBox="0 0 32 32">'+b+'</svg>':'<span>'+e+'</span>';}).join('');
+  document.getElementById('appModalBody').innerHTML='<h3>Kiểu biểu tượng hạng mục</h3><div class="is-opts">'+['noto','native','flat','3d'].map(st=>
     '<button type="button" class="is-opt'+(st===cur?' on':'')+'" onclick="setIconStyle(\''+st+'\')"><span class="is-name">'+ICON_STYLE_NAMES[st]+(st===cur?' ✓':'')+'</span><span class="is-prev">'+prev(st)+'</span></button>').join('')+
     '</div><div class="edit-modal-actions"><button class="edit-modal-cancel" onclick="closeAppModal()">Đóng</button></div>';
   document.getElementById('appModal').classList.add('show');
 }
 function setIconStyle(st){try{localStorage.setItem('tc_icon_style',st);}catch(e){}location.reload();}
-/* kiểu 3D: tải sẵn toàn bộ ảnh (nhỏ) để mất mạng vẫn hiện đủ – service worker tự lưu ảnh khi tải */
-if(iconStyle()==='3d')setTimeout(()=>{try{const k='tc_3d_cached';if(localStorage.getItem(k)===APP_VERSION)return;Promise.all([...new Set(Object.values(window.FLUENT_3D||{}))].map(n=>fetch('icons3d/'+n+'.webp').catch(()=>{}))).then(()=>{try{localStorage.setItem(k,APP_VERSION);}catch(e){}});}catch(e){}},4000);
+/* kiểu 3D, Noto: tải sẵn toàn bộ ảnh (nhỏ) để mất mạng vẫn hiện đủ – service worker tự lưu ảnh khi tải */
+if(iconStyle()==='3d'||iconStyle()==='noto')setTimeout(()=>{try{const st=iconStyle(),k='tc_3d_cached',dau=st+APP_VERSION;if(localStorage.getItem(k)===dau)return;Promise.all([...new Set(Object.values(window.FLUENT_3D||{}))].map(n=>fetch(iconImg(n,st)).catch(()=>{}))).then(()=>{try{localStorage.setItem(k,dau);}catch(e){}});}catch(e){}},4000);
 function fmt(n){return Number(n||0).toLocaleString('vi-VN')+' VND';}
 function fmtBig(n){return Number(n||0).toLocaleString('vi-VN')+'<sup class="cur">VND</sup>';}
 let hideBal=false;try{hideBal=localStorage.getItem('tc_hide_bal')==='1';}catch(e){}
@@ -3808,7 +3810,7 @@ try{updateOwnerUI();}catch(e){}
 
 /* ---------- INIT ---------- */
 /* ---------- TỰ CẬP NHẬT PHIÊN BẢN MỚI ---------- */
-const APP_VERSION='153';window.APP_VERSION=APP_VERSION;
+const APP_VERSION='154';window.APP_VERSION=APP_VERSION;
 if('serviceWorker' in navigator&&location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{try{r.update();}catch(e){}}).catch(()=>{}));}
 async function hardUpdate(){
   try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}

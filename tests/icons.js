@@ -23,7 +23,7 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
   ok(await p.evaluate(async () => { openCatGroupAdd(); await new Promise(r => setTimeout(r, 50)); const n = document.querySelectorAll('.emo-pick button svg.fe').length; closeAppModal(); return n > 10; }), 'bảng chọn emoji khi tạo hạng mục cũng dùng icon mới');
   ok(await p.evaluate(() => /Fluent Emoji/.test(document.querySelector('.icon-credits').textContent) && /CC BY 4.0/.test(document.querySelector('.icon-credits').textContent)), 'có ghi công tác giả biểu tượng theo giấy phép');
   /* chuyển về emoji của máy */
-  ok(await p.evaluate(() => { toggleIconStyle(); const n = document.querySelectorAll('.is-opt').length; closeAppModal(); return n === 3; }), 'bấm Kiểu biểu tượng → bảng chọn 3 kiểu có xem trước');
+  ok(await p.evaluate(() => { toggleIconStyle(); const n = document.querySelectorAll('.is-opt').length; closeAppModal(); return n === 4; }), 'bấm Kiểu biểu tượng → bảng chọn 4 kiểu có xem trước');
   /* kiểu 3D: ảnh tải được, mất mạng vẫn hiện */
   await p.evaluate(() => setIconStyle('3d')); await p.waitForTimeout(1500);
   const d3 = await p.evaluate(async () => { const img = document.querySelector('#recentList img.fe3d'); if (!img) return { img: false }; await (img.decode ? img.decode().catch(() => {}) : 0);
@@ -54,11 +54,18 @@ function ok(c, n, x) { if (c) pass++; else { fail++; fails.push(n + (x !== undef
     const rows = xs.map(x => { const it = x.closest('.tx-item'), tx = txs.find(t => it.innerText.includes(t.item)); return { bg: bg(x), g: tx && tx.group, bw: getComputedStyle(x).borderTopWidth }; });
     return { pick: t && bg(t), rows, okAcc: rows.every(r => !r.g || r.bg.includes(acc(r.g))), groups: (() => { openCatSheet(); const n = new Set([...document.querySelectorAll('#csBody .cs-ghead .cat-emoji')].map(bg)).size; closeCatSheet(); return n; })(), ems: parseFloat(getComputedStyle(xs[0].querySelector('.emo-ic')).fontSize) }; });
   ok(!!tint.pick && !/rgba\(0, 0, 0, 0\)|transparent/.test(tint.pick) && tint.okAcc && tint.groups >= 8 && tint.rows.every(r => parseFloat(r.bw) === 0) && tint.ems >= 22, 'icon hạng mục: ô màu nhạt theo màu nhóm, không viền vàng, icon to (≥22px)', tint);
-  /* mặc định (chưa chọn gì) = emoji của máy */
+  /* mặc định (chưa chọn gì) = Google Noto (v154) */
   const p3 = await (await browser.newContext()).newPage(); await p3.addInitScript(() => { if (!sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.clear(); localStorage.setItem('tc_cloud_gate_skip', '1');
     localStorage.setItem('tc_wallets', JSON.stringify([{ id: 1, name: 'A', type: 'cash', balance: 0 }])); localStorage.setItem('tc_txs', JSON.stringify([{ id: 1, type: 'chi', amount: 1, group: 'Ăn uống', item: 'Ăn trưa', icon: 'e:🍜', walletId: 1, date: new Date().toISOString().slice(0, 10) }])); } });
   await p3.goto(BASE); await p3.waitForTimeout(1200);
-  ok(await p3.evaluate(() => iconStyle() === 'native' && !document.querySelector('svg.fe,img.fe') && /🍜/.test(document.getElementById('recentList').innerText) && !!document.querySelector('svg.si')), 'mặc định: emoji của máy cho hạng mục, icon giao diện Solar');
+  const nt = await p3.evaluate(async () => { const im = document.querySelector('#recentList img.fe'); if (im) await im.decode().catch(() => {});
+    const thieu = []; await Promise.all(Object.values(FLUENT_3D).map(async n => { const i = new Image(); i.src = iconImg(n, 'noto'); await i.decode().catch(() => thieu.push(n)); }));
+    return { st: iconStyle(), src: im && im.getAttribute('src'), w: im && im.naturalWidth, thieu, si: !!document.querySelector('svg.si'), la: /🫎/.test(icon('e:🫎', '#000', 20)), sub: document.getElementById('more-iconstyle').innerText }; });
+  ok(nt.st === 'noto' && /^iconsnoto\//.test(nt.src) && nt.w === 96 && !nt.thieu.length && nt.si && nt.la && /Noto/.test(nt.sub), 'mặc định: Google Noto cho hạng mục, đủ 143 ảnh, emoji lạ giữ nguyên, icon giao diện Solar', nt);
+  /* chủ app: bật Noto một lần dù trước đó chọn kiểu khác; đổi lại thì giữ */
+  await p3.evaluate(() => { localStorage.setItem('tc_owner', '1'); localStorage.removeItem('tc_icon_v154'); localStorage.setItem('tc_icon_style', 'native'); }); await p3.reload(); await p3.waitForTimeout(900);
+  const m1 = await p3.evaluate(() => { const s = iconStyle(); localStorage.setItem('tc_icon_style', 'native'); return s; }); await p3.reload(); await p3.waitForTimeout(900);
+  ok(m1 === 'noto' && await p3.evaluate(() => iconStyle()) === 'native', 'bật Noto một lần cho máy đã chọn kiểu cũ, đổi lại Emoji của máy thì giữ');
   console.log((fail ? fails.map(f => '✘ ' + f).join('\n') + '\n' : '') + '✔ Đạt: ' + pass + '   ✘ Lỗi: ' + fail);
   await browser.close(); process.exit(fail ? 1 : 0);
 })();

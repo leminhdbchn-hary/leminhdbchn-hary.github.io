@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Gộp Sổ Thu Chi thành MỘT tệp HTML mở trực tiếp được (không cần máy chủ).
-Nhúng: app.css, mọi tệp JS, icon app, ảnh Mèo Xu (mascot/*.webp) và 143 biểu tượng 3D (icons3d/*.webp).
+Nhúng: app.css, mọi tệp JS, icon app, ảnh Mèo Xu (mascot/*.webp), 143 biểu tượng 3D (icons3d/*.webp) và 143 biểu tượng Google Noto (iconsnoto/*.webp).
 Dùng:  python3 tools/bundle-sothuchi.py <thư_mục_app> <tệp_ra.html>
 VD:    python3 tools/bundle-sothuchi.py . /tmp/so-thu-chi.html
 Ghi chú: đăng nhập/đồng bộ Google vẫn cần mạng (tải Firebase từ gstatic); chạy offline (service worker) không có ở bản 1 tệp."""
@@ -23,8 +23,8 @@ skin = R('skin.js').replace("if(!sh.href||sh.href.indexOf('app.css')<0)continue;
 assert 'sh.ownerNode' in skin, 'skin.js đã đổi – cần sửa lại công cụ gộp'
 
 # biểu tượng 3D: bảng tên → data URI, app.js đọc qua __I3()
-i3 = {f[:-5]: data_uri('icons3d/' + f) for f in sorted(os.listdir(os.path.join(root, 'icons3d'))) if f.endswith('.webp')}
-I3JS = 'window.__I3D=' + repr(i3).replace("'", '"') + ';window.__I3=function(n){return (window.__I3D&&window.__I3D[n])||("icons3d/"+n+".webp");};'
+i3 = {d + '/' + f[:-5]: data_uri(d + '/' + f) for d in ('icons3d', 'iconsnoto') for f in sorted(os.listdir(os.path.join(root, d))) if f.endswith('.webp')}
+I3JS = 'window.__I3D=' + repr(i3).replace("'", '"') + ';window.__I3=function(k){return (window.__I3D&&window.__I3D[k])||(k+".webp");};'
 # logo ngân hàng (v118): bảng tên → data URI, app.js đọc qua __BLG()
 bl = {f[:-5]: data_uri('banklogos/' + f) for f in sorted(os.listdir(os.path.join(root, 'banklogos'))) if f.endswith('.webp')}
 I3JS += 'window.__BLD=' + repr(bl).replace("'", '"') + ';window.__BLG=function(k){return (window.__BLD&&window.__BLD[k])||("banklogos/"+k+".webp");};'
@@ -32,9 +32,9 @@ I3JS += 'window.__BLD=' + repr(bl).replace("'", '"') + ';window.__BLG=function(k
 def js(f):
     src = skin if f == 'skin.js' else R(f)
     if f == 'app.js':
-        n0 = src.count("'icons3d/'+n+'.webp'")
-        src = src.replace("\"icons3d/'+n+'.webp\"", "\"'+__I3(n)+'\"").replace("'icons3d/'+n+'.webp'", "__I3(n)")
-        assert n0 >= 1, 'app.js không còn tham chiếu icons3d – cần sửa lại công cụ gộp'
+        old = "return (st==='noto'?'iconsnoto/':'icons3d/')+n+'.webp';"
+        assert src.count(old) == 1, 'app.js đổi hàm iconImg – cần sửa lại công cụ gộp'
+        src = src.replace(old, "return __I3((st==='noto'?'iconsnoto/':'icons3d/')+n);")
         assert "banklogos/'+k+'.webp" in src, 'app.js đổi cách gọi logo ngân hàng – cần sửa lại công cụ gộp'
         src = src.replace("banklogos/'+k+'.webp", "'+__BLG(k)+'")
     if f == 'mascot.js':
@@ -54,4 +54,4 @@ for img in ['icon-192.png', 'favicon.png', 'apple-touch-icon.png']:
         h = re.sub(re.escape(img) + r'(\?v=\d+)?', data_uri(img), h)
 open(out, 'w', encoding='utf-8').write(h)
 left = sorted(set(re.findall(r'(?:src|href)="(?!data:|https?:|#|javascript)([^"]+)"', h)))
-print('%d KB · %d biểu tượng 3D · %d logo ngân hàng · tham chiếu ngoài còn lại: %s' % (os.path.getsize(out) // 1024, len(i3), len(bl), left or 'không'))
+print('%d KB · %d biểu tượng 3D · %d biểu tượng Noto · %d logo ngân hàng · tham chiếu ngoài còn lại: %s' % (os.path.getsize(out) // 1024, sum(k.startswith('icons3d/') for k in i3), sum(k.startswith('iconsnoto/') for k in i3), len(bl), left or 'không'))
