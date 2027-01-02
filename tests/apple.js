@@ -27,18 +27,18 @@ async function page(browser, vp, skin) {
   const st = await p.evaluate(() => { const c = el => getComputedStyle(el); const body = c(document.body);
     showScreen('home'); const card = c(document.querySelector('.balance-card')); const amount = c(document.querySelector('.balance-card .amount'));
     return { bg: body.backgroundColor, font: body.fontFamily.slice(0, 40), card: card.backgroundColor, amt: amount.color, vars: ['--blue', '--green', '--red'].map(k => c(document.documentElement).getPropertyValue(k).trim().replace(/\s/g, '').toLowerCase()) }; });
-  ok(st.bg === 'rgb(242, 242, 247)' && /apple-system/.test(st.font) && st.card === 'rgb(255, 255, 255)' && st.amt === 'rgb(0, 0, 0)' && /^(#007aff|rgb\(0,122,255\)),(#248a3d|rgb\(36,138,61\)),(#ff3b30|rgb\(255,59,48\))$/.test(st.vars.join()), 'nền xám iOS, thẻ trắng, chữ đen, phông hệ thống, màu hệ thống iOS', st);
+  ok(st.bg === 'rgb(242, 242, 247)' && /apple-system/.test(st.font) && st.card === 'rgb(255, 255, 255)' && st.amt === 'rgb(0, 0, 0)' && /^rgb\(0,88,198\),(#1b7332|rgb\(27,115,50\)),(#cc1a14|rgb\(204,26,20\))$/.test(st.vars.join()), 'nền xám iOS, thẻ trắng, chữ đen, phông hệ thống, màu hệ thống iOS', st);
   /* thanh tab kính mờ, sát đáy, tab chọn màu xanh */
   const tb = await p.evaluate(() => { const t = document.querySelector('.tabbar'), c = getComputedStyle(t), r = t.getBoundingClientRect(); const act = getComputedStyle(document.querySelector('.tab.active .tab-label')).color, off = getComputedStyle(document.querySelector('.tab:not(.active) .tab-label')).color;
     return { w: Math.round(r.width), bottom: Math.round(window.innerHeight - r.bottom), blur: (c.backdropFilter || c.webkitBackdropFilter || '').includes('blur'), radius: c.borderTopLeftRadius, act, off, fab: getComputedStyle(document.querySelector('.tab .fab')).backgroundColor }; });
-  ok(tb.w === 390 && tb.bottom === 0 && tb.blur && tb.radius === '0px' && tb.act === 'rgb(0, 122, 255)' && tb.off === 'rgb(142, 142, 147)' && tb.fab === 'rgb(0, 122, 255)', 'thanh tab: sát đáy, kính mờ, tab chọn xanh iOS, nút + xanh', tb);
+  ok(tb.w === 390 && tb.bottom === 0 && tb.blur && tb.radius === '0px' && tb.act === 'rgb(0, 88, 198)' && tb.off === 'rgb(100, 100, 106)' && tb.fab === 'rgb(0, 88, 198)', 'thanh tab: sát đáy, kính mờ, tab chọn xanh iOS, nút + xanh', tb);
   /* segmented control */
   const sg = await p.evaluate(() => { showScreen('add'); const track = getComputedStyle(document.querySelector('.type-tabs:not(.debt-quick)')), act = getComputedStyle(document.querySelector('.type-tabs button.active'));
     return { track: track.backgroundColor, trackR: track.borderRadius, actBg: act.backgroundColor, actColor: act.color }; });
-  ok(/118, 118, 128/.test(sg.track) && sg.trackR === '9px' && sg.actBg === 'rgb(255, 255, 255)' && sg.actColor === 'rgb(255, 59, 48)', 'Chi/Thu: thanh chọn dạng segmented (nền xám, mục chọn trắng, chữ đỏ khi Chi)', sg);
+  ok(/118, 118, 128/.test(sg.track) && sg.trackR === '9px' && sg.actBg === 'rgb(255, 255, 255)' && sg.actColor === 'rgb(204, 26, 20)', 'Chi/Thu: thanh chọn dạng segmented (nền xám, mục chọn trắng, chữ đỏ khi Chi)', sg);
   /* nút lưu xanh, nút phụ nhạt */
   const bt = await p.evaluate(() => ({ save: getComputedStyle(document.getElementById('saveTxBtn')).backgroundColor, next: getComputedStyle(document.getElementById('saveNextBtn')).backgroundColor, nextC: getComputedStyle(document.getElementById('saveNextBtn')).color }));
-  ok(bt.save === 'rgb(0, 122, 255)' && /0, 122, 255/.test(bt.next) && bt.nextC === 'rgb(0, 122, 255)', 'nút Lưu xanh iOS, nút phụ nền xanh nhạt', bt);
+  ok(bt.save === 'rgb(0, 88, 198)' && /0, 88, 198/.test(bt.next) && bt.nextC === 'rgb(0, 88, 198)', 'nút Lưu xanh iOS, nút phụ nền xanh nhạt', bt);
   /* công tắc xanh lá */
   const sw = await p.evaluate(() => { const s = document.createElement('div'); s.className = 'switch on'; document.body.appendChild(s); const c = getComputedStyle(s).backgroundColor; s.remove(); return c; });
   ok(sw === 'rgb(52, 199, 89)', 'công tắc bật = xanh lá iOS', sw);
@@ -56,11 +56,11 @@ async function page(browser, vp, skin) {
   ok(/0, 122, 255|#007aff/.test(dn), 'biểu đồ cơ cấu chi tiêu dùng màu hệ thống iOS', dn);
   /* tiêu đề lớn + cuộn thu nhỏ */
   const tt = await p.evaluate(async () => { showScreen('history'); await new Promise(r => setTimeout(r, 100)); const big = getComputedStyle(document.querySelector('#screen-history .screen-title')).fontSize; return big; });
-  ok(tt === '32px', 'tiêu đề màn hình lớn kiểu iOS (32px)', tt);
+  ok(tt === '23px', 'tiêu đề màn hình con một dòng (23px)', tt);
   /* hộp thoại kiểu iOS */
   const dl = await p.evaluate(() => { showScreen('accounts'); openWalletEdit(2); document.querySelector('.we-del').click(); const card = getComputedStyle(document.querySelector('.app-dlg-card')), ok2 = getComputedStyle(document.querySelector('.app-dlg-ok'));
     const r = { r: card.borderRadius, okBg: ok2.backgroundColor }; document.getElementById('appDlgNo').click(); closeAppModal(); return r; });
-  ok(dl.r === '18px' && dl.okBg === 'rgb(255, 59, 48)', 'hộp xác nhận xoá: bo 18px, nút xoá đỏ iOS', dl);
+  ok(dl.r === '18px' && dl.okBg === 'rgb(204, 26, 20)', 'hộp xác nhận xoá: bo 18px, nút xoá đỏ iOS', dl);
   /* mở mọi màn hình, không tràn ngang */
   const bad = await p.evaluate(async () => { const out = []; for (const s of [...document.querySelectorAll('.screen')].map(x => x.id.slice(7)).filter(x => !['admin', 'cloud'].includes(x))) { try { showScreen(s); } catch (e) { out.push(s + ': ' + e.message); } await new Promise(r => setTimeout(r, 80)); if (document.documentElement.scrollWidth > innerWidth + 1) out.push(s + ' tràn ngang'); } return out; });
   ok(bad.length === 0 && p.errs.length === 0, 'mở mọi màn hình ở giao diện Apple: không lỗi, không tràn ngang', { bad, errs: p.errs });
